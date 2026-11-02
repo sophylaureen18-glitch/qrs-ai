@@ -1,37 +1,67 @@
 # QRS.AI – Webseite (Entwurf)
 
-Webseite für **QRS.AI – Quick Recording System AI**, „das erste Stromnetz, das sich selbst prüft“.
+Webseite für **QRS.AI – Quick Recording System AI** – „das erste Stromnetz, das sich selbst prüft“.
 
-Die komplette Seite steckt in **einer Datei: `index.html`**. Dazu gehören:
+## Aufbau
 
-- **Startseite:** ein Bildschirm ohne Scrollen, mit großem, interaktivem „Puls“ als Animation.
-- **Unterseiten:** So funktioniert's, Footprint-Technologie, Leitstand, Leistungen, Einsatzgebiete und Kontakt. Sie öffnen sich über das Menü (Hash-Routing, z. B. `index.html#leitstand`).
-- **Interaktive Demos:** Footprint-Erkennung und Leitstand laufen mit Beispieldaten, die auf der Seite als solche gekennzeichnet sind.
+Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
+
+| Seite | Datei | Adresse |
+|---|---|---|
+| Startseite (ein Bildschirm, interaktiver „Puls“) | `index.html` | `/` |
+| So funktioniert’s | `so-funktionierts.html` | `/so-funktionierts` |
+| Footprint-Technologie (Demo mit Beispieldaten) | `footprint.html` | `/footprint` |
+| Leitstand (Demo mit Beispieldaten) | `leitstand.html` | `/leitstand` |
+| Leistungen | `leistungen.html` | `/leistungen` |
+| Einsatzgebiete | `einsatzgebiete.html` | `/einsatzgebiete` |
+| Kontakt mit Anfrage-Formular | `kontakt.html` | `/kontakt` (Formular: `/kontakt#anfrage`) |
+
+- `assets/site.css` – alle Stile · `assets/site.js` – Header, Menü, Kontaktdaten (`CONFIG`), Hilfsfunktionen
+- `assets/pulse.js`, `journey.js`, `footprint.js`, `leitstand.js`, `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
+- `api/anfrage.js` – Vercel-Funktion, die Formular-Anfragen per E-Mail weiterleitet
+- `vercel.json` – saubere Adressen ohne `.html` (`cleanUrls`)
+- Alte Entwurfs-Adressen wie `/#leitstand` leiten automatisch auf die neue Seite um.
 
 ## Ansehen / Veröffentlichen
 
-- **Lokal:** `index.html` im Browser öffnen.
-- **Vercel / Netlify / GitHub Pages:** Das Repo als statische Seite verbinden. Es gibt keinen Build-Schritt, Einstiegsdatei ist `index.html`.
+- **Vercel:** Jeder Push auf `main` wird automatisch veröffentlicht (Vorschau: https://qrs-ai.vercel.app).
+- **Lokal:** Die Seiten nutzen Adressen wie `/leitstand` – daher über einen kleinen Webserver öffnen (z. B. `npx vercel dev`), nicht per Doppelklick.
+
+## Anfrage-Formular freischalten
+
+Solange keine Empfängeradresse hinterlegt ist, zeigt das Formular nach dem Absenden einen Platzhalter-Hinweis („wird freigeschaltet, sobald die Empfängeradresse feststeht“) – die Eingaben gehen dabei nicht verloren. Zum Freischalten:
+
+1. Konto bei [Resend](https://resend.com) anlegen, API-Schlüssel erzeugen und die Absender-Domain (z. B. `qrs-ai.com`) verifizieren.
+2. In Vercel → Projekt → **Settings → Environment Variables** eintragen:
+   - `RESEND_API_KEY` – der API-Schlüssel
+   - `ANFRAGE_EMPFAENGER` – wer die Anfragen bekommt (mehrere Adressen mit Komma trennen)
+   - `ANFRAGE_ABSENDER` – optional, z. B. `QRS.AI Webseite <anfrage@qrs-ai.com>` (ohne verifizierte Domain nur zum Testen geeignet)
+3. Neu deployen (Deployments → Redeploy). Danach kommen Anfragen als E-Mail an; „Antworten“ geht direkt an den Absender.
+
+Die Funktion prüft alle Angaben erneut auf dem Server, hat einen versteckten Spam-Schutz (Honeypot) und speichert oder protokolliert keine personenbezogenen Daten.
 
 ## Offene Punkte vor dem Livegang
 
-Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** markiert. Im Code stehen sie als `<!-- PLATZHALTER: … -->`, Kontaktdaten im `CONFIG`-Block am Anfang des Skripts.
+Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** markiert; im Code als `<!-- PLATZHALTER: … -->`, Kontaktdaten im `CONFIG`-Block in `assets/site.js`.
 
-- [ ] Betreiber der Seite für Impressum, Datenschutz und Footer
+- [ ] Betreiber der Seite (Impressum, Datenschutz, Footer)
 - [ ] Ansprechpartner (Name, Funktion, Foto) und Kontaktdaten (E-Mail, Telefon)
-- [ ] Showroom: ob es einen gibt, wo und wessen
-- [ ] Referenzen: Namen und Details nur nach Freigabe der Kunden
+- [ ] Showroom (ob es einen gibt, wo, wessen)
+- [ ] Referenzen – Namen und Details nur nach Freigabe der Kunden
 - [ ] Freigabe der Formulierung zu DGUV Vorschrift 3 / TRBS 1201
 - [ ] Freigabe der Angabe „Oberschwingungen bis 9 kHz“
 - [ ] Begriff „Endverteiler (EVT)“ bestätigen
 - [ ] Offizielles Logo (aktuell Wortmarke „QRS.AI“ als Platzhalter)
-- [ ] Fotos: 9 Foto-Platzhalter, nur eigenes oder lizenziertes Bildmaterial verwenden
+- [ ] Fotos: Foto-Platzhalter nur mit eigenem oder lizenziertem Bildmaterial füllen
+- [ ] Empfängeradresse für das Anfrage-Formular festlegen und das Formular freischalten (siehe oben)
+- [ ] Antwortzeit für die Bestätigung nach dem Absenden festlegen (Platzhalter im Formular)
+- [ ] Datenschutzerklärung um das Anfrage-Formular und den E-Mail-Dienstleister (Resend, Auftragsverarbeitungsvertrag/AVV) ergänzen
 - [ ] Schriften (Saira, Hanken Grotesk) **selbst hosten** statt über Google Fonts laden (DSGVO)
-- [ ] Beim Livegang `<meta name="robots" content="noindex, nofollow">` aus `index.html` **entfernen** (verhindert im Entwurf, dass die Seite bei Google auftaucht)
+- [ ] Beim Livegang `<meta name="robots" content="noindex, nofollow">` aus **allen** Seiten entfernen (verhindert im Entwurf, dass die Seite bei Google auftaucht)
 
-Erledigt: Die Partnernennung (A. Eberle, Bender, INDU Electric Gerber, Schneider Electric, Siemens, Statworx KI Service, Vibrations German Electronic Solutions) ist freigegeben.
+Erledigt: Partnernennung (A. Eberle, Bender, INDU Electric Gerber, Schneider Electric, Siemens, Statworx KI Service, Vibrations German Electronic Solutions) ist freigegeben.
 
 ## Wichtig: Vertraulichkeit und Bildrechte
 
-- Keine Fotos oder Grafiken aus dem Exposé, dem alten Flyer oder von Screenshots übernehmen. Die Bildrechte sind ungeklärt.
-- Nicht auf die Seite gehören: technische Details wie Gerätetypen, Hardware-Aufbau und Funktionsweise des Selbsttests, außerdem Messdaten-Screenshots, Kosten, Markt- und Vertriebsinfos sowie Kunden- und Event-Namen ohne Freigabe.
+- Keine Fotos oder Grafiken aus dem Exposé, dem alten Flyer oder von Screenshots übernehmen – Bildrechte ungeklärt.
+- Nicht auf die Seite: technische Details (Gerätetypen, Hardware-Aufbau, Funktionsweise des Selbsttests), Messdaten-Screenshots, Kosten, Markt-/Vertriebsinfos, Kunden- und Event-Namen ohne Freigabe.

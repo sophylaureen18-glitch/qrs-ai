@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ENTWURF: Suchmaschinen sollen den Entwurf nicht indexieren. Vor dem Livegang ENTFERNEN (auf allen Seiten). -->
+<meta name="robots" content="noindex, nofollow">
+<title>Leitstand | QRS.AI</title>
+<meta name="description" content="Alle Verteiler auf einen Blick: Der QRS.AI-Leitstand zeigt mit einer klaren Ampel, wo alles in Ordnung ist und wo etwas zu tun ist.">
+<meta name="theme-color" content="#050d1a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');</script>
+<!--
+  SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
+  Vor dem Go-live bitte lokal hosten (DSGVO, vgl. Urteil LG München I vom 20.01.2022 zu Google Fonts):
+  woff2-Dateien herunterladen, neben die Seite legen und per @font-face einbinden, dann diese <link>-Tags entfernen.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="p-leitstand">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="top" id="top-bar">
+  <!-- PLATZHALTER: Hier kommt später das finale QRS.AI-Logo (SVG) hin. Aktuell typografische Wortmarke als Platzhalter. -->
+  <a class="brand ph-logo" href="/" aria-label="QRS.AI, zur Startseite" title="Platzhalter: offizielles Logo folgt">
+    <svg viewBox="0 0 34 22" fill="none" aria-hidden="true"><path d="M1 14h8l2-4 3 10 4-18 3 14 2-2h10" stroke="#3ee0d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>QRS.AI</span>
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint">Footprint-Technologie</a>
+    <a href="/leitstand" aria-current="page">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt">Kontakt</a>
+  </nav>
+  <a class="btn small top-cta" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+</header>
+
+<div class="mnav" id="mnav" hidden>
+  <nav aria-label="Mobile Navigation">
+    <a href="/">Startseite</a>
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint">Footprint-Technologie</a>
+    <a href="/leitstand" aria-current="page">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt">Kontakt</a>
+  </nav>
+  <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+</div>
+
+<main id="main" tabindex="-1">
+
+<section class="view-sub" id="view-leitstand" aria-labelledby="h-ls">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-ls">Leitstand</h1>
+      <p class="lede big">So sehen Sie Ihre ganze Anlage auf einen Blick. Klicken Sie auf einen Verteiler, um seine Werte zu sehen, oder lösen Sie eine Störung aus und beobachten Sie, was passiert.</p>
+      <div class="states">
+        <span><i style="background:var(--ok)"></i>Grün: alles in Ordnung</span>
+        <span><i style="background:var(--warn)"></i>Gelb: Vorwarnung, ein Wert hat seine Warnschwelle erreicht</span>
+        <span><i style="background:var(--alarm)"></i>Rot: Alarm, ein Wert liegt außerhalb des erlaubten Bereichs</span>
+      </div>
+      <p class="note">Simulation mit Beispieldaten.</p>
+    </header>
+
+    <div class="console">
+      <div class="c-bar">
+        <h2>Übersicht der Anlage</h2>
+        <div class="chips" id="chips"></div>
+        <div class="c-act">
+          <button class="btn small" type="button" id="simBtn">Störung simulieren</button>
+          <button class="btn small ghost" type="button" id="resetBtn">Zurücksetzen</button>
+        </div>
+      </div>
+      <div class="c-map">
+        <div class="c-scroll"><svg class="map" id="map" viewBox="0 0 1000 520" role="group" aria-label="Anlagenübersicht mit Statusampeln"></svg></div>
+        <p class="swipe">Zum Erkunden seitlich wischen.</p>
+      </div>
+      <div class="c-side">
+        <section aria-label="Ausgewählter Verteiler">
+          <div class="d-head"><span class="lampx" id="dLamp"></span><h3 id="dName">–</h3></div>
+          <p class="d-type" id="dType"></p>
+          <p class="d-state" id="dState"></p>
+          <div class="mx" id="dMx"></div>
+        </section>
+        <section>
+          <h3 class="cs-h">Frühwarnungen und Alarme</h3>
+          <ul class="alist" id="alist"></ul>
+        </section>
+        <section>
+          <h3 class="cs-h">Ereignisprotokoll</h3>
+          <ol class="log" id="log" role="log" aria-live="polite"></ol>
+        </section>
+      </div>
+    </div>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="/leistungen"><span>Weiter:</span> Leistungen</a>
+      <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+    </nav>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 QRS.AI – Quick Recording System AI</span>
+    <!-- PLATZHALTER: Firmenname und Adresse im Footer -->
+    <span class="ph" data-cfg="companyAddress">Platzhalter: Firmenname, Adresse</span>
+    <nav aria-label="Rechtliches und Domains">
+      <a href="https://www.qrs-ai.com">qrs-ai.com</a>
+      <a href="https://www.qrs-ai.de">qrs-ai.de</a>
+      <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
+      <a class="ph" href="#impressum">Impressum</a>
+      <a class="ph" href="#datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+<script src="/assets/leitstand.js" defer></script>
+</body>
+</html>

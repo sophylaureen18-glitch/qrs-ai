@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ENTWURF: Suchmaschinen sollen den Entwurf nicht indexieren. Vor dem Livegang ENTFERNEN (auf allen Seiten). -->
+<meta name="robots" content="noindex, nofollow">
+<title>Kontakt | QRS.AI</title>
+<meta name="description" content="Beratungstermin vereinbaren oder Anfrage senden: Wir zeigen Ihnen QRS.AI gerne persönlich.">
+<meta name="theme-color" content="#050d1a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');</script>
+<!--
+  SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
+  Vor dem Go-live bitte lokal hosten (DSGVO, vgl. Urteil LG München I vom 20.01.2022 zu Google Fonts):
+  woff2-Dateien herunterladen, neben die Seite legen und per @font-face einbinden, dann diese <link>-Tags entfernen.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="p-kontakt">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="top" id="top-bar">
+  <!-- PLATZHALTER: Hier kommt später das finale QRS.AI-Logo (SVG) hin. Aktuell typografische Wortmarke als Platzhalter. -->
+  <a class="brand ph-logo" href="/" aria-label="QRS.AI, zur Startseite" title="Platzhalter: offizielles Logo folgt">
+    <svg viewBox="0 0 34 22" fill="none" aria-hidden="true"><path d="M1 14h8l2-4 3 10 4-18 3 14 2-2h10" stroke="#3ee0d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>QRS.AI</span>
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint">Footprint-Technologie</a>
+    <a href="/leitstand">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt" aria-current="page">Kontakt</a>
+  </nav>
+  <a class="btn small top-cta" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+</header>
+
+<div class="mnav" id="mnav" hidden>
+  <nav aria-label="Mobile Navigation">
+    <a href="/">Startseite</a>
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint">Footprint-Technologie</a>
+    <a href="/leitstand">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt" aria-current="page">Kontakt</a>
+  </nav>
+  <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+</div>
+
+<main id="main" tabindex="-1">
+
+<section class="view-sub" id="view-kontakt" aria-labelledby="h-ko">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-ko">Kontakt</h1>
+      <p class="lede big">Wir zeigen Ihnen QRS.AI gerne persönlich und beantworten Ihre Fragen.</p>
+    </header>
+
+    <p class="slogan" aria-label="Make your grid smart.">Make your grid <span style="white-space:nowrap">smart<span class="pt" aria-hidden="true"></span></span></p>
+
+    <div class="cta-grid">
+      <div>
+        <div class="prose">
+          <p><strong>Klingt nach viel? Wir nehmen Ihnen die Komplexität ab, bis Sie und Ihr Team zufrieden sind.</strong></p>
+          <!-- PLATZHALTER: Showroom (ob es einen gibt, wo, wessen) noch offen -->
+          <p><span class="ph-t" data-ph="Platzhalter: Showroom noch offen">Gerne erklären wir Ihnen in unserem Showroom den technischen Aufbau und die Anwendung von QRS.AI mit allen Leistungsdetails.</span></p>
+        </div>
+        <a class="btn" href="#anfrage">Beratungstermin vereinbaren</a>
+      </div>
+      <div class="contact" id="kontakt-daten" tabindex="-1">
+        <!-- PLATZHALTER: Ansprechpartner (Name, Funktion, Foto) -->
+        <div class="ph person">
+          <div class="ph face"><span>Platzhalter: Foto</span></div>
+          <div><strong>Platzhalter: Name Ansprechpartner</strong><br><span class="ph-l">Platzhalter: Funktion</span></div>
+        </div>
+        <dl>
+          <!-- PLATZHALTER: Firmenname / Betreiber der Seite -->
+          <dt>Firma</dt><dd><span class="ph" data-cfg="company">Platzhalter: Firmenname</span></dd>
+          <!-- PLATZHALTER: Showroom-Adresse -->
+          <dt>Showroom</dt><dd><span class="ph" data-cfg="showroom">Platzhalter: Straße, PLZ Ort</span></dd>
+          <!-- PLATZHALTER: Telefon -->
+          <dt>Telefon</dt><dd><span class="ph" data-cfg="phone">Platzhalter: Telefonnummer</span></dd>
+          <!-- PLATZHALTER: E-Mail -->
+          <dt>E-Mail</dt><dd><span class="ph" data-cfg="email">Platzhalter: E-Mail-Adresse</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- ANFRAGE-FORMULAR: sendet an /api/anfrage (Vercel-Funktion). Freischalten: siehe README, Abschnitt "Anfrage-Formular freischalten". -->
+    <section class="anfrage" id="anfrage" aria-labelledby="af-h">
+      <div class="anfrage-intro">
+        <h2 id="af-h">Ihre Anfrage</h2>
+        <p class="lede">Erzählen Sie uns kurz von Ihrer Anlage. Wir melden uns persönlich bei Ihnen, unverbindlich und ohne Fachchinesisch.</p>
+        <p class="note">Felder mit <span class="req" aria-hidden="true">*</span> sind Pflichtfelder.</p>
+        <!-- PLATZHALTER: Empfängeradresse für das Formular noch offen (Umgebungsvariable ANFRAGE_EMPFAENGER in Vercel) -->
+        <p class="ph"><span class="ph-l">Platzhalter: Empfängeradresse noch offen</span></p>
+      </div>
+      <div class="anfrage-body">
+        <form class="form" id="anfrageForm" action="/api/anfrage" method="post" novalidate>
+          <p class="f-summary" id="fSummary" role="alert" tabindex="-1"></p>
+          <div class="f">
+            <label for="f-name">Name <span class="req" aria-hidden="true">*</span><span class="sr-only"> (Pflichtfeld)</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="e-name">
+            <p class="f-err" id="e-name"></p>
+          </div>
+          <div class="f">
+            <label for="f-firma">Firma <span class="req" aria-hidden="true">*</span><span class="sr-only"> (Pflichtfeld)</span></label>
+            <input id="f-firma" name="firma" type="text" autocomplete="organization" maxlength="160" required aria-describedby="e-firma">
+            <p class="f-err" id="e-firma"></p>
+          </div>
+          <div class="f">
+            <label for="f-email">E-Mail <span class="req" aria-hidden="true">*</span><span class="sr-only"> (Pflichtfeld)</span></label>
+            <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby="e-email">
+            <p class="f-err" id="e-email"></p>
+          </div>
+          <div class="f">
+            <label for="f-telefon">Telefon <span class="opt">(optional)</span></label>
+            <input id="f-telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength="60" aria-describedby="e-telefon">
+            <p class="f-err" id="e-telefon"></p>
+          </div>
+          <div class="f full">
+            <label for="f-anlage">Art der Anlage <span class="opt">(optional)</span></label>
+            <select id="f-anlage" name="anlage">
+              <option value="">Bitte wählen</option>
+              <option>Industrie und Produktion</option>
+              <option>Rechenzentrum oder kritische Infrastruktur</option>
+              <option>Events und Festivals</option>
+              <option>TV, Film und Theater</option>
+              <option>Baustelle, Offshore oder Außengelände</option>
+              <option>Andere</option>
+            </select>
+          </div>
+          <fieldset class="f full">
+            <legend>Worum geht es?</legend>
+            <div class="seg-r">
+              <label><input type="radio" name="anliegen" value="Beratungsgespräch" checked><i aria-hidden="true"></i>Beratungsgespräch</label>
+              <label><input type="radio" name="anliegen" value="Rückruf"><i aria-hidden="true"></i>Rückruf</label>
+              <label><input type="radio" name="anliegen" value="Vor-Ort-Termin"><i aria-hidden="true"></i>Vor-Ort-Termin</label>
+            </div>
+          </fieldset>
+          <div class="f full">
+            <label for="f-nachricht">Ihre Nachricht <span class="req" aria-hidden="true">*</span><span class="sr-only"> (Pflichtfeld)</span></label>
+            <textarea id="f-nachricht" name="nachricht" rows="6" maxlength="4000" required aria-describedby="h-nachricht e-nachricht"></textarea>
+            <p class="f-hint" id="h-nachricht">Zum Beispiel: Art und Größe der Anlage, was Sie überwachen möchten und bis wann.</p>
+            <p class="f-err" id="e-nachricht"></p>
+          </div>
+          <div class="f full">
+            <label class="consent" for="f-einwilligung">
+              <input id="f-einwilligung" name="einwilligung" type="checkbox" required aria-describedby="e-einwilligung">
+              <!-- PLATZHALTER: Link zur Datenschutzerklärung -->
+              <span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage verwendet werden. Mehr dazu in der <a class="ph" href="#datenschutz">Datenschutzerklärung</a>. <span class="req" aria-hidden="true">*</span><span class="sr-only"> (Pflichtfeld)</span></span>
+            </label>
+            <p class="f-err" id="e-einwilligung"></p>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="f-website">Website (bitte leer lassen)</label>
+            <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="f-actions">
+            <button class="btn" type="submit" id="fSend">Anfrage senden</button>
+            <p class="f-hint">Ihre Angaben nutzen wir nur, um Ihre Anfrage zu beantworten.</p>
+          </div>
+          <div class="f-status" id="fStatus" aria-live="polite"></div>
+        </form>
+        <div class="done" id="fDone" role="status" tabindex="-1" hidden>
+          <span class="ok-mark" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span>
+          <h3>Danke, Ihre Anfrage ist angekommen.</h3>
+          <p>Wir melden uns schnellstmöglich bei Ihnen.</p>
+          <!-- PLATZHALTER: Antwortzeit festlegen -->
+          <p><span class="ph-t" data-ph="Platzhalter">Antwortzeit, z. B. innerhalb von zwei Werktagen</span></p>
+          <button class="btn-link" type="button" id="fAgain">Weitere Anfrage senden</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk partners-blk" aria-labelledby="pt-h">
+      <h2 id="pt-h">Partner</h2>
+      <p class="lede">QRS.AI ist ein Gemeinschaftsprojekt mit:</p>
+      <!-- Partnernennung freigegeben (02.11.2026). Nur Namen, keine Logos. -->
+      <ul class="partners">
+        <li>A. Eberle</li><li>Bender</li><li>INDU Electric Gerber</li><li>Schneider Electric</li><li>Siemens</li><li>Statworx KI Service</li><li>Vibrations German Electronic Solutions</li>
+      </ul>
+    </section>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="/"><span>Zurück zur</span> Startseite</a>
+    </nav>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 QRS.AI – Quick Recording System AI</span>
+    <!-- PLATZHALTER: Firmenname und Adresse im Footer -->
+    <span class="ph" data-cfg="companyAddress">Platzhalter: Firmenname, Adresse</span>
+    <nav aria-label="Rechtliches und Domains">
+      <a href="https://www.qrs-ai.com">qrs-ai.com</a>
+      <a href="https://www.qrs-ai.de">qrs-ai.de</a>
+      <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
+      <a class="ph" href="#impressum">Impressum</a>
+      <a class="ph" href="#datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+<script src="/assets/anfrage.js" defer></script>
+</body>
+</html>

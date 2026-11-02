@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ENTWURF: Suchmaschinen sollen den Entwurf nicht indexieren. Vor dem Livegang ENTFERNEN (auf allen Seiten). -->
+<meta name="robots" content="noindex, nofollow">
+<title>Footprint-Technologie | QRS.AI</title>
+<meta name="description" content="QRS.AI lernt den gesunden Zustand Ihrer Anlage und erkennt am Stromverbrauch, ob ein Gerät richtig arbeitet und welches Teil getauscht werden sollte.">
+<meta name="theme-color" content="#050d1a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');</script>
+<!--
+  SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
+  Vor dem Go-live bitte lokal hosten (DSGVO, vgl. Urteil LG München I vom 20.01.2022 zu Google Fonts):
+  woff2-Dateien herunterladen, neben die Seite legen und per @font-face einbinden, dann diese <link>-Tags entfernen.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="p-footprint">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="top" id="top-bar">
+  <!-- PLATZHALTER: Hier kommt später das finale QRS.AI-Logo (SVG) hin. Aktuell typografische Wortmarke als Platzhalter. -->
+  <a class="brand ph-logo" href="/" aria-label="QRS.AI, zur Startseite" title="Platzhalter: offizielles Logo folgt">
+    <svg viewBox="0 0 34 22" fill="none" aria-hidden="true"><path d="M1 14h8l2-4 3 10 4-18 3 14 2-2h10" stroke="#3ee0d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>QRS.AI</span>
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint" aria-current="page">Footprint-Technologie</a>
+    <a href="/leitstand">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt">Kontakt</a>
+  </nav>
+  <a class="btn small top-cta" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+</header>
+
+<div class="mnav" id="mnav" hidden>
+  <nav aria-label="Mobile Navigation">
+    <a href="/">Startseite</a>
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint" aria-current="page">Footprint-Technologie</a>
+    <a href="/leitstand">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt">Kontakt</a>
+  </nav>
+  <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+</div>
+
+<main id="main" tabindex="-1">
+
+<section class="view-sub" id="view-footprint" aria-labelledby="h-fp">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-fp">Footprint-Technologie</h1>
+      <p class="lede big">QRS.AI lernt, wie Ihre Anlage im gesunden Zustand arbeitet, und merkt sofort, wenn etwas davon abweicht.</p>
+    </header>
+
+    <section class="blk split" aria-labelledby="h-fp1">
+      <div class="sh"><h2 id="h-fp1">Ihre Anlage im gesunden Zustand</h2></div>
+      <div class="prose">
+        <p>Jede Anlage ist anders. Deshalb wird QRS.AI für jeden Standort eigens trainiert. Aus vielen Messungen lernt die KI den gesunden Betriebszustand, vom Transformator oder Generator bis zum Verbrauchsverhalten jedes einzelnen Geräts.</p>
+        <p>Das Ergebnis ist der <strong>Footprint</strong>, der Fingerabdruck Ihrer Anlage. Verlässt ein Wert diesen Footprint („Out of Range“), wird die verantwortliche Person informiert, verständlich und mit einer Empfehlung, was zu tun ist.</p>
+        <p>Was verschiedene QRS.AI-Systeme voneinander lernen dürfen, entscheidet immer ein Mensch.</p>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-fp2">
+      <ol class="steps3">
+        <li><span class="n">01</span><h3>Lernen</h3><p>QRS.AI merkt sich, wie jedes Gerät im Normalbetrieb Strom verbraucht.</p></li>
+        <li><span class="n">02</span><h3>Vergleichen</h3><p>Jede neue Messung wird laufend mit diesem Footprint verglichen. Auch kleine Veränderungen fallen auf.</p></li>
+        <li><span class="n">03</span><h3>Melden</h3><p>Weicht etwas ab, erkennt die KI die wahrscheinliche Ursache und sagt Ihnen, was zu tun ist, bis hin zum Tausch eines Bauteils.</p></li>
+      </ol>
+    </section>
+
+    <section class="blk" aria-labelledby="h-fp3">
+      <div class="sh">
+        <h2 id="h-fp3">Probieren Sie es aus</h2>
+        <p class="lede">Wählen Sie ein Gerät und schalten Sie zwischen Normalbetrieb und Fehlerbild um. Die gestrichelte Linie ist der gespeicherte Footprint.</p>
+      </div>
+      <div class="sig" id="sig">
+        <div class="sig-bar">
+          <div class="tabs" role="tablist" aria-label="Gerät auswählen">
+            <button class="tab" role="tab" aria-selected="true" data-dev="psu" aria-controls="sigPanel">Server-Netzteil</button>
+            <button class="tab" role="tab" aria-selected="false" data-dev="motor" aria-controls="sigPanel" tabindex="-1">Pumpenmotor</button>
+            <button class="tab" role="tab" aria-selected="false" data-dev="led" aria-controls="sigPanel" tabindex="-1">LED-Beleuchtung</button>
+            <button class="tab" role="tab" aria-selected="false" data-dev="ev" aria-controls="sigPanel" tabindex="-1">Ladesäule</button>
+          </div>
+          <div class="seg" role="group" aria-label="Zustand">
+            <button type="button" data-st="ok" aria-pressed="false">Normalbetrieb</button>
+            <button type="button" data-st="bad" aria-pressed="true">Mit Fehlerbild</button>
+          </div>
+        </div>
+        <div class="sig-body" id="sigPanel" role="tabpanel">
+          <div class="sig-plot">
+            <svg id="sigSvg" viewBox="0 0 640 290" role="img" aria-label="Stromverlauf über zwei Netzperioden: Footprint und aktuelle Messung">
+              <defs><linearGradient id="scanG" x1="0" x2="1"><stop offset="0" stop-color="#3ee0d2" stop-opacity="0"/><stop offset="1" stop-color="#3ee0d2" stop-opacity=".28"/></linearGradient></defs>
+            </svg>
+            <div class="sig-key"><span><i class="d"></i>Footprint (gesunder Zustand)</span><span><i id="keyMeas"></i>Aktuelle Messung</span></div>
+          </div>
+          <div class="sig-out" aria-live="polite">
+            <div class="verdict"><span class="lampx" id="sLamp"></span><strong id="sVerdict">–</strong></div>
+            <div class="meter">
+              <div class="row"><span>Übereinstimmung mit dem Footprint</span><b id="sMatch">–</b></div>
+              <div class="trk"><i id="sMatchBar"></i></div>
+            </div>
+            <dl>
+              <div><dt>Was QRS.AI sieht</dt><dd id="sPattern">–</dd></div>
+              <div><dt>Was das bedeutet</dt><dd id="sDiag">–</dd></div>
+              <div><dt>Was zu tun ist</dt><dd id="sTodo">–</dd></div>
+            </dl>
+            <p class="note">Beispieldaten zur Veranschaulichung.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="/leitstand"><span>Weiter:</span> Leitstand</a>
+      <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+    </nav>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 QRS.AI – Quick Recording System AI</span>
+    <!-- PLATZHALTER: Firmenname und Adresse im Footer -->
+    <span class="ph" data-cfg="companyAddress">Platzhalter: Firmenname, Adresse</span>
+    <nav aria-label="Rechtliches und Domains">
+      <a href="https://www.qrs-ai.com">qrs-ai.com</a>
+      <a href="https://www.qrs-ai.de">qrs-ai.de</a>
+      <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
+      <a class="ph" href="#impressum">Impressum</a>
+      <a class="ph" href="#datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+<script src="/assets/footprint.js" defer></script>
+</body>
+</html>
