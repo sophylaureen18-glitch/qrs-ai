@@ -27,6 +27,7 @@ Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** mark
 - [ ] Offizielles Logo (aktuell Wortmarke „QRS.AI“ als Platzhalter)
 - [ ] Fotos: 9 Foto-Platzhalter, nur eigenes oder lizenziertes Bildmaterial verwenden
 - [ ] Schriften (Saira, Hanken Grotesk) **selbst hosten** statt über Google Fonts laden (DSGVO)
+- [ ] Beim Livegang `<meta name="robots" content="noindex, nofollow">` aus `index.html` **entfernen** (verhindert im Entwurf, dass die Seite bei Google auftaucht)
 
 Erledigt: Die Partnernennung (A. Eberle, Bender, INDU Electric Gerber, Schneider Electric, Siemens, Statworx KI Service, Vibrations German Electronic Solutions) ist freigegeben.
 
