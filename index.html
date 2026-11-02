@@ -60,6 +60,9 @@ p{margin:0}
 .ph{position:relative;border:1px dashed rgba(207,230,255,.55);border-radius:6px;background:repeating-linear-gradient(135deg,rgba(207,230,255,.05) 0 8px,rgba(207,230,255,0) 8px 16px);color:var(--ice)}
 .ph-l{display:inline-block;font-size:.75rem;line-height:1.3;color:var(--ice);opacity:.85}
 span.ph,a.ph,p.ph{display:inline-block;padding:.1em .5em}
+/* Logo-Platzhalter: dezente gestrichelte Umrandung um die Wortmarke */
+.brand.ph-logo{outline:1px dashed rgba(207,230,255,.45);outline-offset:5px;border-radius:6px}
+.brand.ph-logo:focus-visible{outline:2px solid var(--teal);outline-offset:5px}
 /* Platzhalter im Fließtext: noch nicht bestätigte Aussagen */
 .ph-t{border-bottom:1px dashed rgba(207,230,255,.6);background:repeating-linear-gradient(135deg,rgba(207,230,255,.07) 0 8px,rgba(207,230,255,0) 8px 16px);color:var(--ice);border-radius:3px;padding:0 .15em}
 .ph-t::after{content:" (" attr(data-ph) ")";font-size:.75em;opacity:.85}
@@ -461,8 +464,8 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);f
 <a class="skip" href="#main" id="skip">Zum Inhalt springen</a>
 
 <header class="top" id="top-bar">
-  <!-- LOGO: Hier kommt später das finale QRS.AI-Logo (SVG) hin. Aktuell typografische Wortmarke als Platzhalter. -->
-  <a class="brand" href="#start" aria-label="QRS.AI, zur Startseite">
+  <!-- PLATZHALTER: Hier kommt später das finale QRS.AI-Logo (SVG) hin. Aktuell typografische Wortmarke als Platzhalter. -->
+  <a class="brand ph-logo" href="#start" aria-label="QRS.AI, zur Startseite" title="Platzhalter: offizielles Logo folgt">
     <svg viewBox="0 0 34 22" fill="none" aria-hidden="true"><path d="M1 14h8l2-4 3 10 4-18 3 14 2-2h10" stroke="#3ee0d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>QRS.AI</span>
   </a>
