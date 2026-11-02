@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QRS.AI – Das erste Stromnetz, das sich selbst prüft</title>
+<meta name="description" content="QRS.AI hört rund um die Uhr auf Ihr Stromnetz, erkennt Probleme, bevor etwas ausfällt, und sagt Ihnen verständlich, was zu tun ist. Bis zu 5.000 Messwerte in Echtzeit, passend für jede bestehende Anlage.">
+<meta name="theme-color" content="#050d1a">
+<script>document.documentElement.classList.add('js');</script>
+<!--
+  SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
+  Vor dem Go-live bitte lokal hosten (DSGVO, vgl. Urteil LG München I vom 20.01.2022 zu Google Fonts):
+  woff2-Dateien herunterladen, neben die Seite legen und per @font-face einbinden, dann diese <link>-Tags entfernen.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#050d1a; --deep:#081527; --panel:#0b1b30; --line:#18304f; --line2:#24476f;
+  --teal:#3ee0d2; --volt:#4d93ff; --ice:#cfe6ff;
+  --ok:#34e07a; --warn:#ffcc33; --alarm:#ff4d5e;
+  --text:#e8f1fb; --muted:#93a8c0; --dim:#61789a;
+  --display:"Saira","Inter Display","Arial Narrow",system-ui,sans-serif;
+  --body:"Hanken Grotesk","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gutter:clamp(20px,4vw,48px);
+  --hh:72px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--text);font-family:var(--body);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg,canvas{display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+h1[tabindex="-1"]:focus,.contact:focus{outline:none}
+::selection{background:rgba(62,224,210,.35)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{width:min(1240px,100% - 2*var(--gutter));margin-inline:auto}
+h1,h2,h3,h4{font-family:var(--display);margin:0;line-height:1.04;letter-spacing:-.005em;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);font-size:clamp(1.0625rem,1.4vw,1.1875rem);max-width:38em}
+.note{color:var(--dim);font-size:.875rem}
+.sh{display:grid;gap:18px;max-width:780px;margin-bottom:clamp(36px,5vw,64px)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Skip link */
+.skip{position:fixed;left:12px;top:-60px;z-index:200;background:var(--teal);color:#03211f;padding:.6em 1em;border-radius:8px;font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;font-family:var(--display);font-weight:600;font-stretch:95%;font-size:1rem;line-height:1.2;padding:.9em 1.45em;border-radius:999px;background:var(--teal);color:#03211f;text-decoration:none;border:1px solid var(--teal);cursor:pointer;transition:box-shadow .2s,background-color .2s,border-color .2s,color .2s;text-align:center}
+.btn:hover{box-shadow:0 0 0 6px rgba(62,224,210,.16)}
+.btn.ghost{background:rgba(5,13,26,.35);color:var(--text);border-color:rgba(207,230,255,.32)}
+.btn.ghost:hover{border-color:var(--teal);box-shadow:none}
+.btn.small{padding:.62em 1.15em;font-size:.9375rem}
+
+/* Placeholder */
+.ph{position:relative;border:1px dashed rgba(207,230,255,.55);border-radius:6px;background:repeating-linear-gradient(135deg,rgba(207,230,255,.05) 0 8px,rgba(207,230,255,0) 8px 16px);color:var(--ice)}
+.ph-l{display:inline-block;font-size:.75rem;line-height:1.3;color:var(--ice);opacity:.85}
+span.ph,a.ph,p.ph{display:inline-block;padding:.1em .5em}
+/* Platzhalter im Fließtext: noch nicht bestätigte Aussagen */
+.ph-t{border-bottom:1px dashed rgba(207,230,255,.6);background:repeating-linear-gradient(135deg,rgba(207,230,255,.07) 0 8px,rgba(207,230,255,0) 8px 16px);color:var(--ice);border-radius:3px;padding:0 .15em}
+.ph-t::after{content:" (" attr(data-ph) ")";font-size:.75em;opacity:.85}
+/* Foto-Platzhalter: zeigen, wo später eigenes oder lizenziertes Bildmaterial hinkommt */
+.ph-photo{display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:16px;margin:0;border-radius:14px;aspect-ratio:16/10}
+figure.ph-photo svg{width:34px;height:26px;max-width:none;fill:none;stroke:var(--ice);stroke-width:1.5;stroke-linejoin:round;opacity:.7}
+.ph-photo .ph-l{max-width:30ch}
+.ph-photo.wide{aspect-ratio:16/5}
+.sf-open{margin-bottom:clamp(72px,10vw,128px)}
+.ug-h .ph-photo{margin:6px 0 4px}
+.ref-c .ph-photo{border-radius:10px;padding:10px;background-color:rgba(5,13,26,.35)}
+@media (max-width:700px){.ph-photo.wide{aspect-ratio:16/10}}
+
+/* Header */
+.top{position:fixed;inset:0 0 auto;z-index:50;height:var(--hh);display:flex;align-items:center;gap:clamp(16px,2.2vw,30px);padding:0 var(--gutter);border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
+.top.scrolled{background:rgba(5,13,26,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(207,230,255,.08)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.3125rem;font-stretch:88%;letter-spacing:.01em;flex:none}
+.brand svg{width:34px;height:22px}
+.nav{display:flex;gap:clamp(14px,1.7vw,26px);margin-left:auto}
+.nav a{text-decoration:none;color:var(--muted);font-size:.9375rem;white-space:nowrap;padding:.3em 0;border-bottom:1px solid transparent}
+.nav a:hover{color:var(--text)}
+.nav a[aria-current="page"]{color:var(--text);border-bottom-color:var(--teal)}
+.top-cta{flex:none}
+.menu-btn{display:none;margin-left:auto;background:rgba(5,13,26,.35);border:1px solid rgba(207,230,255,.3);border-radius:999px;padding:.45em 1.05em;font-family:var(--display);font-weight:600;font-stretch:95%;cursor:pointer}
+.mnav{position:fixed;inset:0;z-index:49;background:rgba(5,13,26,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:calc(var(--hh) + 24px) var(--gutter) 40px;display:flex;flex-direction:column;gap:28px;overflow-y:auto}
+.mnav[hidden]{display:none}
+.mnav nav{display:grid;gap:4px}
+.mnav nav a{font-family:var(--display);font-stretch:80%;font-size:clamp(1.75rem,8vw,2.25rem);font-weight:500;text-decoration:none;line-height:1.3;color:var(--muted)}
+.mnav nav a[aria-current="page"]{color:var(--text)}
+.mnav .btn{align-self:flex-start}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(52,224,122,.55)}70%{box-shadow:0 0 0 7px rgba(52,224,122,0)}100%{box-shadow:0 0 0 0 rgba(52,224,122,0)}}
+@media (max-width:1260px){.nav,.top-cta{display:none}.menu-btn{display:inline-flex}}
+@media (max-width:560px){:root{--hh:64px}}
+
+/* Views */
+.js:not(.routed) .view:not(#view-start){display:none}
+.view[hidden]{display:none!important}
+.view.enter{animation:vin .4s ease both}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.is-start footer{display:none}
+
+/* ---------- Start view ---------- */
+.view-start{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto minmax(110px,1fr) auto;touch-action:pinch-zoom;
+  background:
+    radial-gradient(70% 42% at 50% 50%,rgba(62,224,210,.07),rgba(62,224,210,0) 72%),
+    linear-gradient(rgba(207,230,255,.032) 1px,transparent 1px) -1px -1px/56px 56px,
+    linear-gradient(90deg,rgba(207,230,255,.032) 1px,transparent 1px) -1px -1px/56px 56px,
+    var(--night)}
+#pulse{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.st-top{position:relative;z-index:2;padding-top:calc(var(--hh) + clamp(10px,3.4vh,44px));display:grid;gap:clamp(6px,1.2vh,14px);justify-items:start}
+.kick{font-family:var(--display);font-stretch:90%;font-weight:500;color:var(--teal);font-size:clamp(.875rem,1.1vw,1rem)}
+.view-start h1{font-size:clamp(2.1rem,5.1vw,6rem);font-size:clamp(2.1rem,min(5.1vw,9vh),6rem);font-size:clamp(2.1rem,min(5.1vw,9svh),6rem);font-stretch:76%;font-weight:600;line-height:.98;letter-spacing:-.015em;max-width:22ch;text-wrap:balance}
+.pulse-line{font-family:var(--display);font-stretch:82%;font-weight:300;color:var(--ice);font-size:clamp(1.25rem,2.4vw,2.5rem);font-size:clamp(1.25rem,min(2.4vw,4.2vh),2.5rem);font-size:clamp(1.25rem,min(2.4vw,4.2svh),2.5rem);line-height:1.1}
+.pzone{grid-row:2;position:relative;z-index:0;pointer-events:none}
+.st-bot{grid-row:3;position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,88px);align-items:end;padding-bottom:clamp(30px,6.5vh,76px);padding-bottom:clamp(30px,6.5svh,76px)}
+.st-act{display:grid;gap:clamp(14px,2.2vh,22px);justify-items:start}
+.st-act .lede{color:var(--text);opacity:.86;max-width:31em;font-size:clamp(1rem,1.3vw,1.25rem);font-size:clamp(1rem,min(1.3vw,2.5vh),1.25rem);line-height:1.5}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.assure{list-style:none;margin:0;padding:0;border-top:1px solid rgba(207,230,255,.13);align-self:end}
+.assure li{display:flex;align-items:center;gap:14px;padding:clamp(9px,1.6vh,15px) 0;border-bottom:1px solid rgba(207,230,255,.13);font-size:clamp(.9375rem,1.1vw,1.0625rem);line-height:1.35}
+.assure svg{width:22px;height:22px;flex:none;stroke:var(--teal);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tl3{display:inline-flex;gap:4px;width:22px;flex:none;justify-content:center}
+.tl3 i{width:6px;height:6px;border-radius:50%}
+.start-legal{position:absolute;z-index:2;right:var(--gutter);bottom:10px;display:flex;gap:10px;font-size:.6875rem}
+.start-legal a{text-decoration:none;color:var(--dim)}
+.view-start::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(5,13,26,.9),rgba(5,13,26,0))}
+/* fault card */
+.fcard{position:absolute;left:0;top:0;z-index:3;width:min(300px,calc(100vw - 32px));padding:12px 14px 13px;border-radius:12px;background:rgba(8,21,39,.9);border:1px solid var(--line2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 14px 40px rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s;pointer-events:none;will-change:transform}
+.fcard.on{opacity:1;visibility:visible}
+.fc-top{display:flex;align-items:center;gap:8px}
+.fc-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.fc-dev{font-weight:600;font-size:.9375rem;line-height:1.3}
+.fc-ex{margin-left:auto;font-size:.6875rem;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:.05em .6em;flex:none}
+.fc-msg{margin-top:5px;font-size:.9063rem;line-height:1.42;color:var(--text);opacity:.9}
+/* page-load sequence */
+.js .st-top>*,.js .st-bot>*{opacity:0;transform:translateY(14px)}
+.js body.ready .st-top>*,.js body.ready .st-bot>*{opacity:1;transform:none;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*110ms + 420ms)}
+@media (max-width:820px){
+  .st-bot{grid-template-columns:1fr;gap:16px;padding-bottom:46px}
+  .assure{border-top:0}
+  .assure li{padding:5px 0;border-bottom:0;font-size:.875rem;gap:10px}
+  .assure svg{width:18px;height:18px}
+  .tl3{width:18px}
+  .cta-row .btn{flex:1 1 auto}
+}
+@media (max-width:820px) and (max-height:760px){.kick,.assure{display:none}}
+@media (min-width:821px) and (max-height:780px){.kick{display:none}}
+@media (max-width:420px){.cta-row .btn{padding:.8em 1.1em;font-size:.9375rem}}
+
+/* ---------- Sub views ---------- */
+.view-sub{padding:calc(var(--hh) + clamp(36px,7vh,88px)) 0 clamp(64px,9vw,112px)}
+.page-head{display:grid;gap:18px;max-width:880px;margin-bottom:clamp(56px,8vw,104px)}
+.page-head h1{font-size:clamp(2.75rem,6.4vw,5.5rem);font-stretch:76%;font-weight:600;line-height:.98;letter-spacing:-.015em}
+.lede.big{font-size:clamp(1.125rem,1.7vw,1.4375rem);line-height:1.5;max-width:34em}
+.view-sub h2{font-size:clamp(1.875rem,3.6vw,3rem);font-stretch:80%;font-weight:600}
+.blk+.blk{margin-top:clamp(88px,12vw,152px)}
+.next{margin-top:clamp(88px,11vw,140px);padding-top:28px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between}
+.next-l{font-family:var(--display);font-stretch:84%;font-weight:500;font-size:clamp(1.375rem,2.4vw,1.875rem);text-decoration:none;color:var(--text);line-height:1.2}
+.next-l span{color:var(--muted)}
+.next-l:hover{color:var(--teal)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);align-items:start}
+.split .sh{margin-bottom:0}
+.prose{display:grid;gap:1.05em;max-width:40em}
+.prose p{color:var(--muted)}
+.prose strong{color:var(--text);font-weight:600}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+
+/* Problem facts */
+.facts{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.facts li{border-top:2px solid var(--warn);padding-top:12px;font-weight:600;line-height:1.35}
+.facts li span{display:block;font-weight:400;color:var(--muted);font-size:.9375rem;margin-top:4px}
+@media (max-width:640px){.facts{grid-template-columns:1fr}}
+
+/* Nervous system */
+.nerv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
+.nerv li{display:grid;gap:10px;align-content:start;padding-top:18px;border-top:1px solid var(--line2)}
+.nerv svg{width:64px;height:40px;fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nerv .dist{stroke:var(--warn)}
+.nerv b{font-family:var(--display);font-stretch:84%;font-size:1.5rem;font-weight:500;line-height:1.1}
+.nerv b small{display:block;font-family:var(--body);font-size:.875rem;color:var(--teal);font-weight:500;margin-bottom:4px}
+.nerv span{color:var(--muted);font-size:.9688rem}
+@media (max-width:900px){.nerv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.nerv{grid-template-columns:1fr}}
+
+/* Journey */
+.journey{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
+.j-fig{position:sticky;top:calc(var(--hh) + 24px);align-self:start;height:calc(100vh - var(--hh) - 64px);height:calc(100svh - var(--hh) - 64px);display:flex;flex-direction:column;justify-content:center;gap:14px;margin:0}
+.j-fig svg{width:100%;max-height:calc(100% - 40px)}
+.j-cap{color:var(--muted);font-size:.9375rem;font-variant-numeric:tabular-nums}
+.step{min-height:70vh;display:flex;flex-direction:column;justify-content:center;max-width:31em;opacity:.32;transition:opacity .5s}
+.step.now{opacity:1}
+.step .n{font-family:var(--display);font-stretch:80%;font-weight:500;color:var(--teal);font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.step h3{font-size:clamp(1.875rem,3.2vw,2.75rem);font-stretch:82%;margin:.25em 0 .45em}
+.step p{color:var(--muted)}
+.step .spec{margin-top:1.1em;display:inline-flex;align-self:flex-start;border:1px solid var(--line2);border-radius:6px;padding:.35em .75em;color:var(--ice);font-size:.9375rem;font-variant-numeric:tabular-nums}
+.jrn .box{fill:#0d203a;stroke:var(--line2);stroke-width:1.2;transition:stroke .4s,fill .4s}
+.jrn .lv{opacity:.22;transition:opacity .6s}
+.jrn .lv.lit{opacity:.7}
+.jrn .lv.now{opacity:1}
+.jrn .lv.now .box{stroke:var(--teal);fill:#0f2a44}
+.jrn .wire{stroke:var(--line2);stroke-width:1.2;fill:none}
+.jrn .flow{stroke:var(--teal);stroke-width:1.4;fill:none;stroke-dasharray:3 9;opacity:0}
+.jrn .lit .flow{opacity:.85;animation:flow 1s linear infinite}
+.jrn text{fill:var(--text);font-family:var(--body);font-size:11px}
+.jrn .t-big{font-size:14px;font-weight:600}
+.jrn .t-sm{font-size:9.5px;fill:var(--muted)}
+.jrn .ico{fill:none;stroke:var(--ice);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.jrn .now .ico{stroke:var(--teal)}
+@keyframes flow{to{stroke-dashoffset:-12}}
+@media (max-width:820px){
+  .journey{display:block}
+  .j-fig{top:var(--hh);height:44vh;height:44svh;z-index:3;background:var(--night);padding:8px 0 10px;margin-bottom:8px;box-shadow:0 18px 18px -4px var(--night)}
+  .j-fig svg{max-height:calc(100% - 30px)}
+  .j-cap{font-size:.875rem}
+  .step{min-height:58vh;min-height:58svh;justify-content:flex-start;padding-top:2vh}
+}
+
+/* Time trio (Vergangenheit / Gegenwart / Zukunft) */
+.trio{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.trio li{border-top:1px solid var(--line2);padding-top:20px;display:grid;gap:10px;align-content:start}
+.trio h3{font-size:clamp(1.75rem,2.6vw,2.25rem);font-stretch:80%;font-weight:500;color:var(--ice)}
+.trio .what{font-weight:600}
+.trio p{color:var(--muted);font-size:.9844rem}
+.tl-axis{display:flex;align-items:center;gap:0;margin:0 0 22px;height:12px}
+.tl-axis i{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),var(--teal),var(--line2))}
+.tl-axis b{width:12px;height:12px;border-radius:50%;border:2px solid var(--teal);background:var(--night);flex:none}
+.tl-axis b.now{background:var(--teal);box-shadow:0 0 14px rgba(62,224,210,.6)}
+@media (max-width:820px){.trio{grid-template-columns:1fr}.tl-axis{display:none}}
+
+/* Steps3 */
+.steps3{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.steps3 li{border-top:1px solid var(--line2);padding-top:18px}
+.steps3 .n{font-family:var(--display);font-stretch:80%;color:var(--teal);font-weight:500;font-variant-numeric:tabular-nums}
+.steps3 h3{font-size:1.5rem;font-stretch:85%;margin:.15em 0 .35em}
+.steps3 p{color:var(--muted);font-size:.9844rem}
+@media (max-width:760px){.steps3{grid-template-columns:1fr}}
+
+/* Footprint demo */
+.sig{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#0a182c,#071222);overflow:hidden}
+.sig-bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{background:transparent;border:1px solid transparent;border-radius:6px;padding:.45em .85em;color:var(--muted);cursor:pointer;font-size:.9375rem}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text);border-color:var(--line2);background:var(--panel)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.seg button{background:transparent;border:0;border-radius:999px;padding:.4em .95em;color:var(--muted);cursor:pointer;font-size:.9063rem}
+.seg button[aria-pressed="true"]{background:var(--ice);color:#071222;font-weight:600}
+.sig-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.sig-plot{padding:18px 18px 10px;border-right:1px solid var(--line)}
+.sig-plot svg{width:100%;height:auto}
+.sig .grid{stroke:rgba(207,230,255,.07);stroke-width:1}
+.sig .axis{stroke:var(--line2);stroke-width:1}
+.sig .ref{fill:none;stroke:var(--ice);stroke-width:1.5;stroke-dasharray:5 5;opacity:.55}
+.sig .meas{fill:none;stroke-width:2.2;stroke-linejoin:round}
+.sig .meas.s-ok{stroke:var(--teal)} .sig .meas.s-warn{stroke:var(--warn)} .sig .meas.s-alarm{stroke:var(--alarm)}
+.sig .scan{fill:url(#scanG);opacity:0}
+.sig text{fill:var(--dim);font-family:var(--body);font-size:12px}
+.sig-key{display:flex;gap:18px;flex-wrap:wrap;font-size:.8125rem;color:var(--muted);padding:6px 4px 4px}
+.sig-key span{display:flex;align-items:center;gap:7px}
+.sig-key i{width:18px;height:0;border-top:2px solid var(--teal)}
+.sig-key i.d{border-top:2px dashed var(--ice);opacity:.6}
+.sig-out{padding:22px 22px 24px;display:grid;gap:16px;align-content:start}
+.verdict{display:flex;align-items:center;gap:12px}
+.lampx{width:12px;height:12px;border-radius:50%;flex:none}
+.lampx.s-ok{background:var(--ok);box-shadow:0 0 12px rgba(52,224,122,.6)}
+.lampx.s-warn{background:var(--warn);box-shadow:0 0 12px rgba(255,204,51,.6)}
+.lampx.s-alarm{background:var(--alarm);box-shadow:0 0 12px rgba(255,77,94,.6)}
+.verdict strong{font-family:var(--display);font-stretch:85%;font-size:1.5rem;font-weight:600}
+.meter{display:grid;gap:6px}
+.meter .row{display:flex;justify-content:space-between;gap:12px;font-size:.875rem;color:var(--muted)}
+.meter .row b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.meter .trk{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter .trk i{display:block;height:100%;border-radius:3px;transition:width .6s ease,background-color .3s}
+.sig dl{margin:0;display:grid;gap:12px}
+.sig dt{font-size:.8125rem;color:var(--dim)}
+.sig dd{margin:2px 0 0;font-size:.9688rem}
+@media (max-width:900px){.sig-body{grid-template-columns:1fr}.sig-plot{border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:600px){.sig text{font-size:22px}.sig .meas{stroke-width:3}.sig .ref{stroke-width:2}.sig-plot{padding:14px 10px 8px}}
+
+/* Leitstand */
+.states{display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--muted);font-size:.9375rem}
+.states span{display:flex;align-items:center;gap:9px}
+.states i{width:10px;height:10px;border-radius:50%;flex:none}
+.console{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#0a182c,#071222);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.c-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.c-bar h2{font-size:1.125rem!important;font-stretch:90%;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:.3em .7em;font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip i{width:8px;height:8px;border-radius:50%}
+.c-act{display:flex;gap:8px;flex-wrap:wrap}
+.c-map{border-bottom:1px solid var(--line);min-width:0;position:relative}
+.c-scroll{overflow-x:auto;padding:18px 18px 10px;-webkit-overflow-scrolling:touch}
+.c-scroll svg{min-width:720px;width:100%;max-width:1080px;height:auto;margin-inline:auto}
+.swipe{display:none;padding:0 18px 14px;color:var(--dim);font-size:.8125rem}
+.map .frame{fill:#0e2240;stroke:var(--line2);stroke-width:1.2;transition:stroke .2s,fill .2s}
+.map .node{cursor:pointer;outline:none}
+.map .node:hover .frame{stroke:var(--ice)}
+.map .node.sel .frame{stroke:var(--teal);stroke-width:2;fill:#11304f}
+.map .node:focus-visible .frame{stroke:#fff;stroke-width:2.5}
+.map .node.flash .frame{animation:nflash .5s 3}
+@keyframes nflash{50%{stroke:#fff;stroke-width:3}}
+.map text{fill:var(--text);font-family:var(--body);font-size:13px;pointer-events:none}
+.map .lbl{font-weight:600}
+.map .sub{fill:var(--muted);font-size:11px}
+.map .t-evt .lbl{font-size:12px}
+.map .t-evt .sub{font-size:10px}
+.map .t-nshv .lbl{font-size:16px}
+.map .wire{stroke:#183a5e;stroke-width:1.5;fill:none}
+.map .flow{fill:none;stroke-width:1.6;stroke-dasharray:3 10;animation:flow2 1.3s linear infinite;opacity:.75}
+.map .flow.f-ok{stroke:var(--teal)} .map .flow.f-warn{stroke:var(--warn)} .map .flow.f-alarm{stroke:var(--alarm);animation-duration:2.6s}
+@keyframes flow2{to{stroke-dashoffset:-13}}
+.map .tl{fill:#06101f;stroke:var(--line2);stroke-width:1}
+.map .lamp{fill:#22344c}
+.map .lamp.on-ok{fill:var(--ok)} .map .lamp.on-warn{fill:var(--warn)} .map .lamp.on-alarm{fill:var(--alarm)}
+.map .dot{fill:#22344c}
+.map .dot.on-ok{fill:var(--ok)} .map .dot.on-warn{fill:var(--warn)} .map .dot.on-alarm{fill:var(--alarm)}
+.map .dot.blink{animation:blink 1.1s steps(2,start) infinite}
+@keyframes blink{to{opacity:.25}}
+.c-side{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);min-width:0}
+.c-side>section{padding:20px 22px 24px;border-right:1px solid var(--line);min-width:0}
+.c-side>section:last-child{border-right:0}
+.c-side h3.cs-h{font-family:var(--body);font-size:.8125rem;font-weight:600;color:var(--dim);margin-bottom:10px;letter-spacing:0}
+.d-head{display:flex;align-items:center;gap:10px}
+.d-head h3{font-size:1.5rem;font-stretch:85%}
+.d-type{color:var(--muted);font-size:.9063rem;margin-top:2px}
+.d-state{margin-top:10px;font-size:.9375rem}
+.d-state.s-warn{color:var(--warn)} .d-state.s-alarm{color:#ff8a95} .d-state.s-ok{color:var(--ok)}
+.mx{display:grid;gap:12px;margin:16px 0 0}
+.mx .r{display:grid;gap:5px}
+.mx .k{display:flex;justify-content:space-between;gap:12px;font-size:.875rem;color:var(--muted)}
+.mx .k b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--line)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;transition:width .5s ease}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ice);opacity:.7}
+.s-bg-ok{background:var(--teal)} .s-bg-warn{background:var(--warn)} .s-bg-alarm{background:var(--alarm)}
+.alist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.al{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:rgba(11,27,48,.6)}
+.al::before{content:"";width:4px;flex:none}
+.al.s-warn::before{background:var(--warn)} .al.s-alarm::before{background:var(--alarm)}
+.al-main{flex:1;text-align:left;background:transparent;border:0;padding:10px 12px;cursor:pointer;display:grid;gap:2px;min-width:0}
+.al-main strong{font-size:.9063rem;font-weight:600;line-height:1.35}
+.al-main span{font-size:.8125rem;color:var(--muted)}
+.al-fix{background:transparent;border:0;border-left:1px solid var(--line);padding:0 14px;color:var(--ice);cursor:pointer;font-size:.8438rem}
+.al-fix:hover{background:var(--panel)}
+.empty{color:var(--muted);font-size:.9063rem}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:.8438rem}
+.log li{display:grid;grid-template-columns:auto 1fr;gap:10px;color:var(--muted)}
+.log time{color:var(--dim);font-variant-numeric:tabular-nums}
+.log .lw{color:var(--warn)} .log .la{color:#ff8a95} .log .lo{color:var(--ok)}
+@media (max-width:1100px){.c-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c-side>section:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:700px){.c-side{grid-template-columns:minmax(0,1fr)}.c-side>section{border-right:0;border-bottom:1px solid var(--line)}.c-side>section:last-child{border-bottom:0}}
+@media (max-width:760px){.swipe{display:block}}
+
+/* Roles */
+.roles{border-top:1px solid var(--line)}
+.role{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);padding:clamp(30px,4vw,48px) 0;border-bottom:1px solid var(--line);align-items:start}
+.role h3{font-size:clamp(2.25rem,4vw,3.75rem);font-weight:300;font-stretch:70%;line-height:.95;color:var(--ice);letter-spacing:-.01em;hyphens:manual}
+.role>p{color:var(--muted);padding-top:.5em}
+.role ul{list-style:none;margin:0;padding:.35em 0 0;display:grid;gap:16px}
+.role li strong{display:block;font-weight:600}
+.role li span{color:var(--muted);font-size:.9375rem}
+@media (max-width:900px){.role{grid-template-columns:1fr;gap:14px}.role>p{padding-top:0}}
+
+/* Measured values */
+.mv{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:start}
+.mv-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.mv-list li{border:1px solid var(--line2);border-radius:6px;padding:.45em .85em;font-size:.9688rem;background:rgba(11,27,48,.5)}
+.mv-list.out li{border-color:rgba(62,224,210,.45);color:var(--teal)}
+.mv h3{font-family:var(--body);font-size:.875rem;font-weight:600;color:var(--dim);margin:0 0 12px;letter-spacing:0}
+.mv-g+.mv-g{margin-top:26px}
+.mv-side{border-left:1px solid var(--line2);padding-left:clamp(20px,3vw,40px);display:grid;gap:12px}
+.mv-side b{font-family:var(--display);font-stretch:80%;font-size:clamp(1.75rem,3vw,2.5rem);font-weight:500;line-height:1.05;color:var(--ice)}
+.mv-side p{color:var(--muted)}
+@media (max-width:860px){.mv{grid-template-columns:1fr}.mv-side{border-left:0;padding-left:0;border-top:1px solid var(--line2);padding-top:20px}}
+
+/* Service */
+.svc{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,6vw,96px);align-items:start}
+.quote{text-wrap:balance;font-family:var(--display);font-stretch:78%;font-weight:300;font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.04;color:var(--ice);margin:0;letter-spacing:-.01em}
+.svc ul{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.svc li{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.svc li strong{font-weight:600}
+.svc li span{color:var(--muted);font-size:.9688rem}
+@media (max-width:860px){.svc{grid-template-columns:1fr}}
+
+/* Uses */
+.ugroups{display:grid;gap:clamp(48px,6vw,80px)}
+.ug{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,72px);border-top:1px solid var(--line2);padding-top:24px}
+.ug-h{display:grid;gap:12px;align-content:start}
+.ug-h h3{font-size:clamp(1.5rem,2.4vw,2rem);font-stretch:82%;font-weight:500}
+.ug-h svg{width:100%;max-width:240px;height:64px}
+.ug-h .note{font-size:.8125rem}
+.ulist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+.ulist strong{display:block;font-weight:600;font-size:1.0625rem}
+.ulist span{color:var(--muted);font-size:.9688rem}
+.spk{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linejoin:round}
+.spk-a{fill:rgba(62,224,210,.08)}
+.spk-x{stroke:var(--line2);stroke-width:1}
+.photo{aspect-ratio:16/7;display:grid;place-items:center;text-align:center;padding:20px}
+@media (max-width:860px){.ug{grid-template-columns:1fr}.ulist{grid-template-columns:1fr}.photo{aspect-ratio:4/3}}
+/* Large sites */
+.big-site{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,96px);align-items:center}
+.big-site svg{width:100%;height:auto}
+.bs .hub{fill:#0f2a44;stroke:var(--teal);stroke-width:1.6}
+.bs .sat{fill:#0d203a;stroke:var(--line2);stroke-width:1.3}
+.bs .sat.warn{stroke:var(--warn)}
+.bs .link{stroke:var(--teal);stroke-width:1.2;stroke-dasharray:2 6;fill:none;opacity:.7}
+.bs .link.ev{stroke:var(--warn);opacity:1}
+.bs .dev{fill:var(--line2)}
+.bs text{fill:var(--muted);font-family:var(--body);font-size:12px}
+.bs .t-hub{fill:var(--text);font-size:13px;font-weight:600}
+.big-site ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.big-site li{display:grid;grid-template-columns:18px 1fr;gap:12px;color:var(--muted)}
+.big-site li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:.55em}
+@media (max-width:860px){.big-site{grid-template-columns:1fr}}
+@media (max-width:600px){.bs text{font-size:19px}.bs .t-hub{font-size:18px}}
+
+/* References */
+.refs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ref-c{padding:20px;display:grid;gap:10px;min-height:200px;align-content:start}
+.ref-c h3{font-size:1.375rem;font-stretch:85%;font-weight:500;color:var(--ice)}
+.ref-c p{font-size:.9063rem;color:var(--ice);opacity:.85}
+@media (max-width:1000px){.refs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.refs{grid-template-columns:1fr}}
+
+/* Kontakt */
+.slogan{font-family:var(--display);font-size:clamp(3.25rem,11vw,10rem);font-weight:300;font-stretch:68%;line-height:.86;letter-spacing:-.02em;max-width:8ch}
+.slogan .pt{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:var(--ok);margin-left:.05em;animation:beat 2.4s infinite;vertical-align:baseline}
+.cta-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);margin-top:clamp(48px,6vw,80px);align-items:start}
+.cta-grid .prose{margin-bottom:28px}
+.contact{display:grid;gap:14px}
+.contact:focus{outline:none}
+.person{display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center;padding:14px}
+.person .face{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:.6875rem;line-height:1.2;padding:6px}
+.contact dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline}
+.contact dt{color:var(--dim);font-size:.875rem}
+.contact dd{margin:0}
+.partners-blk{margin-top:clamp(88px,12vw,152px)}
+.partners-blk h2{font-size:1.25rem!important;font-stretch:90%;font-weight:600;color:var(--muted);margin-bottom:8px}
+.partners-blk .lede{font-size:1rem;margin-bottom:22px}
+.partners{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px clamp(28px,4vw,56px);font-family:var(--display);font-stretch:88%;font-weight:500;font-size:clamp(1.25rem,2.3vw,1.875rem);color:var(--text);opacity:.85}
+.partners-blk .ph{margin-top:20px}
+@media (max-width:820px){.cta-grid{grid-template-columns:1fr}}
+@media (max-width:420px){.contact dl{grid-template-columns:1fr;gap:2px}.contact dd{margin-bottom:10px}}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);font-size:.875rem}
+.foot{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+.foot nav{display:flex;flex-wrap:wrap;gap:10px 22px}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .st-top>*,.js .st-bot>*{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Zum Inhalt springen</a>
+
+<header class="top" id="top-bar">
+  <!-- LOGO: Hier kommt später das finale QRS.AI-Logo (SVG) hin. Aktuell typografische Wortmarke als Platzhalter. -->
+  <a class="brand" href="#start" aria-label="QRS.AI, zur Startseite">
+    <svg viewBox="0 0 34 22" fill="none" aria-hidden="true"><path d="M1 14h8l2-4 3 10 4-18 3 14 2-2h10" stroke="#3ee0d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>QRS.AI</span>
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="#so-funktionierts" data-r="so-funktionierts">So funktioniert’s</a>
+    <a href="#footprint" data-r="footprint">Footprint-Technologie</a>
+    <a href="#leitstand" data-r="leitstand">Leitstand</a>
+    <a href="#leistungen" data-r="leistungen">Leistungen</a>
+    <a href="#einsatzgebiete" data-r="einsatzgebiete">Einsatzgebiete</a>
+    <a href="#kontakt" data-r="kontakt">Kontakt</a>
+  </nav>
+  <a class="btn small top-cta" href="#kontakt">Beratungstermin vereinbaren</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+</header>
+
+<div class="mnav" id="mnav" hidden>
+  <nav aria-label="Mobile Navigation">
+    <a href="#start" data-r="start">Startseite</a>
+    <a href="#so-funktionierts" data-r="so-funktionierts">So funktioniert’s</a>
+    <a href="#footprint" data-r="footprint">Footprint-Technologie</a>
+    <a href="#leitstand" data-r="leitstand">Leitstand</a>
+    <a href="#leistungen" data-r="leistungen">Leistungen</a>
+    <a href="#einsatzgebiete" data-r="einsatzgebiete">Einsatzgebiete</a>
+    <a href="#kontakt" data-r="kontakt">Kontakt</a>
+  </nav>
+  <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
+</div>
+
+<main id="main">
+
+<!-- ======================= START ======================= -->
+<section class="view view-start" id="view-start" data-view="start" aria-labelledby="h-start">
+  <canvas id="pulse" aria-hidden="true"></canvas>
+  <div class="wrap st-top">
+    <p class="kick" style="--i:0">Quick Recording System AI</p>
+    <h1 id="h-start" tabindex="-1" style="--i:1">Das erste Stromnetz, das sich selbst prüft.</h1>
+    <p class="pulse-line" style="--i:2">Ihr Stromnetz hat einen Puls.</p>
+  </div>
+  <div class="pzone" id="pzone" aria-hidden="true"></div>
+  <div class="wrap st-bot">
+    <div class="st-act" style="--i:3">
+      <p class="lede">QRS.AI hört rund um die Uhr hin, erkennt Probleme, bevor etwas ausfällt, und sagt Ihnen verständlich, was zu tun ist.</p>
+      <div class="cta-row">
+        <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
+        <a class="btn ghost" href="#so-funktionierts">So funktioniert’s</a>
+      </div>
+    </div>
+    <ul class="assure" style="--i:4">
+      <li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="7" width="16" height="11" rx="2"/><path d="M8 7V3M14 7V3M7 12.5h8"/></svg><span>Plug &amp; Play: passt in jede bestehende Anlage</span></li>
+      <li><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 12h5l2-5 3 10 3-12 2 7h5"/></svg><span>Bis zu 5.000 Messwerte in Echtzeit</span></li>
+      <li><span class="tl3" aria-hidden="true"><i style="background:var(--ok)"></i><i style="background:var(--warn)"></i><i style="background:var(--alarm)"></i></span><span>Klare Ampel: Grün, Gelb, Rot</span></li>
+    </ul>
+  </div>
+  <div class="fcard" id="fcard" aria-hidden="true">
+    <div class="fc-top"><i class="fc-dot"></i><span class="fc-dev">–</span><span class="fc-ex">Beispiel</span></div>
+    <p class="fc-msg">–</p>
+  </div>
+  <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
+  <nav class="start-legal" aria-label="Rechtliches"><a class="ph" href="#impressum">Impressum</a><a class="ph" href="#datenschutz">Datenschutz</a></nav>
+  <p class="sr-only">Die Animation zeigt drei leuchtende Stromphasen mit einem regelmäßigen Pulsschlag. Von Zeit zu Zeit markiert sie eine Auffälligkeit und blendet als Beispiel eine verständliche Meldung ein, etwa welches Gerät betroffen ist und was zu tun ist.</p>
+</section>
+
+<!-- ======================= SO FUNKTIONIERT'S ======================= -->
+<section class="view view-sub" id="view-so-funktionierts" data-view="so-funktionierts" aria-labelledby="h-sf">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-sf" tabindex="-1">So funktioniert’s</h1>
+      <p class="lede big">Hier erfahren Sie, warum Ihr Stromnetz eine eigene Intelligenz braucht und wie QRS.AI Ihre Anlage von der Einspeisung bis zur Steckdose im Blick behält.</p>
+    </header>
+
+    <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
+    <figure class="ph ph-photo wide sf-open" role="img" aria-label="Platzhalter: Foto – QRS.AI im Einsatz, z. B. Verteiler mit Sensorik (eigenes oder lizenziertes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – QRS.AI im Einsatz, z. B. Verteiler mit Sensorik (eigenes oder lizenziertes Bild)</span></figure>
+
+    <section class="blk split" aria-labelledby="h-why">
+      <div class="sh">
+        <h2 id="h-why">Heute sagt Ihnen jede Kaffeemaschine mehr als Ihre Stromverteilung.</h2>
+      </div>
+      <div class="prose">
+        <p>Ein modernes Auto meldet selbst, wann es in die Werkstatt muss. Die Stromverteilung eines Gebäudes schweigt dagegen meist, bis etwas passiert.</p>
+        <p>Dabei hat sich viel verändert: Moderne Elektronik verzerrt das Netz. <strong>Ein reines 50-Hz-Netz gibt es schon lange nicht mehr.</strong> Das passiert unsichtbar. Sichtbar wird nur das Ergebnis.</p>
+        <ul class="facts">
+          <li>Geräte altern vorzeitig<span>Verzerrte Spannung belastet Elektronik und Wicklungen.</span></li>
+          <li>Ausfälle ohne klaren Grund<span>Steuerungen und Geräte setzen plötzlich aus.</span></li>
+          <li>Schutz kann leiden<span>Auch Schutzeinrichtungen können beeinträchtigt werden.</span></li>
+        </ul>
+        <p>Klassische Prüfungen sind Momentaufnahmen, gemacht bei abgeschalteter Anlage. Wiederholungsprüfungen erfordern oft eine Abschaltung, und ohne Aufzeichnung lässt sich ein Schaden im Nachhinein kaum nachvollziehen.</p>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-nerv">
+      <div class="sh">
+        <h2 id="h-nerv">Gebaut wie ein Nervensystem</h2>
+        <p class="lede">QRS.AI ist dem zentralen Nervensystem nachempfunden. Die KI ist das Gehirn: Sie gibt nur weiter, was wirklich wichtig ist. Im Hintergrund, quasi im Unterbewusstsein, zeichnet sie bis zu 5.000 Messwerte auf. Die lassen sich später abrufen, etwa um einen Schadensfall genau nachzuvollziehen.</p>
+      </div>
+      <ul class="nerv">
+        <li><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="32" cy="20" r="6"/><circle cx="10" cy="8" r="3"/><circle cx="10" cy="32" r="3"/><circle cx="54" cy="8" r="3"/><circle cx="54" cy="32" r="3"/><circle cx="32" cy="3.5" r="2.5"/><path d="M13 9.5l13.5 8M13 30.5l13.5-8M51 9.5l-13.5 8M51 30.5l-13.5-8M32 6v8"/></svg><b><small>Das Gehirn</small>die KI</b><span>Bewertet alle Messwerte und meldet nur, was zählt.</span></li>
+        <li><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20c8 0 8-10 16-10s8 20 16 20 8-20 16-20 8 10 12 10"/></svg><b><small>Die Nervenbahnen</small>die Kabel</b><span>Sie verbinden alles und tragen Energie und Information.</span></li>
+        <li><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="32" cy="20" r="14"/><path d="M25 26V14l7 8 7-8v12M4 20h14M46 20h14"/></svg><b><small>Die Muskeln</small>die Geräte</b><span>Maschinen, Server, Licht und Ladesäulen tun die Arbeit.</span></li>
+        <li><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20c5-14 10-14 15 0s10 14 15 0"/><path class="dist" d="M32 20c3-9 5-12 7-6l2-6 2 10 2-4c2 8 4 12 6 6 3-9 7-12 10 0"/></svg><b><small>Die Sprache</small>der 50-Hz-Sinus</b><span>Wird diese Sprache verzerrt, arbeiten Geräte fehlerhaft.</span></li>
+      </ul>
+    </section>
+
+    <section class="blk" aria-labelledby="h-reise">
+      <div class="sh">
+        <h2 id="h-reise">Von der Energiequelle bis zur letzten Steckdose</h2>
+        <p class="lede">Scrollen Sie weiter und folgen Sie dem Strom durch die fünf Ebenen einer typischen Anlage.</p>
+      </div>
+      <div class="journey">
+        <figure class="j-fig">
+          <svg class="jrn" id="jsvg" viewBox="0 0 400 530" role="img" aria-label="Schema einer Anlage: Einspeisungen, Hauptverteilung, Unterverteilungen, Endverteiler und Verbraucher"></svg>
+          <figcaption class="j-cap" id="jcap">Ebene 1 von 5: Einspeisung</figcaption>
+        </figure>
+        <div class="j-steps">
+          <article class="step" data-level="1">
+            <span class="n">01</span>
+            <h3>Einspeisung</h3>
+            <p>Hier kommt der Strom in Ihre Anlage, in unserem Beispiel über vier Anschlüsse mit je 500 kVA. QRS.AI misst schon an dieser Stelle, was hereinkommt, und meldet, wenn etwas vom Normalwert abweicht.</p>
+            <span class="spec">4 × 500 kVA</span>
+          </article>
+          <article class="step" data-level="2">
+            <span class="n">02</span>
+            <h3>Hauptverteilung</h3>
+            <p>Die Niederspannungshauptverteilung (NSHV) ist der zentrale Stromverteiler Ihres Gebäudes. Hier laufen alle Anschlüsse zusammen. QRS.AI sieht an dieser Stelle das Gesamtbild: wie stark das Netz belastet ist und ob Spannung und Frequenz stimmen.</p>
+            <span class="spec">NSHV</span>
+          </article>
+          <article class="step" data-level="3">
+            <span class="n">03</span>
+            <h3>Unterverteilung</h3>
+            <p>Von dort geht der Strom in die Unterverteilungen (UVT), eine pro Bereich, zum Beispiel Halle, Büro oder Serverraum. Jede bekommt ihre eigene Ampel. So sehen Sie sofort, in welchem Bereich etwas nicht stimmt.</p>
+            <span class="spec">4 × 600 A / 400 V</span>
+          </article>
+          <article class="step" data-level="4">
+            <span class="n">04</span>
+            <h3>Endverteilung</h3>
+            <!-- PLATZHALTER: Bedeutung der Abkürzung EVT vom Kunden bestätigen lassen -->
+            <p>In den <span class="ph-t" data-ph="Platzhalter: Begriff bestätigen">Endverteilern (EVT)</span> teilt sich der Strom auf die einzelnen Stromkreise auf. QRS.AI überwacht jeden davon. Zieht ein Stromkreis zu viel Strom, kommt sofort eine Vorwarnung, mit genauer Angabe, wo.</p>
+            <span class="spec">z. B. Warnung ab 16 A je Stromkreis</span>
+          </article>
+          <article class="step" data-level="5">
+            <span class="n">05</span>
+            <h3>Verbraucher</h3>
+            <p>Am Ende hängen die Geräte: Ladesäulen, Kantine, Beleuchtung, IT, Produktion und Objektschutz. Löst ein Fehlerstromschutzschalter (FI) aus, wissen Sie sofort, wo. Und am Stromverbrauch jedes Geräts erkennt QRS.AI, ob es noch richtig arbeitet.</p>
+            <span class="spec">z. B. FI-Auslösung ab 28 mA Fehlerstrom</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-zeit">
+      <div class="sh">
+        <h2 id="h-zeit">Vergangenheit, Gegenwart, Zukunft</h2>
+        <p class="lede">QRS.AI blickt zurück, sieht, was gerade passiert, und erkennt, was sich anbahnt.</p>
+      </div>
+      <div class="tl-axis" aria-hidden="true"><b></b><i></i><b class="now"></b><i></i><b></b></div>
+      <ol class="trio">
+        <li>
+          <h3>Vergangenheit</h3>
+          <p class="what">Lückenlos zurückschauen</p>
+          <p>QRS.AI zeichnet laufend auf. Nach einem Schaden oder Ausfall sehen Sie genau, was dazu geführt hat. Das liefert belastbare Nachweise, zum Beispiel für Gutachter und Sachverständige.</p>
+        </li>
+        <li>
+          <h3>Gegenwart</h3>
+          <p class="what">Abweichungen sofort melden</p>
+          <!-- PLATZHALTER: Formulierung zu DGUV Vorschrift 3 / TRBS 1201 vom Kunden juristisch freigeben lassen. -->
+          <p>QRS.AI kennt den gesunden Zustand Ihrer Anlage und meldet Grenzwertüberschreitungen, Asymmetrien, Überlast und Isolationsprobleme als Vorwarnung oder Alarm. <span class="ph-t" data-ph="Platzhalter: Formulierung noch nicht freigegeben">So unterstützt das System die Prüfpflichten nach DGUV Vorschrift 3 und TRBS 1201 im laufenden Betrieb.</span></p>
+        </li>
+        <li>
+          <h3>Zukunft</h3>
+          <p class="what">Ausfälle kommen sehen</p>
+          <!-- PLATZHALTER: Angabe "bis 9 kHz" vom Kunden freigeben lassen -->
+          <p>QRS.AI erkennt Veränderungen im Stromverbrauch und <span class="ph-t" data-ph="Platzhalter: Angabe noch nicht freigegeben">in den Oberschwingungen bis 9 kHz</span>, die einen Ausfall oder ein defektes Gerät ankündigen. So warten Sie rechtzeitig, statt auf den Totalausfall zu reagieren.</p>
+        </li>
+      </ol>
+    </section>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="#footprint"><span>Weiter:</span> Footprint-Technologie</a>
+      <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ======================= FOOTPRINT ======================= -->
+<section class="view view-sub" id="view-footprint" data-view="footprint" aria-labelledby="h-fp">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-fp" tabindex="-1">Footprint-Technologie</h1>
+      <p class="lede big">QRS.AI lernt, wie Ihre Anlage im gesunden Zustand arbeitet, und merkt sofort, wenn etwas davon abweicht.</p>
+    </header>
+
+    <section class="blk split" aria-labelledby="h-fp1">
+      <div class="sh"><h2 id="h-fp1">Ihre Anlage im gesunden Zustand</h2></div>
+      <div class="prose">
+        <p>Jede Anlage ist anders. Deshalb wird QRS.AI für jeden Standort eigens trainiert. Aus vielen Messungen lernt die KI den gesunden Betriebszustand, vom Transformator oder Generator bis zum Verbrauchsverhalten jedes einzelnen Geräts.</p>
+        <p>Das Ergebnis ist der <strong>Footprint</strong>, der Fingerabdruck Ihrer Anlage. Verlässt ein Wert diesen Footprint („Out of Range“), wird die verantwortliche Person informiert, verständlich und mit einer Empfehlung, was zu tun ist.</p>
+        <p>Was verschiedene QRS.AI-Systeme voneinander lernen dürfen, entscheidet immer ein Mensch.</p>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-fp2">
+      <ol class="steps3">
+        <li><span class="n">01</span><h3>Lernen</h3><p>QRS.AI merkt sich, wie jedes Gerät im Normalbetrieb Strom verbraucht.</p></li>
+        <li><span class="n">02</span><h3>Vergleichen</h3><p>Jede neue Messung wird laufend mit diesem Footprint verglichen. Auch kleine Veränderungen fallen auf.</p></li>
+        <li><span class="n">03</span><h3>Melden</h3><p>Weicht etwas ab, erkennt die KI die wahrscheinliche Ursache und sagt Ihnen, was zu tun ist, bis hin zum Tausch eines Bauteils.</p></li>
+      </ol>
+    </section>
+
+    <section class="blk" aria-labelledby="h-fp3">
+      <div class="sh">
+        <h2 id="h-fp3">Probieren Sie es aus</h2>
+        <p class="lede">Wählen Sie ein Gerät und schalten Sie zwischen Normalbetrieb und Fehlerbild um. Die gestrichelte Linie ist der gespeicherte Footprint.</p>
+      </div>
+      <div class="sig" id="sig">
+        <div class="sig-bar">
+          <div class="tabs" role="tablist" aria-label="Gerät auswählen">
+            <button class="tab" role="tab" aria-selected="true" data-dev="psu" aria-controls="sigPanel">Server-Netzteil</button>
+            <button class="tab" role="tab" aria-selected="false" data-dev="motor" aria-controls="sigPanel" tabindex="-1">Pumpenmotor</button>
+            <button class="tab" role="tab" aria-selected="false" data-dev="led" aria-controls="sigPanel" tabindex="-1">LED-Beleuchtung</button>
+            <button class="tab" role="tab" aria-selected="false" data-dev="ev" aria-controls="sigPanel" tabindex="-1">Ladesäule</button>
+          </div>
+          <div class="seg" role="group" aria-label="Zustand">
+            <button type="button" data-st="ok" aria-pressed="false">Normalbetrieb</button>
+            <button type="button" data-st="bad" aria-pressed="true">Mit Fehlerbild</button>
+          </div>
+        </div>
+        <div class="sig-body" id="sigPanel" role="tabpanel">
+          <div class="sig-plot">
+            <svg id="sigSvg" viewBox="0 0 640 290" role="img" aria-label="Stromverlauf über zwei Netzperioden: Footprint und aktuelle Messung">
+              <defs><linearGradient id="scanG" x1="0" x2="1"><stop offset="0" stop-color="#3ee0d2" stop-opacity="0"/><stop offset="1" stop-color="#3ee0d2" stop-opacity=".28"/></linearGradient></defs>
+            </svg>
+            <div class="sig-key"><span><i class="d"></i>Footprint (gesunder Zustand)</span><span><i id="keyMeas"></i>Aktuelle Messung</span></div>
+          </div>
+          <div class="sig-out" aria-live="polite">
+            <div class="verdict"><span class="lampx" id="sLamp"></span><strong id="sVerdict">–</strong></div>
+            <div class="meter">
+              <div class="row"><span>Übereinstimmung mit dem Footprint</span><b id="sMatch">–</b></div>
+              <div class="trk"><i id="sMatchBar"></i></div>
+            </div>
+            <dl>
+              <div><dt>Was QRS.AI sieht</dt><dd id="sPattern">–</dd></div>
+              <div><dt>Was das bedeutet</dt><dd id="sDiag">–</dd></div>
+              <div><dt>Was zu tun ist</dt><dd id="sTodo">–</dd></div>
+            </dl>
+            <p class="note">Beispieldaten zur Veranschaulichung.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="#leitstand"><span>Weiter:</span> Leitstand</a>
+      <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ======================= LEITSTAND ======================= -->
+<section class="view view-sub" id="view-leitstand" data-view="leitstand" aria-labelledby="h-ls">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-ls" tabindex="-1">Leitstand</h1>
+      <p class="lede big">So sehen Sie Ihre ganze Anlage auf einen Blick. Klicken Sie auf einen Verteiler, um seine Werte zu sehen, oder lösen Sie eine Störung aus und beobachten Sie, was passiert.</p>
+      <div class="states">
+        <span><i style="background:var(--ok)"></i>Grün: alles in Ordnung</span>
+        <span><i style="background:var(--warn)"></i>Gelb: Vorwarnung, ein Wert hat seine Warnschwelle erreicht</span>
+        <span><i style="background:var(--alarm)"></i>Rot: Alarm, ein Wert liegt außerhalb des erlaubten Bereichs</span>
+      </div>
+      <p class="note">Simulation mit Beispieldaten.</p>
+    </header>
+
+    <div class="console">
+      <div class="c-bar">
+        <h2>Übersicht der Anlage</h2>
+        <div class="chips" id="chips"></div>
+        <div class="c-act">
+          <button class="btn small" type="button" id="simBtn">Störung simulieren</button>
+          <button class="btn small ghost" type="button" id="resetBtn">Zurücksetzen</button>
+        </div>
+      </div>
+      <div class="c-map">
+        <div class="c-scroll"><svg class="map" id="map" viewBox="0 0 1000 520" role="group" aria-label="Anlagenübersicht mit Statusampeln"></svg></div>
+        <p class="swipe">Zum Erkunden seitlich wischen.</p>
+      </div>
+      <div class="c-side">
+        <section aria-label="Ausgewählter Verteiler">
+          <div class="d-head"><span class="lampx" id="dLamp"></span><h3 id="dName">–</h3></div>
+          <p class="d-type" id="dType"></p>
+          <p class="d-state" id="dState"></p>
+          <div class="mx" id="dMx"></div>
+        </section>
+        <section>
+          <h3 class="cs-h">Frühwarnungen und Alarme</h3>
+          <ul class="alist" id="alist"></ul>
+        </section>
+        <section>
+          <h3 class="cs-h">Ereignisprotokoll</h3>
+          <ol class="log" id="log" role="log" aria-live="polite"></ol>
+        </section>
+      </div>
+    </div>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="#leistungen"><span>Weiter:</span> Leistungen</a>
+      <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ======================= LEISTUNGEN ======================= -->
+<section class="view view-sub" id="view-leistungen" data-view="leistungen" aria-labelledby="h-le">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-le" tabindex="-1">Leistungen</h1>
+      <p class="lede big">QRS.AI vereint vier Fachleute in einem System: Analytiker, Informatiker, Diagnostiker und Sicherheitsexperte für Ihre elektrische Anlage.</p>
+    </header>
+
+    <section class="blk" aria-label="Die vier Rollen">
+      <div class="roles">
+        <div class="role">
+          <h3>Analytiker</h3>
+          <p>Versteht, wann, wo und wofür Ihre Anlage Energie verbraucht.</p>
+          <ul>
+            <li><strong>Lastprofilerstellung</strong><span>Zeigt, wann welcher Bereich wie viel Strom braucht.</span></li>
+            <li><strong>Footprint-Analyse</strong><span>Lernt den gesunden Zustand Ihrer Anlage und erkennt jede Abweichung.</span></li>
+            <li><strong>KI-Auswertung</strong><span>Findet Muster und Auffälligkeiten in Tausenden Messwerten.</span></li>
+          </ul>
+        </div>
+        <div class="role">
+          <h3>Informatiker</h3>
+          <p>Macht Ihre Messdaten verständlich und nutzbar.</p>
+          <ul>
+            <li><strong>Visualisierung</strong><span>Ihre ganze Anlage in einer klaren Ampel-Übersicht.</span></li>
+            <li><strong>Energiemanagement</strong><span>Die Grundlage, um Lasten gezielt zu verteilen und zu steuern.</span></li>
+          </ul>
+        </div>
+        <div class="role">
+          <h3>Diagnostiker</h3>
+          <p>Erkennt am Stromverbrauch jedes Geräts, ob es richtig arbeitet, und sagt, welches Teil getauscht werden muss.</p>
+          <ul>
+            <li><strong>Diagnose</strong><span>Zeigt genau, welcher Stromkreis und welches Gerät betroffen ist und warum.</span></li>
+            <li><strong>Vorausschauende Wartung</strong><span>Meldet Verschleiß, bevor etwas ausfällt. So planen Sie Reparaturen in Ruhe.</span></li>
+          </ul>
+        </div>
+        <div class="role">
+          <h3>Sicherheits&shy;experte</h3>
+          <p>Passt rund um die Uhr auf Ihr Netz auf und schlägt Alarm, wenn es darauf ankommt.</p>
+          <ul>
+            <li><strong>Echtzeitüberwachung</strong><span>Bis zu 5.000 Messwerte, laufend im Blick.</span></li>
+            <li><strong>Hochverfügbarkeit</strong><span>Ausgelegt für Anlagen, die nicht ausfallen dürfen.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-mv">
+      <div class="sh"><h2 id="h-mv">Was QRS.AI misst</h2></div>
+      <div class="mv">
+        <div>
+          <div class="mv-g">
+            <h3>Messwerte</h3>
+            <ul class="mv-list">
+              <li>Spannung</li><li>Strom</li><li>Leistung</li><li>Energieverbrauch</li><li>Scheinleistung</li><li>Blindleistung</li><li>Wirkleistung</li><li>Spektrumanalyse des Differenzstroms</li><li>Temperatur</li>
+            </ul>
+          </div>
+          <div class="mv-g">
+            <h3>Daraus ermittelt QRS.AI</h3>
+            <ul class="mv-list out"><li>Diagnose</li><li>Vorhersage</li><li>Betriebszustand</li></ul>
+          </div>
+        </div>
+        <div class="mv-side">
+          <b>Gutachten leicht gemacht.</b>
+          <p>Weil QRS.AI laufend aufzeichnet, lässt sich im Schadensfall genau nachvollziehen, was passiert ist. Die Daten stehen Gutachtern und Sachverständigen geordnet zur Verfügung.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk svc" aria-labelledby="h-svc">
+      <div>
+        <h2 id="h-svc" class="sr-only">Service</h2>
+        <p class="quote">Nicht Sie müssen sich an die Technik anpassen. Die Technik passt sich an Sie an.</p>
+      </div>
+      <ul>
+        <li><strong>Plug &amp; Play</strong><span>QRS.AI lässt sich in Ihre bestehende Anlage einbinden.</span></li>
+        <li><strong>Rundum-Service</strong><span>Mit Support- und Wartungsverträgen wird Ihr System betreut, angepasst, optimiert und aktuell gehalten.</span></li>
+        <li><strong>Entlastung für Ihr Team</strong><span>QRS.AI übernimmt die Dauerüberwachung und hilft so auch gegen den Mangel an Elektrofachkräften.</span></li>
+      </ul>
+    </section>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="#einsatzgebiete"><span>Weiter:</span> Einsatzgebiete</a>
+      <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ======================= EINSATZGEBIETE ======================= -->
+<section class="view view-sub" id="view-einsatzgebiete" data-view="einsatzgebiete" aria-labelledby="h-eg">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-eg" tabindex="-1">Einsatzgebiete</h1>
+      <p class="lede big">QRS.AI ist modular aufgebaut und passt in jede bestehende Anlage, vom Filmset bis zur Bohrinsel.</p>
+    </header>
+
+    <section class="blk" aria-label="Einsatzgebiete nach Bereichen">
+      <div class="ugroups">
+        <div class="ug">
+          <div class="ug-h"><h3>Veranstaltungen und Medien</h3>
+            <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
+            <figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto – Events, Film und TV (lizenzfreies oder eigenes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – Events, Film und TV (lizenzfreies oder eigenes Bild)</span></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="con"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
+          <ul class="ulist">
+            <li><strong>Events und Festivals</strong><span>Temporäre Netze, schnell aufgebaut und ab der ersten Minute voll belastet.</span></li>
+            <li><strong>Filmsets</strong><span>Mobile Stromversorgung, auf die sich die ganze Produktion verlässt.</span></li>
+            <li><strong>TV-Studios und Live-Sendungen</strong><span>Studios im 24/7-Betrieb, die sich für Prüfungen nicht abschalten lassen.</span></li>
+            <li><strong>Theater</strong><span>Licht, Ton und Bühnentechnik müssen zur Vorstellung sicher laufen.</span></li>
+            <li><strong>Messen</strong><span>Genaue Energieabrechnung pro Stand über geeichte Zähler statt Pauschalen.</span></li>
+          </ul>
+        </div>
+        <div class="ug">
+          <div class="ug-h"><h3>Industrie und Infrastruktur</h3>
+            <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
+            <figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto – Industrie und Infrastruktur (lizenzfreies oder eigenes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – Industrie und Infrastruktur (lizenzfreies oder eigenes Bild)</span></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="ind"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
+          <ul class="ulist">
+            <li><strong>Industrie und Lebensmittelverarbeitung</strong><span>Wo Produktion und Kühlung von stabiler Versorgung abhängen.</span></li>
+            <li><strong>Rechenzentren und kritische Infrastruktur</strong><span>Hohe Dauerlast rund um die Uhr. Frühe Warnungen zählen hier doppelt.</span></li>
+            <li><strong>Verkehrsleitsysteme</strong><span>Signale und Leittechnik, die nicht ausfallen dürfen.</span></li>
+            <li><strong>Erneuerbare Energien</strong><span>Energiemanagement, bei dem auch Wetterprognosen in die Planung einfließen.</span></li>
+            <li><strong>Öffentliche E-Mobility-Netze</strong><span>Ladepunkte gleichmäßig auslasten und Überlast früh erkennen.</span></li>
+          </ul>
+        </div>
+        <div class="ug">
+          <div class="ug-h"><h3>Anspruchsvolle Standorte</h3>
+            <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
+            <figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto – Baustelle, Offshore oder Außengelände (lizenzfreies oder eigenes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – Baustelle, Offshore oder Außengelände (lizenzfreies oder eigenes Bild)</span></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="rem"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
+          <ul class="ulist">
+            <li><strong>Großbaustellen</strong><span>Wechselnde Verbraucher und raue Bedingungen, immer im Blick.</span></li>
+            <li><strong>Bohrinseln</strong><span>Abgelegene Standorte, an denen niemand mal eben nachsehen kann.</span></li>
+            <li><strong>Militärische Einrichtungen</strong><span>Volle Funktionsfähigkeit, auch unter schwierigen Bedingungen.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk big-site" aria-labelledby="h-big">
+      <div>
+        <div class="sh" style="margin-bottom:0">
+          <h2 id="h-big">Auch für sehr große Gelände</h2>
+          <p class="lede">Auf großen Flächen arbeiten mehrere kleine KIs, gewissermaßen kleine Gehirne. Jede zeichnet in ihrem Bereich auf, bewertet selbst und schickt nur relevante Ereignisse an die zentrale QRS.AI.</p>
+        </div>
+        <ul>
+          <li>Warnungen und Alarme kommen gebündelt in der Zentrale an, nicht jeder einzelne Messwert.</li>
+          <li>Wo Kabel unpraktisch sind, laufen die Daten per Funk oder Mobilfunk.</li>
+          <li>Abgestufter Schutz: Im Notfall wird nur der betroffene Bereich abgeschaltet, der Rest läuft weiter, und die Fehlerquelle ist schneller gefunden.</li>
+        </ul>
+      </div>
+      <svg class="bs" id="bsvg" viewBox="0 -10 560 390" role="img" aria-label="Schema: mehrere lokale KIs melden Ereignisse an eine zentrale QRS.AI"></svg>
+    </section>
+
+    <section class="blk" aria-labelledby="h-photo">
+      <h2 id="h-photo" class="sr-only">Produktfoto</h2>
+      <!-- PLATZHALTER: Produktfoto QRS Monitor / Sensorik im Schaltschrank (eigenes Foto, keine Archivbilder aus dem Exposé) -->
+      <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
+      <figure class="ph ph-photo photo" role="img" aria-label="Platzhalter: Foto – QRS Monitor / Sensorik im Schaltschrank (eigenes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – QRS Monitor / Sensorik im Schaltschrank (eigenes Bild)</span></figure>
+    </section>
+
+    <!-- PLATZHALTER: Referenzen. Namen und Details erst nach Freigabe durch die jeweiligen Kunden eintragen. -->
+    <section class="blk" aria-labelledby="h-ref">
+      <div class="sh">
+        <h2 id="h-ref">Referenzen</h2>
+        <p class="lede">Ausgewählte Einsätze von QRS.AI.</p>
+      </div>
+      <div class="refs">
+        <article class="ph ref-c"><!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden --><figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto nach Freigabe"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto nach Freigabe</span></figure><span class="ph-l">Platzhalter</span><h3>Festival, 2022</h3><p>Name und Details nach Freigabe</p></article>
+        <article class="ph ref-c"><!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden --><figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto nach Freigabe"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto nach Freigabe</span></figure><span class="ph-l">Platzhalter</span><h3>Sport-Großveranstaltung, 2022</h3><p>Name und Details nach Freigabe</p></article>
+        <article class="ph ref-c"><!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden --><figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto nach Freigabe"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto nach Freigabe</span></figure><span class="ph-l">Platzhalter</span><h3>Volksfest, 2022</h3><p>Name und Details nach Freigabe</p></article>
+        <article class="ph ref-c"><!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden --><figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto nach Freigabe"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto nach Freigabe</span></figure><span class="ph-l">Platzhalter</span><h3>TV-Live-Gala, 2022</h3><p>Name und Details nach Freigabe</p></article>
+      </div>
+    </section>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="#kontakt"><span>Weiter:</span> Kontakt</a>
+      <a class="btn" href="#kontakt">Beratungstermin vereinbaren</a>
+    </nav>
+  </div>
+</section>
+
+<!-- ======================= KONTAKT ======================= -->
+<section class="view view-sub" id="view-kontakt" data-view="kontakt" aria-labelledby="h-ko">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 id="h-ko" tabindex="-1">Kontakt</h1>
+      <p class="lede big">Wir zeigen Ihnen QRS.AI gerne persönlich und beantworten Ihre Fragen.</p>
+    </header>
+
+    <p class="slogan" aria-label="Make your grid smart.">Make your grid <span style="white-space:nowrap">smart<span class="pt" aria-hidden="true"></span></span></p>
+
+    <div class="cta-grid">
+      <div>
+        <div class="prose">
+          <p><strong>Klingt nach viel? Wir nehmen Ihnen die Komplexität ab, bis Sie und Ihr Team zufrieden sind.</strong></p>
+          <!-- PLATZHALTER: Showroom (ob es einen gibt, wo, wessen) noch offen -->
+          <p><span class="ph-t" data-ph="Platzhalter: Showroom noch offen">Gerne erklären wir Ihnen in unserem Showroom den technischen Aufbau und die Anwendung von QRS.AI mit allen Leistungsdetails.</span></p>
+        </div>
+        <a class="btn" href="#kontakt" id="ctaMail">Beratungstermin vereinbaren</a>
+      </div>
+      <div class="contact" id="kontakt-daten" tabindex="-1">
+        <!-- PLATZHALTER: Ansprechpartner (Name, Funktion, Foto) -->
+        <div class="ph person">
+          <div class="ph face"><span>Platzhalter: Foto</span></div>
+          <div><strong>Platzhalter: Name Ansprechpartner</strong><br><span class="ph-l">Platzhalter: Funktion</span></div>
+        </div>
+        <dl>
+          <!-- PLATZHALTER: Firmenname / Betreiber der Seite -->
+          <dt>Firma</dt><dd><span class="ph" data-cfg="company">Platzhalter: Firmenname</span></dd>
+          <!-- PLATZHALTER: Showroom-Adresse -->
+          <dt>Showroom</dt><dd><span class="ph" data-cfg="showroom">Platzhalter: Straße, PLZ Ort</span></dd>
+          <!-- PLATZHALTER: Telefon -->
+          <dt>Telefon</dt><dd><span class="ph" data-cfg="phone">Platzhalter: Telefonnummer</span></dd>
+          <!-- PLATZHALTER: E-Mail -->
+          <dt>E-Mail</dt><dd><span class="ph" data-cfg="email">Platzhalter: E-Mail-Adresse</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <section class="blk partners-blk" aria-labelledby="pt-h">
+      <h2 id="pt-h">Partner</h2>
+      <p class="lede">QRS.AI ist ein Gemeinschaftsprojekt mit:</p>
+      <!-- Partnernennung freigegeben (02.11.2026). Nur Namen, keine Logos. -->
+      <ul class="partners">
+        <li>A. Eberle</li><li>Bender</li><li>INDU Electric Gerber</li><li>Schneider Electric</li><li>Siemens</li><li>Statworx KI Service</li><li>Vibrations German Electronic Solutions</li>
+      </ul>
+    </section>
+
+    <nav class="next" aria-label="Weiterlesen">
+      <a class="next-l" href="#start"><span>Zurück zur</span> Startseite</a>
+    </nav>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 QRS.AI – Quick Recording System AI</span>
+    <!-- PLATZHALTER: Firmenname und Adresse im Footer -->
+    <span class="ph" data-cfg="companyAddress">Platzhalter: Firmenname, Adresse</span>
+    <nav aria-label="Rechtliches und Domains">
+      <a href="https://www.qrs-ai.com">qrs-ai.com</a>
+      <a href="https://www.qrs-ai.de">qrs-ai.de</a>
+      <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
+      <a class="ph" href="#impressum">Impressum</a>
+      <a class="ph" href="#datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   KONFIGURATION – hier die echten Kontaktdaten eintragen.
+   Leere Werte ("") bleiben auf der Seite als Platzhalter sichtbar.
+   Ist "email" gesetzt, öffnet der Button "Beratungstermin vereinbaren"
+   auf der Kontaktseite direkt eine E-Mail; sonst springt er zu den Kontaktdaten.
+   ========================================================== */
+const CONFIG = {
+  company: "",          // z. B. "Musterfirma GmbH"
+  showroom: "",         // z. B. "Musterstraße 1, 80331 München"
+  phone: "",            // z. B. "+49 89 123456-0"
+  email: "",            // z. B. "kontakt@qrs-ai.com"
+  companyAddress: ""    // Footer, z. B. "Musterfirma GmbH, Musterstraße 1, 80331 München"
+};
+
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,cls,anchor){const t=el('text',{x,y,'text-anchor':anchor||'middle'},parent);if(cls)t.setAttribute('class',cls);t.textContent=s;return t;}
+const de=(n,d=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const hms=(d=new Date())=>pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let VIEW=null;
+
+/* ---------- Config / Kontakt ---------- */
+$$('[data-cfg]').forEach(n=>{
+  const v=CONFIG[n.dataset.cfg];
+  if(v){ n.classList.remove('ph');
+    if(n.dataset.cfg==='email'){ n.innerHTML=''; const a=document.createElement('a'); a.href='mailto:'+v; a.textContent=v; n.appendChild(a);}
+    else if(n.dataset.cfg==='phone'){ n.innerHTML=''; const a=document.createElement('a'); a.href='tel:'+v.replace(/[^+\d]/g,''); a.textContent=v; n.appendChild(a);}
+    else n.textContent=v; }
+});
+const ctaMail=$('#ctaMail');
+if(CONFIG.email){ ctaMail.href='mailto:'+CONFIG.email+'?subject='+encodeURIComponent('Beratungstermin QRS.AI'); }
+else ctaMail.addEventListener('click',e=>{ e.preventDefault(); const c=$('#kontakt-daten'); c.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'}); c.focus({preventScroll:true}); });
+
+/* ---------- Header ---------- */
+const top=$('#top-bar');
+const onScroll=()=>top.classList.toggle('scrolled',window.scrollY>24);
+window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+const mb=$('.menu-btn'), mn=$('#mnav');
+function setMenu(open){ mn.hidden=!open; mb.setAttribute('aria-expanded',String(open)); mb.textContent=open?'Schließen':'Menü'; document.body.style.overflow=open?'hidden':''; if(open){ const f=$('a',mn); if(f) f.focus(); } }
+mb.addEventListener('click',()=>setMenu(mn.hidden));
+$$('a',mn).forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!mn.hidden){ setMenu(false); mb.focus(); } });
+
+/* ---------- Großer Puls (Startseite) ---------- */
+const Pulse=(function(){
+  const view=$('#view-start'), cv=$('#pulse'), cx=cv.getContext('2d'), zone=$('#pzone'), card=$('#fcard');
+  const cDot=$('.fc-dot',card), cDev=$('.fc-dev',card), cMsg=$('.fc-msg',card);
+  const COL={teal:'#3ee0d2',volt:'#4d93ff',ice:'#cfe6ff',warn:'#ffcc33',alarm:'#ff4d5e'};
+  const LINES=[{c:COL.teal,o:0,main:true},{c:COL.volt,o:2*Math.PI/3},{c:COL.ice,o:4*Math.PI/3}];
+  const EX=[
+    {dev:'Pumpe 3',msg:'Das Lager nutzt sich ab. Austausch in den nächsten Wochen einplanen.',lv:'warn'},
+    {dev:'Server-Netzteil im IT-Raum',msg:'Ein Kondensator altert. Beim nächsten Wartungstermin tauschen.',lv:'warn'},
+    {dev:'Ladesäule 2',msg:'Fehlerstrom erkannt. Ladepunkt vorsorglich gesperrt.',lv:'alarm'},
+    {dev:'Kantine, Spülmaschine',msg:'Zieht deutlich mehr Strom als sonst. Heizstab prüfen lassen.',lv:'warn'},
+    {dev:'Hallenbeleuchtung',msg:'Ein LED-Treiber setzt kurz aus. Treiber tauschen, die Leuchten sind in Ordnung.',lv:'warn'}
+  ];
+  const hex2=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';};
+  const g=(u,s)=>Math.exp(-(u*u)/(2*s*s));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const ease=p=>1-Math.pow(1-p,3);
+  const qrs=u=>-.22*g(u+2.3,.9)+g(u,.75)-.36*g(u-2.1,.95);
+  let W=0,H=0,Z={top:0,h:0,cy:0,bottom:0},A=0,k=0,step=2,qs=10,sig=100;
+  const DRIFT=34;               // px/s, wie schnell die Wellen nach rechts wandern
+  let T=0,last=0,raf=0,running=false;
+  const ptr={x:-999,y:0,tx:-999,ty:0,inT:0,inV:0};
+  let pulses=[],nextPulse=1.7,lastBeat=-9,ripples=[],an=null,nextAn=3.8,exI=0;
+
+  function measure(){
+    const r=view.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
+    W=r.width; H=r.height; cv.width=Math.round(W*d); cv.height=Math.round(H*d); cx.setTransform(d,0,0,d,0,0);
+    const zr=zone.getBoundingClientRect(); Z.top=zr.top-r.top; Z.h=zr.height; Z.bottom=Z.top+Z.h; Z.cy=Z.top+Z.h*.5;
+    A=Math.min(Z.h*.27,180); const lam=clamp(W*.42,240,920); k=2*Math.PI/lam;
+    step=W>1400?3:2; qs=Math.max(8,W*.0085); sig=Math.max(90,W*.09);
+  }
+  // Grundwelle ohne Puls/Störung (für Marker-Position)
+  function base(i,x,amp){
+    let m=amp; if(ptr.inV>.01){ const dx=x-ptr.x; if(Math.abs(dx)<sig*4) m*=1+.42*ptr.inV*g(dx,sig); }
+    return Math.sin(k*x-k*DRIFT*T+LINES[i].o)*m;
+  }
+  function yAt(i,x,amp){
+    let y=base(i,x,amp);
+    if(LINES[i].main){ for(const p of pulses){ const u=(x-p.x)/qs; if(u>-6&&u<6) y+=.56*A*p.s*qrs(u); } }
+    if(an&&an.i===i&&an.e>0){ const dd=x-an.x; if(Math.abs(dd)<an.w*4) y+=an.e*A*.42*g(dd,an.w)*Math.sin(dd*.36+T*17); }
+    return Z.cy-y;
+  }
+  function path(i,amp,x1){ const p=new Path2D(); p.moveTo(0,yAt(i,0,amp)); for(let x=step;x<x1;x+=step) p.lineTo(x,yAt(i,x,amp)); p.lineTo(x1,yAt(i,x1,amp)); return p; }
+  function glow(p,x,r,col,a,lw){ const gr=cx.createLinearGradient(x-r,0,x+r,0); gr.addColorStop(0,hex2(col,0)); gr.addColorStop(.5,hex2(col,a)); gr.addColorStop(1,hex2(col,0)); cx.strokeStyle=gr; cx.lineWidth=lw; cx.stroke(p); }
+  function spawnAnomaly(){
+    const ex=EX[exI++%EX.length];
+    const r=Math.random(), i=r<.5?0:(r<.75?1:2);
+    const x0=W*rnd(W<700?.22:.16,W<700?.6:.58);
+    an={i,x0,x:x0,t0:T,e:0,w:Math.max(18,W*.016),lv:ex.lv,col:ex.lv==='alarm'?COL.alarm:COL.warn,ex,side:null,above:null,shown:false,cw:0,ch:0};
+    cDev.textContent=ex.dev; cMsg.textContent=ex.msg; cDot.style.background=an.col;
+    an.cw=card.offsetWidth; an.ch=card.offsetHeight;
+    nextAn=T+rnd(6.5,9);
+  }
+  function update(dt){
+    // Zeiger weich nachführen
+    const kk=1-Math.exp(-dt*7); ptr.x+=(ptr.tx-ptr.x)*kk; ptr.y+=(ptr.ty-ptr.y)*kk;
+    const prox=ptr.inT?g(ptr.y-Z.cy,Z.h*.6):0; ptr.inV+=(prox-ptr.inV)*(1-Math.exp(-dt*4));
+    // Herzschlag
+    if(T>=nextPulse){ pulses.push({t0:T,x:-90,s:1}); lastBeat=T; nextPulse=T+rnd(1.3,1.5); }
+    const sp=(W+180)/2.2;
+    pulses.forEach(p=>{ p.x=-90+(T-p.t0)*sp; });
+    pulses=pulses.filter(p=>p.x<W+90);
+    ripples=ripples.filter(r=>T-r.t0<1.2);
+    // Auffälligkeit
+    if(!an&&T>=nextAn&&Z.h>140) spawnAnomaly();
+    if(an){
+      const age=T-an.t0;
+      an.x=an.x0+age*DRIFT;
+      an.e=age<.35?age/.35:(age<4.6?1:Math.max(0,1-(age-4.6)/1));
+      if(age>.7&&!an.shown&&age<4.9){ an.shown=true; card.classList.add('on'); }
+      if(age>=4.9&&an.shown){ an.shown=false; card.classList.remove('on'); }
+      if(age>5.7){ an=null; }
+    }
+  }
+  function draw(){
+    cx.globalCompositeOperation='source-over'; cx.globalAlpha=1;
+    cx.clearRect(0,0,W,H);
+    const ramp=ease(clamp((T-.45)/1.4,0,1)), reveal=ease(clamp(T/1.05,0,1));
+    const bt=T-lastBeat, swell=1+.05*g(bt,.07)+.025*g(bt-.26,.07);
+    const amp=A*ramp*swell, x1=Math.max(2,W*reveal);
+    // Nulllinie
+    cx.globalAlpha=.1; cx.strokeStyle=COL.ice; cx.lineWidth=1; cx.beginPath(); cx.moveTo(0,Math.round(Z.cy)+.5); cx.lineTo(x1,Math.round(Z.cy)+.5); cx.stroke();
+    const P=[path(0,amp,x1),path(1,amp,x1),path(2,amp,x1)];
+    // ruhige Phasen
+    for(const i of [2,1]){ cx.strokeStyle=LINES[i].c; cx.lineCap='round'; cx.lineJoin='round';
+      cx.globalAlpha=.07; cx.lineWidth=8; cx.stroke(P[i]); cx.globalAlpha=.55; cx.lineWidth=1.5; cx.stroke(P[i]); }
+    // Hauptlinie
+    cx.strokeStyle=COL.teal; cx.globalAlpha=.05; cx.lineWidth=26; cx.stroke(P[0]);
+    cx.globalAlpha=.13; cx.lineWidth=10; cx.stroke(P[0]);
+    cx.globalAlpha=1; cx.lineWidth=2.8; cx.stroke(P[0]);
+    // Leuchten
+    cx.globalCompositeOperation='lighter'; cx.globalAlpha=1;
+    for(const p of pulses){ glow(P[0],p.x,170,COL.teal,.45,16); glow(P[0],p.x,130,'#e6fffb',.95,3.4); }
+    if(ptr.inV>.02){ for(let i=0;i<3;i++) glow(P[i],ptr.x,sig*1.5,i?LINES[i].c:'#e6fffb',.5*ptr.inV,i?3:4.5); }
+    for(const r of ripples){ const age=T-r.t0, f=1-age/1.2, dist=age*W*.55;
+      for(let i=0;i<3;i++){ glow(P[i],r.x+dist,70,'#ffffff',.55*f,3); glow(P[i],r.x-dist,70,'#ffffff',.55*f,3); } }
+    if(an&&an.e>0){ glow(P[an.i],an.x,an.w*4,an.col,.9*an.e,4); glow(P[an.i],an.x,an.w*5,an.col,.3*an.e,16); }
+    cx.globalCompositeOperation='source-over';
+    // Klick-Wellen
+    for(const r of ripples){ const age=T-r.t0, f=1-age/1.2; cx.globalAlpha=.6*f; cx.strokeStyle=COL.teal; cx.lineWidth=1.5; cx.beginPath(); cx.arc(r.x,r.y,10+ease(age/1.2)*240,0,Math.PI*2); cx.stroke(); }
+    // Markierung + Karte
+    if(an){
+      const age=T-an.t0, ax=an.x, ay=Z.cy-base(an.i,ax,amp);
+      const lock=ease(clamp((age-.15)/.6,0,1)), fade=age<4.7?1:Math.max(0,1-(age-4.7)/1);
+      const rf=Math.max(24,an.w*1.9), rr=rf+46*(1-lock);
+      cx.globalAlpha=Math.min(1,lock*1.4)*fade; cx.strokeStyle=an.col; cx.lineWidth=1.6; cx.setLineDash([5,5]);
+      cx.beginPath(); cx.arc(ax,ay,rr,0,Math.PI*2); cx.stroke(); cx.setLineDash([]);
+      cx.beginPath(); for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){ cx.moveTo(ax+Math.cos(a)*(rr+3),ay+Math.sin(a)*(rr+3)); cx.lineTo(ax+Math.cos(a)*(rr+10),ay+Math.sin(a)*(rr+10)); } cx.stroke();
+      // Kartenposition: Seite und oben/unten einmal festlegen
+      const cw=an.cw, ch=an.ch, gap=rf+16;
+      if(an.side===null){ an.side=(ax+gap+cw<W-16)?'r':'l'; an.above=(ay-gap-ch>Z.top+4); }
+      let left=an.side==='r'?ax+gap:ax-gap-cw, topY=an.above?ay-gap-ch:ay+gap;
+      left=clamp(left,16,W-cw-16); topY=clamp(topY,Z.top+4,Math.max(Z.top+4,Z.bottom-ch-4));
+      card.style.transform='translate('+Math.round(left)+'px,'+Math.round(topY)+'px)';
+      if(an.shown||age<5){
+        const axn=clamp(ax,left+14,left+cw-14), ayn=an.above?topY+ch:topY;
+        const dx=axn-ax, dy=ayn-ay, L=Math.hypot(dx,dy)||1;
+        if(L>rr+14){ cx.globalAlpha=.55*fade*clamp((age-.6)/.3,0,1); cx.lineWidth=1; cx.beginPath(); cx.moveTo(ax+dx/L*(rr+12),ay+dy/L*(rr+12)); cx.lineTo(axn,ayn); cx.stroke(); }
+      }
+    }
+    // Schreibkopf beim Einschalten
+    if(reveal<1){ const yh=yAt(0,x1,amp); cx.globalAlpha=1; cx.fillStyle='#e6fffb'; cx.beginPath(); cx.arc(x1,yh,3.5,0,Math.PI*2); cx.fill(); cx.globalAlpha=.3; cx.fillStyle=COL.teal; cx.beginPath(); cx.arc(x1,yh,12,0,Math.PI*2); cx.fill(); }
+    cx.globalAlpha=1;
+  }
+  function frame(now){
+    raf=0; if(!running) return;
+    const dt=last?Math.min(.05,(now-last)/1000):0.016; last=now; T+=dt;
+    update(dt); draw();
+    raf=requestAnimationFrame(frame);
+  }
+  function staticFrame(){ measure(); T=6.2; lastBeat=-9; pulses=[{t0:0,x:W*.64,s:1}]; an=null; card.classList.remove('on'); draw(); }
+  function start(){
+    measure();
+    if(RM){ staticFrame(); return; }
+    if(running) return; running=true; last=0; raf=requestAnimationFrame(frame);
+  }
+  function stop(){ running=false; if(raf) cancelAnimationFrame(raf); raf=0; card.classList.remove('on'); if(an) an.shown=false; }
+  // Zeiger / Touch
+  function local(e){ const r=view.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+  view.addEventListener('pointermove',e=>{ const [x,y]=local(e); if(ptr.tx<-900){ ptr.x=x; ptr.y=y; } ptr.tx=x; ptr.ty=y; ptr.inT=1; });
+  view.addEventListener('pointerleave',()=>{ ptr.inT=0; });
+  view.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') setTimeout(()=>{ ptr.inT=0; },500); });
+  view.addEventListener('pointercancel',()=>{ ptr.inT=0; });
+  view.addEventListener('pointerdown',e=>{ if(e.target.closest('a,button')) return; const [x,y]=local(e); ptr.tx=x; ptr.ty=y; if(ptr.x<-900){ptr.x=x;ptr.y=y;} ptr.inT=1; if(!RM&&running) ripples.push({x,y,t0:T}); });
+  window.addEventListener('resize',()=>{ if(VIEW==='start'){ measure(); if(RM||!running) { if(RM) staticFrame(); else draw(); } if(an){ an.cw=card.offsetWidth; an.ch=card.offsetHeight; an.side=null; } } });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); else if(VIEW==='start') start(); });
+  // Test-Hook: Auffälligkeit sofort auslösen (ändert die normalen Zeiten nicht)
+  window.__qrsPulse={anomaly(){ if(an) an=null; nextAn=T; }};
+  return {start,stop};
+})();
+
+/* ---------- Journey ---------- */
+const Journey=(function(){
+  const svg=$('#jsvg'), L=[null];
+  for(let i=1;i<=5;i++) L.push(el('g',{class:'lv lv'+i},svg));
+  function wire(g,x1,y1,x2,y2){ const d='M'+x1+' '+y1+'L'+x2+' '+y2; el('path',{d,class:'wire'},g); el('path',{d,class:'flow'},g); }
+  const gens=[65,155,245,335];
+  gens.forEach((x,i)=>{ el('rect',{x:x-32,y:20,width:64,height:42,rx:6,class:'box'},L[1]); txt(L[1],x,38,'G'+(i+1),'t-sm'); txt(L[1],x,53,'500 kVA'); });
+  gens.forEach(x=>wire(L[2],x,62,200,132));
+  el('rect',{x:128,y:132,width:144,height:44,rx:8,class:'box'},L[2]); txt(L[2],200,159,'NSHV','t-big');
+  const uv=[50,150,250,350];
+  uv.forEach((x,i)=>{ wire(L[3],200,176,x,240); el('rect',{x:x-40,y:240,width:80,height:36,rx:6,class:'box'},L[3]); txt(L[3],x,262,(i+1)+'-UVT'); });
+  const offs=[-33,-11,11,33];
+  uv.forEach(x=>offs.forEach(o=>{ wire(L[4],x,276,x+o,346); el('rect',{x:x+o-8,y:346,width:16,height:16,rx:3,class:'box'},L[4]); }));
+  uv.forEach(x=>offs.forEach(o=>wire(L[5],x+o,362,x+o,400)));
+  el('path',{d:'M9 400H391',class:'wire'},L[5]); el('path',{d:'M9 400H391',class:'flow'},L[5]);
+  const cons=[['E-Mobility','M-4-8h8v11h-8z M-2-11v3 M2-11v3 M0 3v4q0 3 3 3h4'],['Kantine','M-5-9v6q0 3 2 3t2-3v-6 M-3 0v9 M5-9v18 M5-9q-4 3-3 9h3'],['Beleuchtung','M0-9a6 6 0 0 1 4 10.5v2.5h-8v-2.5a6 6 0 0 1 4-10.5z M-3 7h6'],['IT','M-8-7h16v11h-16z M-3 8h6 M0 4v4'],['Produktion','M0-9v3 M0 6v3 M-9 0h3 M6 0h3 M-6.4-6.4l2.1 2.1 M4.3 4.3l2.1 2.1 M-6.4 6.4l2.1-2.1 M4.3-4.3l2.1-2.1'],['Objektschutz','M-8-5h11l5-3v9l-5-3h-11z M-4 1v6h-4']];
+  cons.forEach((c,i)=>{ const x=40+i*64; wire(L[5],x,400,x,436); el('circle',{cx:x,cy:458,r:21,class:'box'},L[5]); const gg=el('g',{transform:'translate('+x+' 458)'},L[5]); el('path',{d:c[1],class:'ico'},gg); if(c[0]==='Produktion') el('circle',{cx:0,cy:0,r:4,class:'ico'},gg); txt(L[5],x,498,c[0],'t-sm'); });
+  const names=['Einspeisung','Hauptverteilung','Unterverteilung','Endverteilung','Verbraucher'];
+  const steps=$$('.step'), cap=$('#jcap');
+  let cur=0;
+  function setLevel(n){ if(n===cur) return; cur=n; for(let i=1;i<=5;i++){ L[i].classList.toggle('lit',i<=n); L[i].classList.toggle('now',i===n); } steps.forEach(s=>s.classList.toggle('now',+s.dataset.level===n)); cap.textContent='Ebene '+n+' von 5: '+names[n-1]; }
+  setLevel(1);
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) setLevel(+e.target.dataset.level); }); },{rootMargin:'-45% 0px -45% 0px'});
+  steps.forEach(s=>io.observe(s));
+  return {reset(){ cur=0; setLevel(1); }};
+})();
+
+/* ---------- Footprint-Demo ---------- */
+(function(){
+  const svg=$('#sigSvg'); const X0=46,X1=626,MID=140,AMP=104,N=260;
+  for(let i=0;i<=8;i++){ const x=X0+(X1-X0)*i/8; el('line',{x1:x,y1:24,x2:x,y2:256,class:'grid'},svg); }
+  for(let j=-2;j<=2;j++){ const y=MID+j*52; el('line',{x1:X0,y1:y,x2:X1,y2:y,class:'grid'},svg); }
+  el('line',{x1:X0,y1:MID,x2:X1,y2:MID,class:'axis'},svg);
+  [['0 ms',X0,'start'],['10 ms',X0+(X1-X0)/4],['20 ms',X0+(X1-X0)/2],['30 ms',X0+(X1-X0)*3/4],['40 ms',X1,'end']].forEach(a=>txt(svg,a[1],278,a[0],null,a[2]));
+  const yl=txt(svg,16,MID,'Strom'); yl.setAttribute('transform','rotate(-90 16 '+MID+')');
+  const ref=el('path',{class:'ref'},svg), meas=el('path',{class:'meas s-ok'},svg);
+  const scan=el('rect',{x:X0,y:24,width:60,height:232,class:'scan'},svg);
+  const sg=s=>s<0?-1:1;
+  const DEV={
+    psu:{ok:th=>{const s=Math.sin(th);return .92*sg(s)*Math.pow(Math.abs(s),10);},
+         bad:th=>{const s=Math.sin(th);return 1.18*sg(s)*Math.pow(Math.abs(s),20)+.07*Math.sin(th*14)*Math.pow(Math.abs(s),3);},
+         okR:{m:98,p:'Gleichmäßige, schmale Stromspitzen, genau wie im Footprint.',d:'Das Netzteil arbeitet einwandfrei.',t:'Nichts zu tun.'},
+         badR:{lv:'warn',m:74,p:'Die Stromspitzen sind höher und schmaler als sonst, der Verlauf ist unruhiger.',d:'Typisches Zeichen für einen alternden Kondensator im Netzteil.',t:'Netzteil beim nächsten Wartungstermin tauschen.'}},
+    motor:{ok:th=>.78*Math.sin(th-.55),
+         bad:th=>.78*Math.sin(th-.55)*(1+.2*Math.sin(th*.75))+.08*Math.sin(5*th),
+         okR:{m:97,p:'Gleichmäßiger, runder Stromverlauf ohne Schwankungen.',d:'Motor und Lager laufen rund.',t:'Nichts zu tun.'},
+         badR:{lv:'warn',m:81,p:'Die Stromstärke schwankt regelmäßig auf und ab, dazu kommen kleine Zacken.',d:'Frühes Anzeichen dafür, dass sich das Lager abnutzt.',t:'Lager prüfen und den Austausch planen, bevor der Motor ausfällt.'}},
+    led:{ok:th=>.6*Math.sin(th)+.05*Math.sin(3*th),
+         bad:th=>{const b=.6*Math.sin(th)+.05*Math.sin(3*th);const ph=((th/(2*Math.PI))*2)%1;const drop=Math.exp(-Math.pow((ph-.35)/.05,2));return b*(1-.92*drop)+.12*Math.exp(-Math.pow((ph-.43)/.012,2))*sg(Math.sin(th));},
+         okR:{m:99,p:'Ruhiger, gleichmäßiger Stromverlauf.',d:'Der LED-Treiber arbeitet stabil.',t:'Nichts zu tun.'},
+         badR:{lv:'warn',m:68,p:'Der Strom bricht regelmäßig kurz ein und springt dann wieder an.',d:'Der LED-Treiber setzt immer wieder aus.',t:'LED-Treiber tauschen. Die Leuchten selbst sind in Ordnung.'}},
+    ev:{ok:th=>.9*Math.sin(th),
+         bad:th=>{const s=Math.sin(th);return .9*s*(s>0?1.06:.82)+.2;},
+         okR:{m:98,p:'Sauberer, symmetrischer Stromverlauf.',d:'Der Ladepunkt arbeitet einwandfrei.',t:'Nichts zu tun.'},
+         badR:{lv:'alarm',m:59,p:'Der Strom ist nach einer Seite verschoben, die beiden Hälften sind ungleich.',d:'Kann auf einen Isolationsfehler im Ladekabel hindeuten.',t:'Ladepunkt sperren und Ladekabel prüfen lassen.'}}
+  };
+  const VER={ok:'In Ordnung',warn:'Auffällig',alarm:'Kritisch'};
+  let dev='psu', st='bad', cur=null, anim=0;
+  const sample=f=>{const a=[];for(let i=0;i<=N;i++){a.push(f(i/N*4*Math.PI));}return a;};
+  const toPath=a=>a.map((y,i)=>(i?'L':'M')+(X0+(X1-X0)*i/N).toFixed(1)+' '+(MID-y*AMP).toFixed(1)).join('');
+  function render(){
+    const D=DEV[dev], R=st==='ok'?D.okR:D.badR, lv=st==='ok'?'ok':R.lv;
+    ref.setAttribute('d',toPath(sample(D.ok)));
+    const target=sample(st==='ok'?D.ok:D.bad);
+    meas.setAttribute('class','meas s-'+lv);
+    $('#keyMeas').style.borderTopColor=lv==='ok'?'var(--teal)':lv==='warn'?'var(--warn)':'var(--alarm)';
+    $('#sLamp').className='lampx s-'+lv; $('#sVerdict').textContent=VER[lv];
+    $('#sMatch').textContent=R.m+' %'; const mbar=$('#sMatchBar'); mbar.style.width=R.m+'%'; mbar.style.backgroundColor=lv==='ok'?'var(--ok)':lv==='warn'?'var(--warn)':'var(--alarm)';
+    $('#sPattern').textContent=R.p; $('#sDiag').textContent=R.d; $('#sTodo').textContent=R.t;
+    if(!cur||RM){ cur=target; meas.setAttribute('d',toPath(cur)); return; }
+    const from=cur.slice(), t0=performance.now(), Dur=520; cancelAnimationFrame(anim);
+    (function stepA(now){ const p=Math.min(1,(now-t0)/Dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      cur=from.map((y,i)=>y+(target[i]-y)*e); meas.setAttribute('d',toPath(cur));
+      const sx=X0+(X1-X0-60)*p; scan.setAttribute('x',sx.toFixed(1)); scan.style.opacity=p<1?1:0;
+      if(p<1) anim=requestAnimationFrame(stepA); })(t0);
+  }
+  const tabs=$$('#sig .tab');
+  function selTab(b,focus){ tabs.forEach(x=>{ const on=x===b; x.setAttribute('aria-selected',on); x.tabIndex=on?0:-1; }); if(focus) b.focus(); dev=b.dataset.dev; render(); }
+  tabs.forEach((b,i)=>{ b.addEventListener('click',()=>selTab(b)); b.addEventListener('keydown',e=>{ let j=null; if(e.key==='ArrowRight') j=(i+1)%tabs.length; if(e.key==='ArrowLeft') j=(i-1+tabs.length)%tabs.length; if(e.key==='Home') j=0; if(e.key==='End') j=tabs.length-1; if(j!==null){ e.preventDefault(); selTab(tabs[j],true); } }); });
+  $$('#sig .seg button').forEach(b=>b.addEventListener('click',()=>{ $$('#sig .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); st=b.dataset.st; render(); }));
+  render();
+})();
+
+/* ---------- Leitstand ---------- */
+const Leitstand=(function(){
+  const svg=$('#map'), gW=el('g',{},svg), gN=el('g',{},svg);
+  const nodes={}, order=[];
+  let hz=50;
+  const add=n=>{nodes[n.id]=n;order.push(n);return n;};
+  for(let i=0;i<4;i++) add({id:'g'+(i+1),type:'gen',label:'Einspeisung '+(i+1),sub:'500 kVA',cx:230+i*180,y:24,w:120,h:58,status:'ok',kva:rnd(300,360),kva0:0});
+  add({id:'nshv',type:'nshv',label:'NSHV',sub:'Hauptverteilung',cx:500,y:150,w:220,h:56,status:'ok'});
+  const OFF=[-84,-28,28,84];
+  for(let j=0;j<4;j++){
+    const ucx=125+j*250;
+    add({id:'u'+(j+1),type:'uvt',label:(j+1)+'-UVT',sub:'600 A / 400 V',cx:ucx,y:290,w:150,h:50,parent:'nshv',status:'ok',amp:rnd(260,380)});
+    OFF.forEach((o,m)=>{ const b=[0,0,0,0].map(()=>rnd(4,11)); add({id:'e'+(j+1)+'-'+(m+1),type:'evt',label:(j+1)+'-'+(m+1),sub:'EVT',cx:ucx+o,y:420,w:46,h:40,parent:'u'+(j+1),status:'ok',base:b,circ:b.slice(),rcd:rnd(2,7),fault:null,rising:null}); });
+  }
+  order.forEach(n=>{ if(n.type==='gen') n.kva0=n.kva; });
+  function wire(n,x1,y1,x2,y2){ const d='M'+x1+' '+y1+'L'+x2+' '+y2; el('path',{d,class:'wire'},gW); n.flow=el('path',{d,class:'flow f-ok'},gW); }
+  order.forEach(n=>{
+    if(n.type==='gen') wire(n,n.cx,n.y+n.h,500,150);
+    if(n.type==='uvt') wire(n,500,206,n.cx,290);
+    if(n.type==='evt') wire(n,nodes[n.parent].cx,340,n.cx,420);
+  });
+  const STXT={ok:'in Ordnung',warn:'Vorwarnung',alarm:'Alarm'};
+  order.forEach(n=>{
+    const gg=el('g',{class:'node t-'+n.type,tabindex:'0',role:'button'},gN); n.g=gg;
+    el('rect',{class:'frame',x:n.cx-n.w/2,y:n.y,width:n.w,height:n.h,rx:n.type==='evt'?5:8},gg);
+    if(n.type==='evt'){ txt(gg,n.cx,n.y+17,n.label,'lbl'); txt(gg,n.cx,n.y+32,n.sub,'sub'); n.dot=el('circle',{cx:n.cx,cy:n.y+n.h+26,r:9,class:'dot'},gg); }
+    else{
+      txt(gg,n.cx,n.y+n.h/2-(n.type==='nshv'?1:2),n.label,'lbl'); txt(gg,n.cx,n.y+n.h/2+(n.type==='nshv'?17:15),n.sub,'sub');
+      const lx=n.cx+n.w/2+15, ly=n.y+n.h/2;
+      el('rect',{x:lx-9,y:ly-26,width:18,height:52,rx:9,class:'tl'},gg);
+      n.lamps={alarm:el('circle',{cx:lx,cy:ly-15,r:5.5,class:'lamp'},gg),warn:el('circle',{cx:lx,cy:ly,r:5.5,class:'lamp'},gg),ok:el('circle',{cx:lx,cy:ly+15,r:5.5,class:'lamp'},gg)};
+    }
+    gg.addEventListener('click',()=>select(n.id));
+    gg.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); select(n.id); } });
+  });
+  const evts=order.filter(n=>n.type==='evt');
+  let sel='e3-1';
+  function setInitial(){
+    evts.forEach(n=>{ n.fault=null; n.rising=null; n.circ=n.base.slice(); });
+    nodes['e2-3'].fault={kind:'over',c:3,level:'warn'};
+    nodes['e3-1'].fault={kind:'rcd',c:1,level:'alarm'};
+  }
+  function paint(){
+    evts.forEach(n=>n.status=n.fault?n.fault.level:'ok');
+    order.filter(n=>n.type==='uvt').forEach(u=>{ const kids=evts.filter(e=>e.parent===u.id); u.status=kids.some(e=>e.status==='alarm')?'alarm':kids.some(e=>e.status==='warn')?'warn':'ok'; });
+    order.forEach(n=>{
+      if(n.lamps) for(const key in n.lamps) n.lamps[key].setAttribute('class','lamp'+(key===n.status?' on-'+key:''));
+      if(n.dot) n.dot.setAttribute('class','dot on-'+n.status+(n.status==='alarm'&&!RM?' blink':''));
+      if(n.flow) n.flow.setAttribute('class','flow f-'+n.status);
+      n.g.classList.toggle('sel',n.id===sel);
+      n.g.setAttribute('aria-label',(n.type==='evt'?n.label+' EVT':n.label+', '+n.sub)+': '+STXT[n.status]);
+      n.g.setAttribute('aria-pressed',n.id===sel?'true':'false');
+    });
+    const c={ok:0,warn:0,alarm:0}; evts.forEach(n=>c[n.status]++);
+    $('#chips').innerHTML='<span class="chip"><i style="background:var(--ok)"></i>'+c.ok+' in Ordnung</span><span class="chip"><i style="background:var(--warn)"></i>'+c.warn+' Vorwarnung</span><span class="chip"><i style="background:var(--alarm)"></i>'+c.alarm+' Alarm</span>';
+    renderAlarms();
+  }
+  function faultTitle(n){ return n.fault.kind==='over'?'Überlast':'FI-Schutzschalter ausgelöst'; }
+  function faultWhere(n){ return 'Stromkreis '+(n.fault.c+1)+', '+(n.fault.kind==='over'?'über 16 A':'Fehlerstrom über 28 mA'); }
+  function renderAlarms(){
+    const list=$('#alist'), fs=evts.filter(n=>n.fault).sort((a,b)=>(a.fault.level==='alarm'?0:1)-(b.fault.level==='alarm'?0:1));
+    if(!fs.length){ list.innerHTML='<li class="empty">Keine offenen Meldungen. Alle Verteiler arbeiten im erlaubten Bereich.</li>'; return; }
+    list.innerHTML=fs.map(n=>'<li class="al s-'+n.fault.level+'"><button type="button" class="al-main" data-sel="'+n.id+'"><strong>'+n.label+' EVT: '+faultTitle(n)+'</strong><span>'+faultWhere(n)+'</span></button><button type="button" class="al-fix" data-fix="'+n.id+'" aria-label="'+n.label+' EVT als behoben markieren">Behoben</button></li>').join('');
+  }
+  $('#alist').addEventListener('click',e=>{
+    const s=e.target.closest('[data-sel]'), f=e.target.closest('[data-fix]');
+    if(s) select(s.dataset.sel);
+    if(f){ const n=nodes[f.dataset.fix]; const c=n.fault.c; n.fault=null; n.circ[c]=n.base[c]; log('ok',n.label+' EVT: als behoben markiert, Stromkreis '+(c+1)+' wieder im erlaubten Bereich.'); paint(); detail(); }
+  });
+  function bar(p,cls,lim){ p=Math.max(0,Math.min(100,p)); return '<span class="bar"><i class="'+cls+'" style="width:'+p.toFixed(1)+'%"></i>'+(lim!=null?'<b style="left:'+lim+'%"></b>':'')+'</span>'; }
+  function row(key,v,b){ return '<div class="r"><div class="k"><span>'+key+'</span><b>'+v+'</b></div>'+(b||'')+'</div>'; }
+  const TYPE={gen:'Einspeisung, Nennleistung 500 kVA',nshv:'Hauptverteilung (NSHV), der zentrale Stromverteiler',uvt:'Unterverteilung (UVT), 600 A / 400 V',evt:'Endverteiler (EVT) mit vier Stromkreisen'};
+  function detail(){
+    const n=nodes[sel];
+    $('#dName').textContent=n.type==='evt'?n.label+' EVT':n.label;
+    $('#dType').textContent=TYPE[n.type];
+    $('#dLamp').className='lampx s-'+n.status;
+    const ds=$('#dState'); ds.className='d-state s-'+n.status;
+    if(n.type==='evt'&&n.fault) ds.textContent=(n.fault.level==='alarm'?'Alarm: ':'Vorwarnung: ')+faultTitle(n)+', '+faultWhere(n)+'.';
+    else if(n.type==='uvt'&&n.status!=='ok') ds.textContent=(n.status==='alarm'?'Alarm':'Vorwarnung')+' in einem der Endverteiler darunter.';
+    else ds.textContent='In Ordnung. Alle Werte im erlaubten Bereich.';
+    let h='';
+    if(n.type==='gen'){ h+=row('Leistung',de(n.kva)+' kVA von 500 kVA',bar(n.kva/5,'s-bg-ok')); h+=row('Spannung',de(rnd(398,402))+' V'); h+=row('Frequenz',de(hz,2)+' Hz'); }
+    if(n.type==='nshv'){ const sum=order.filter(x=>x.type==='gen').reduce((a,x)=>a+x.kva,0); h+=row('Gesamtleistung',de(sum)+' kVA von 2.000 kVA',bar(sum/20,'s-bg-ok')); h+=row('Einspeisungen aktiv','4 von 4'); h+=row('Frequenz',de(hz,2)+' Hz'); }
+    if(n.type==='uvt'){ const kids=evts.filter(e=>e.parent===n.id), c={ok:0,warn:0,alarm:0}; kids.forEach(e=>c[e.status]++); h+=row('Strom',de(n.amp)+' A von 600 A',bar(n.amp/6,'s-bg-'+(n.status==='ok'?'ok':n.status))); h+=row('Spannung L1 / L2 / L3',de(rnd(397,403))+' / '+de(rnd(397,403))+' / '+de(rnd(397,403))+' V'); h+=row('Endverteiler',c.ok+' in Ordnung, '+c.warn+' Vorwarnung, '+c.alarm+' Alarm'); }
+    if(n.type==='evt'){
+      n.circ.forEach((I,i)=>{ const f=n.fault&&n.fault.c===i; const tripped=f&&n.fault.kind==='rcd'; const lv=f?n.fault.level:(I>=15?'warn':'ok');
+        h+=row('Stromkreis '+(i+1),tripped?'abgeschaltet':de(I,1)+' A',bar(tripped?0:I/20*100,'s-bg-'+lv,80)); });
+      const rcdF=n.fault&&n.fault.kind==='rcd';
+      h+=row('Fehlerstrom',rcdF?'über 28 mA, FI ausgelöst':de(n.rcd,1)+' mA',bar(rcdF?100:n.rcd/35*100,'s-bg-'+(rcdF?'alarm':'ok'),80));
+    }
+    $('#dMx').innerHTML=h;
+  }
+  let revealSel=null;
+  function select(id){ sel=id; paint(); detail(); if(revealSel) revealSel(id); }
+  function log(lv,msg){ const ol=$('#log'), li=document.createElement('li'); const cls={warn:'lw',alarm:'la',ok:'lo',info:''}[lv]||''; li.innerHTML='<time>'+hms()+'</time><span class="'+cls+'"></span>'; li.lastChild.textContent=msg; ol.prepend(li); while(ol.children.length>6) ol.lastChild.remove(); }
+  function flash(n){ if(RM) return; n.g.classList.remove('flash'); void n.g.getBBox(); n.g.classList.add('flash'); setTimeout(()=>n.g.classList.remove('flash'),1600); }
+  function tick(){
+    if(VIEW!=='leitstand'||document.hidden) return;
+    hz+=(50-hz)*.35+rnd(-.012,.012); hz=Math.max(49.97,Math.min(50.03,hz));
+    order.forEach(n=>{
+      if(n.type==='gen') n.kva+=(n.kva0-n.kva)*.25+rnd(-6,6);
+      if(n.type==='uvt') n.amp=Math.max(120,Math.min(560,n.amp+rnd(-8,8)));
+      if(n.type==='evt'){
+        n.circ=n.circ.map((I,i)=>{ if(n.fault&&n.fault.c===i) return n.fault.kind==='over'?rnd(16.3,17.4):0; if(n.rising&&n.rising.c===i) return rnd(14.8,15.8); return Math.max(.5,I+(n.base[i]-I)*.3+rnd(-.5,.5)); });
+        n.rcd=(n.fault&&n.fault.kind==='rcd')?n.rcd:Math.max(.8,Math.min(9,n.rcd+rnd(-.6,.6)));
+      }
+    });
+    detail();
+  }
+  $('#simBtn').addEventListener('click',()=>{
+    const free=evts.filter(n=>!n.fault&&!n.rising);
+    if(!free.length){ log('info','Alle Endverteiler haben bereits eine Meldung. Setzen Sie die Demo zurück.'); return; }
+    const n=free[Math.floor(Math.random()*free.length)], c=Math.floor(Math.random()*4);
+    if(Math.random()<.55){
+      n.rising={c}; log('info',n.label+' EVT: Strom in Stromkreis '+(c+1)+' steigt ('+de(rnd(14.8,15.6),1)+' A).'); select(n.id); flash(n);
+      setTimeout(()=>{ n.rising=null; n.fault={kind:'over',c,level:'warn'}; n.circ[c]=rnd(16.4,17.2); log('warn',n.label+' EVT: Überlast in Stromkreis '+(c+1)+', '+de(n.circ[c],1)+' A, Grenze 16 A.'); paint(); detail(); flash(n); },1400);
+    } else {
+      n.fault={kind:'rcd',c,level:'alarm'}; log('alarm',n.label+' EVT: FI-Schutzschalter in Stromkreis '+(c+1)+' ausgelöst (Fehlerstrom '+de(rnd(29,36),1)+' mA).'); select(n.id); flash(n);
+    }
+  });
+  $('#resetBtn').addEventListener('click',()=>{ setInitial(); sel='e3-1'; $('#log').innerHTML=''; log('info','Demo zurückgesetzt.'); paint(); detail(); revealSel(sel); });
+  setInitial();
+  const now=Date.now(), ts=ms=>hms(new Date(now-ms));
+  const ol=$('#log');
+  [['System gestartet, 16 Endverteiler verbunden.','',300000],['2-3 EVT: Überlast in Stromkreis 4, 16,9 A, Grenze 16 A.','lw',120000],['3-1 EVT: FI-Schutzschalter in Stromkreis 2 ausgelöst (Fehlerstrom 31,4 mA).','la',42000]].forEach(e=>{ const li=document.createElement('li'); li.innerHTML='<time>'+ts(e[2])+'</time><span class="'+e[1]+'"></span>'; li.lastChild.textContent=e[0]; ol.prepend(li); });
+  paint(); detail();
+  setInterval(tick,1000);
+  const sc=$('.c-scroll');
+  function reveal(id){ if(sc.scrollWidth<=sc.clientWidth+2) return; const n=nodes[id], vb=svg.viewBox.baseVal, kf=svg.getBoundingClientRect().width/vb.width; const x=n.cx*kf+18-sc.clientWidth/2; sc.scrollTo({left:Math.max(0,x),behavior:RM?'auto':'smooth'}); }
+  revealSel=reveal;
+  return {onShow(){ detail(); reveal(sel); }};
+})();
+
+/* ---------- Einsatz-Sparklines ---------- */
+(function(){
+  const sgm=x=>1/(1+Math.exp(-x)), band=(h,a,b)=>sgm((h-a)*2.2)*sgm((b-h)*2.2), ga=(h,m,s)=>Math.exp(-Math.pow((h-m)/s,2)/2);
+  const P={
+    ind:h=>.18+.66*band(h,6,22)-.14*ga(h,12.2,.45)-.1*ga(h,18,.4),
+    con:h=>.05+.12*band(h,13.5,19)+.8*band(h,19.6,23.4)*(.86+.14*Math.sin(h*9)),
+    rem:h=>{const st=[.42,.6,.48,.7,.38,.55,.66,.46];return st[Math.floor(h/3)%8]+.04*Math.sin(h*4.1);}
+  };
+  $$('.ug-h svg[data-p]').forEach(svg=>{
+    const f=P[svg.dataset.p], W=240,H=64,pd=4,N=120; const pts=[];
+    for(let i=0;i<=N;i++){ const h=i/N*24; const y=Math.max(0,Math.min(1,f(h))); pts.push([(i/N*W).toFixed(1),(H-pd-y*(H-2*pd-6)).toFixed(1)]); }
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
+    el('line',{x1:0,y1:H-pd+.5,x2:W,y2:H-pd+.5,class:'spk-x'},svg);
+    el('path',{d:line+'L'+W+' '+(H-pd)+'L0 '+(H-pd)+'Z',class:'spk-a'},svg);
+    el('path',{d:line,class:'spk'},svg);
+  });
+})();
+
+/* ---------- Große Gelände: Schema ---------- */
+(function(){
+  const svg=$('#bsvg'); if(!svg) return;
+  const hub={x:280,y:180};
+  const sats=[{x:90,y:70,l:'Bereich A'},{x:470,y:70,l:'Bereich B'},{x:90,y:290,l:'Bereich C',w:1},{x:470,y:290,l:'Bereich D'}];
+  sats.forEach(s=>{ el('path',{d:'M'+s.x+' '+s.y+'L'+hub.x+' '+hub.y,class:'link'+(s.w?' ev':'')},svg); });
+  sats.forEach(s=>{
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2+.3, dx=Math.cos(a)*56, dy=Math.sin(a)*40; el('line',{x1:s.x,y1:s.y,x2:s.x+dx,y2:s.y+dy,stroke:'#18304f','stroke-width':1},svg); el('circle',{cx:s.x+dx,cy:s.y+dy,r:4,class:'dev'},svg); }
+    el('circle',{cx:s.x,cy:s.y,r:18,class:'sat'+(s.w?' warn':'')},svg);
+    txt(svg,s.x,s.y+(s.y<180?-52:66),s.l);
+  });
+  el('circle',{cx:hub.x,cy:hub.y,r:34,class:'hub'},svg);
+  txt(svg,hub.x,hub.y+5,'QRS.AI','t-hub');
+  txt(svg,(sats[2].x+hub.x)/2+18,(sats[2].y+hub.y)/2+22,'Vorwarnung',null,'start').style.fill='#ffcc33';
+})();
+
+/* ---------- Router ---------- */
+const TITLES={
+  'start':'QRS.AI – Das erste Stromnetz, das sich selbst prüft',
+  'so-funktionierts':'So funktioniert’s | QRS.AI',
+  'footprint':'Footprint-Technologie | QRS.AI',
+  'leitstand':'Leitstand | QRS.AI',
+  'leistungen':'Leistungen | QRS.AI',
+  'einsatzgebiete':'Einsatzgebiete | QRS.AI',
+  'kontakt':'Kontakt | QRS.AI'
+};
+const ALIAS={'ki-signaturen':'footprint','top':'start'};
+const views={}; $$('.view').forEach(v=>views[v.dataset.view]=v);
+const hooks={
+  'start':{show:()=>Pulse.start(),hide:()=>Pulse.stop()},
+  'so-funktionierts':{show:()=>Journey.reset()},
+  'leitstand':{show:()=>Leitstand.onShow()}
+};
+function parse(){ let h=decodeURIComponent(location.hash.replace(/^#/,'')); if(ALIAS[h]) h=ALIAS[h]; if(!h) return 'start'; return views[h]?h:null; }
+function show(r,opts){
+  opts=opts||{};
+  if(r===VIEW) return;
+  const prev=VIEW; VIEW=r;
+  if(prev&&hooks[prev]&&hooks[prev].hide) hooks[prev].hide();
+  for(const key in views){ const v=views[key], on=key===r; v.hidden=!on; v.classList.remove('enter'); if(on&&!opts.instant&&!RM){ void v.offsetWidth; v.classList.add('enter'); } }
+  document.documentElement.classList.add('routed');
+  document.body.classList.toggle('is-start',r==='start');
+  document.title=TITLES[r];
+  $$('[data-r]').forEach(a=>{ if(a.dataset.r===r) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0,0); onScroll();
+  if(hooks[r]&&hooks[r].show) requestAnimationFrame(()=>hooks[r].show());
+  if(opts.focus!==false){ const h=views[r].querySelector('h1'); if(h) h.focus({preventScroll:true}); }
+}
+window.addEventListener('hashchange',()=>{ const r=parse(); if(r) show(r); });
+/* Interne Links selbst routen: funktioniert auch in eingebetteten Vorschauen (iframe/srcdoc), wo #-Links sonst ins Leere gehen */
+function go(r){ if(!views[r]) return; if(r===VIEW){ window.scrollTo({top:0,behavior:RM?'auto':'smooth'}); return; } show(r); try{ history.pushState({r:r},'','#'+r); }catch(_){} }
+document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+  const a=e.target.closest('a[href^="#"]'); if(!a) return;
+  let h=decodeURIComponent(a.getAttribute('href').slice(1)); if(ALIAS[h]) h=ALIAS[h];
+  if(h===''||views[h]){ e.preventDefault(); go(h||'start'); return; }
+  const t=document.getElementById(h); if(!t) return;
+  e.preventDefault(); const v=t.closest('.view'); if(v&&v.dataset.view!==VIEW) go(v.dataset.view);
+  requestAnimationFrame(()=>t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}));
+});
+window.addEventListener('popstate',()=>{ const r=parse(); if(r) show(r); });
+$$('[data-r]').forEach(a=>a.addEventListener('click',e=>{ if(a.dataset.r===VIEW){ e.preventDefault(); window.scrollTo({top:0,behavior:RM?'auto':'smooth'}); } }));
+$('#skip').addEventListener('click',e=>{ e.preventDefault(); const h=views[VIEW]&&views[VIEW].querySelector('h1'); if(h) h.focus(); });
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+show(parse()||'start',{instant:true,focus:false});
+requestAnimationFrame(()=>document.body.classList.add('ready'));
+})();
+</script>
+</body>
+</html>
