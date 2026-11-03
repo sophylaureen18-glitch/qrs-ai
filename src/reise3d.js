@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
@@ -71,6 +72,139 @@ function ground(parent, size = 140) {
   const gh = new THREE.GridHelper(size, size / 2, C.volt, C.volt); gh.material.transparent = true; gh.material.opacity = .05; gh.position.y = .01; parent.add(gh); return g;
 }
 
+/* ---------- Startseite: drei 3D-Stromkabel, ruhig atmend; beim Start wird man in ein Kabelende gezogen ---------- */
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m4 = new THREE.Matrix4();
+function makeFrames(n) { const a = () => Array.from({ length: n + 1 }, () => new THREE.Vector3()); return { n, P: a(), T: a(), N: a(), B: a() }; }
+function computeFrames(curve, F) {
+  for (let i = 0; i <= F.n; i++) { const u = i / F.n; curve.getPointAt(u, F.P[i]); curve.getTangentAt(u, F.T[i]); }
+  const t0 = F.T[0]; _v.set(0, 1, 0); if (Math.abs(t0.y) > .9) _v.set(1, 0, 0);
+  F.N[0].crossVectors(_v, t0).normalize(); F.B[0].crossVectors(t0, F.N[0]);
+  for (let i = 1; i <= F.n; i++) { const Np = F.N[i - 1], T = F.T[i]; F.N[i].copy(Np).addScaledVector(T, -Np.dot(T)).normalize(); F.B[i].crossVectors(T, F.N[i]); }
+}
+function tubeMesh(parent, NS, NR, mat) {
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array((NS + 1) * (NR + 1) * 3), nor = new Float32Array(pos.length), idx = [];
+  for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a = i * (NR + 1) + j, b = (i + 1) * (NR + 1) + j; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  geo.setIndex(idx); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; parent.add(m); return { m, geo, pos, nor, NS, NR };
+}
+function fillTube(tb, F, R, cx = 0, cy = 0, u0 = 0) {
+  const { NS, NR, pos, nor } = tb;
+  for (let i = 0; i <= NS; i++) {
+    const f = Math.round((u0 + (1 - u0) * i / NS) * F.n), P = F.P[f], N = F.N[f], B = F.B[f];
+    for (let j = 0; j <= NR; j++) {
+      const th = j / NR * Math.PI * 2, c = Math.cos(th), s = Math.sin(th), k = (i * (NR + 1) + j) * 3;
+      const nx = c * N.x + s * B.x, ny = c * N.y + s * B.y, nz = c * N.z + s * B.z;
+      pos[k] = P.x + N.x * cx + B.x * cy + nx * R; pos[k + 1] = P.y + N.y * cx + B.y * cy + ny * R; pos[k + 2] = P.z + N.z * cx + B.z * cy + nz * R;
+      nor[k] = nx; nor[k + 1] = ny; nor[k + 2] = nz;
+    }
+  }
+  tb.geo.attributes.position.needsUpdate = true; tb.geo.attributes.normal.needsUpdate = true;
+}
+function orientAt(obj, F, f) { _m4.makeBasis(F.N[f], F.B[f], F.T[f]); obj.quaternion.setFromRotationMatrix(_m4); obj.position.copy(F.P[f]); }
+function stHome(scene, env) {
+  const G = new THREE.Group(); scene.add(G);
+  const R = .36, NF = 180, PH = [C.teal, C.volt, C.lav];
+  const key = new THREE.PointLight(0x9fd8ff, 17, 30, 1.6); key.position.set(-4, 5, 6); G.add(key);
+  const rim = new THREE.PointLight(C.teal, 20, 26, 1.6); rim.position.set(3, 2.5, -6); G.add(rim);
+  const warm = new THREE.PointLight(0x7f6bff, 14, 20, 1.6); warm.position.set(5, -1, 3); G.add(warm);
+  // Lichtpfütze unter den Kabelenden
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(26, 16), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(62,224,210,.55)'); g.addColorStop(.45, 'rgba(77,147,255,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0, -1.45, -1); G.add(pool);
+  const gridF = new THREE.GridHelper(80, 40, C.volt, C.volt); gridF.material.transparent = true; gridF.material.opacity = .06; gridF.position.y = -1.46; G.add(gridF);
+  const cables = PH.map((col, i) => {
+    const jacket = new THREE.MeshPhysicalMaterial({ color: 0x15233b, roughness: .4, metalness: .12, clearcoat: .8, clearcoatRoughness: .28, envMap: env, envMapIntensity: .32, side: THREE.DoubleSide });
+    const ctrl = Array.from({ length: 7 }, () => new THREE.Vector3()), curve = new THREE.CatmullRomCurve3(ctrl, false, 'centripetal');
+    const F = makeFrames(NF), body = tubeMesh(G, 220, 32, jacket);
+    const stripe = tubeMesh(G, 220, 6, new THREE.MeshBasicMaterial({ color: col }));
+    // Schnittfläche: Mantel, Isolierung, sechs Kupferlitzen, in der Mitte das Licht
+    const cap = new THREE.Group(); G.add(cap);
+    cap.add(new THREE.Mesh(new THREE.RingGeometry(R * .8, R, 64), new THREE.MeshStandardMaterial({ color: 0x2a3d5e, roughness: .55, metalness: .1 })));
+    const ins = new THREE.Mesh(new THREE.RingGeometry(R * .2, R * .8, 64), new THREE.MeshStandardMaterial({ color: 0x0b1424, roughness: .8 })); ins.position.z = .002; cap.add(ins);
+    const ringCol = new THREE.Mesh(new THREE.RingGeometry(R * .76, R * .8, 64), new THREE.MeshBasicMaterial({ color: col })); ringCol.position.z = .003; cap.add(ringCol);
+    const copper = new THREE.MeshStandardMaterial({ color: 0xb8611c, roughness: .34, metalness: .9, emissive: 0x5a2604, envMap: env, envMapIntensity: .38 });
+    const strandOff = []; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .3; strandOff.push([Math.cos(a) * R * .48, Math.sin(a) * R * .48]); const d = new THREE.Mesh(new THREE.CircleGeometry(R * .17, 24), copper); d.position.set(strandOff[k][0], strandOff[k][1], .004); cap.add(d); }
+    const coreMat = glowMat(col, .9); const core = new THREE.Mesh(new THREE.CircleGeometry(R * .21, 32), coreMat); core.position.z = .005; cap.add(core);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.set(R * 4, R * 4, 1); glow.position.z = .05; cap.add(glow);
+    const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 64 }, (_, k) => V(Math.cos(k / 64 * Math.PI * 2) * R, Math.sin(k / 64 * Math.PI * 2) * R, .006))), new THREE.LineBasicMaterial({ color: C.ice, transparent: true, opacity: .35 })); cap.add(edge);
+    // Litzen im Inneren (nur sichtbar, wenn man hineinfliegt)
+    const inner = new THREE.MeshStandardMaterial({ color: 0x7a4419, roughness: .45, metalness: .85, emissive: 0x1f0d03, envMap: env, envMapIntensity: .45, transparent: true });
+    const strands = strandOff.map(() => tubeMesh(G, 70, 10, inner));
+    // Pulse: Lichtringe, die zum Kabelende wandern
+    const pulses = [0, 1].map(k => { const r = new THREE.Mesh(new THREE.TorusGeometry(R * 1.03, R * .07, 10, 64), glowMat(col, 0)); G.add(r); return r; });
+    return { col, ctrl, curve, F, body, stripe, cap, core, coreMat, glow, strands, strandOff, pulses, flash: 0, warnK: 0 };
+  });
+  const amberC = new THREE.Color(C.amber), tmpC = new THREE.Color();
+  const anomRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.12, R * .1, 10, 64), glowMat(C.amber, 0)); G.add(anomRing);
+  let anomT = -1, nextAnom = 4.5, evt = null;
+  const self = {
+    group: G, pull: 0, noPullback: true, anchor: new THREE.Vector3(),
+    takeEvent() { const e = evt; evt = null; return e; },
+    update(tau, time, dt = .016) {
+      const p = this.pull, k = sm(p, 0, .36);
+      cables.forEach((cb, i) => {
+        const s = i - 1, as = Math.abs(s);
+        // Endpunkt: ruhig, beim Start schwenkt das mittlere Kabel genau auf uns, die anderen biegen sich weg
+        let ex = s * 2.75, ey = -.72 + as * .12, ez = 2.2 - as * .7;
+        if (s === 0) { ey = lerp(ey, -.05, k); ez = lerp(ez, 3.3, k); } else { ex = s * lerp(2.75, 8.5, k); ey = lerp(ey, -2.2, k); ez = lerp(ez, -4.5, k); }
+        const zs = [-74, -44, -24, -12, -5, ez - 2.6, ez];
+        for (let j = 0; j < 7; j++) {
+          const z = zs[j], q = j / 6, amp = (j < 6 ? .38 : .14) * (j === 0 ? .2 : 1) * (1 - k * (s === 0 ? 1 : .3));
+          const x = lerp(s * .55, ex, Math.pow(q, 1.15)) + Math.sin(time * .3 + i * 2.1 + z * .09) * amp;
+          const y = lerp(CAMA < .8 ? .15 : .5, ey + (j === 5 ? .22 * (1 - k) : 0), Math.pow(q, .9)) + Math.cos(time * .24 + i * 1.3 + z * .07) * amp * .55;
+          cb.ctrl[j].set(j === 6 ? ex : x, j === 6 ? ey : y, z);
+          if (j === 5) { cb.ctrl[j].x = lerp(x, ex, .7 + .3 * k); if (s === 0) cb.ctrl[j].y = lerp(cb.ctrl[j].y, ey, k); }
+        }
+        cb.curve.updateArcLengths(); computeFrames(cb.curve, cb.F);
+        fillTube(cb.body, cb.F, R); fillTube(cb.stripe, cb.F, R * .085, 0, R * .97);
+        orientAt(cb.cap, cb.F, NF);
+        const inside = s === 0 && p > .3 && p < .78; if (s === 0) cb.strands[0].m.material.opacity = 1 - sm(p, .58, .76); cb.strands.forEach((st, k2) => { st.m.visible = inside; if (inside) fillTube(st, cb.F, R * .075, cb.strandOff[k2][0] * 1.25, cb.strandOff[k2][1] * 1.25, .55); });
+        // Herzschlag: Lichtring läuft ruhig zum Ende, dort leuchtet der Kern auf
+        cb.pulses.forEach((r, k2) => {
+          const u = ((time * .16 + i * .29 + k2 * .5) % 1), f = Math.round(u * NF); orientAt(r, cb.F, f);
+          r.material.opacity = sm(u, .2, .45) * (1 - sm(u, .93, 1)) * .9 * (1 - k);
+          if (u > .985 && cb.lastU <= .985) cb.flash = 1; cb.lastU = u;
+        });
+        cb.flash = Math.max(0, cb.flash - dt * 2.2);
+        const warn = cb.warnK; tmpC.setHex(cb.col).lerp(amberC, warn); cb.coreMat.color.copy(tmpC); cb.glow.material.color.copy(tmpC);
+        cb.coreMat.opacity = .75 + .25 * cb.flash; cb.glow.material.opacity = .35 + .55 * cb.flash + .4 * k * (s === 0 ? 1 : 0) + .25 * warn * (.6 + .4 * Math.sin(time * 9));
+        const gs = R * (4 + 3 * cb.flash + (s === 0 ? 3 * sm(p, .2, .4) + 7 * sm(p, .4, .5) : 0)); cb.glow.scale.set(gs, gs, 1); if (s === 0) cb.coreMat.opacity = Math.min(1, cb.coreMat.opacity + sm(p, .38, .48));
+        cb.cap.visible = !(s === 0 && p > .5); cb.stripe.m.visible = !(s === 0 && p > .4);
+      });
+      // Beispiel-Auffälligkeit (rechtes Kabel): ein bernsteinfarbener Ring läuft nach vorn und bleibt stehen
+      const cb = cables[2];
+      if (p > 0) { anomT = -1; anomRing.material.opacity = 0; cb.warnK = 0; }
+      else {
+        if (anomT < 0 && time > nextAnom) anomT = 0;
+        if (anomT >= 0) {
+          anomT += dt; const u = lerp(.45, .9, sm(anomT, 0, 2.2)); const f = Math.round(u * NF); orientAt(anomRing, cb.F, f);
+          anomRing.material.opacity = sm(anomT, 0, .4) * (1 - sm(anomT, 8.2, 9)) * (.75 + .25 * Math.sin(time * 10));
+          cb.warnK = sm(anomT, 2, 2.6) * (1 - sm(anomT, 8.2, 9));
+          if (anomT > 2.2 && !this._sent) { this._sent = true; this.anchor.copy(cb.F.P[f]).addScaledVector(cb.F.B[f], R * 1.4); evt = { type: 'anomaly', on: true }; }
+          if (anomT > 8.4 && this._sent) { this._sent = false; evt = { type: 'anomaly', on: false }; }
+          if (anomT > 9) { anomT = -1; nextAnom = time + 7; }
+        }
+      }
+      pool.material.opacity = .5 * (1 - k);
+    },
+    cam(tau, time) {
+      const p = this.pull, A = CAMA;
+      const por = A < .8;
+      const home = por ? V(Math.sin(time * .1) * .25, 1.7, 12.6) : V(Math.sin(time * .11) * .45, 1.4 + Math.sin(time * .09) * .1, 9.8);
+      const hl = por ? V(0, -.1, -2) : V(0, -.42, -4);
+      if (p <= 0) return { p: home, l: hl };
+      const F = cables[1].F, n = F.n, E = F.P[n], T = F.T[n];
+      const front = _w.copy(E).addScaledVector(T, por ? 3.2 : 2.3);
+      const k1 = sm(p, 0, .38), k2 = sm(p, .36, .52);
+      let pos = home.clone().lerp(front, k1), look = hl.clone().lerp(E, k1);
+      if (p > .36) { pos.lerp(_v.copy(E).addScaledVector(T, -.25), k2); look.lerp(_v.copy(E).addScaledVector(T, -6), k2); }
+      if (p > .5) { const k3 = Math.pow(sm(p, .5, 1), 1.6), u = lerp(.995, .62, k3), f = Math.round(u * n), f2 = Math.max(0, f - 12); pos = F.P[f].clone(); look = F.P[f2].clone(); }
+      return { p: pos, l: look };
+    }
+  };
+  return self;
+}
+let CAMA = 1.6;
+
 /* ---------- 00 Einleitung: in die Pulsader hineingezogen, dann mitten im Strom ---------- */
 function stIntro(scene) {
   const G = new THREE.Group(); scene.add(G);
@@ -99,7 +233,7 @@ function stIntro(scene) {
     return [x, y, z];
   }
   return {
-    group: G, duration: DIVE,
+    group: G, duration: DIVE, startTau: DIVE + 1.6,
     update(tau, time) {
       const t = clamp(tau / DIVE, 0, 1);
       const sOn = 1 - sm(t, .74, .9);
@@ -416,18 +550,23 @@ function stUeberall(scene) {
 }
 
 /* ---------- Motor ---------- */
-// Szenen: 0 = Einleitung, 1..7 = Stationen. Wechsel = Fahrt durch den Strom (Warp), keine Überblendung zu Schwarz.
-export function createReise(canvas, { onFade, onStation } = {}) {
+// Szenen: -1 = Startseite (Kabel), 0 = Einleitung, 1..7 = Stationen.
+// Start → Einleitung: ins Kabelende gezogen + Sprung in Lichtgeschwindigkeit. Zwischen Stationen: ruhige Überleitung (Platzhalter).
+export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const FOG = .032;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(C.navy); scene.fog = new THREE.FogExp2(C.navy, FOG);
   const hemi = new THREE.HemisphereLight(0x5a78c8, 0x05070d, .5); scene.add(hemi); const amb = new THREE.AmbientLight(0x6f8fd0, .15); scene.add(amb);
   const moon = new THREE.DirectionalLight(0xa9c3f2, .8); moon.position.set(-8, 14, 10); scene.add(moon);
-  const cam = new THREE.PerspectiveCamera(50, 1, .05, 260); scene.add(cam);
-  const scenes = [stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene));
+  const cam = new THREE.PerspectiveCamera(50, 1, .02, 260); scene.add(cam);
+  const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
+  const home = stHome(scene, env);
+  const scenes = [home, ...[stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene))];
   scenes.forEach(s => { s.group.visible = false; });
-  const MOOD = [{ bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
+  const SC = i => scenes[i + 1];
+  const MOOD = [{ bg: 0x050d1a, a: 0x3ee0d2, b: 0x4d6bff }, { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
+  const MD = i => MOOD[i + 1];
   const neb = canvasTex(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.4, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
   const nebA = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: neb, transparent: true, opacity: .18, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); const nebB = new THREE.Mesh(nebA.geometry, nebA.material.clone());
   nebA.position.set(-28, 10, -90); nebA.scale.set(120, 80, 1); nebB.position.set(34, -6, -95); nebB.scale.set(110, 70, 1); cam.add(nebA); cam.add(nebB);
@@ -438,66 +577,74 @@ export function createReise(canvas, { onFade, onStation } = {}) {
     lc(from.a, to.a, nebA.material.color); lc(from.b, to.b, nebB.material.color);
     nebA.material.opacity = .16 + .04 * Math.sin(time * .4); nebB.material.opacity = .13 + .04 * Math.sin(time * .33 + 1); nebA.position.x = -28 + Math.sin(time * .07) * 6; nebB.position.x = 34 + Math.cos(time * .06) * 6;
   }
-  // Warp: Lichtstreifen, die an der Kamera vorbeischießen (wie Strom in der Leitung)
-  const WN = 340, wPos = new Float32Array(WN * 6), wCol = new Float32Array(WN * 6), wSeed = [];
-  const wPal = [C.teal, C.cyan, C.core, C.violet, C.volt, C.magenta].map(h => new THREE.Color(h));
-  for (let i = 0; i < WN; i++) { const a = Math.random() * Math.PI * 2, r = 1.1 + Math.pow(Math.random(), .7) * 7.5; wSeed.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: -2 - Math.random() * 78, l: .6 + Math.random() * 1.6 }); const c = wPal[i % 11 === 0 ? 5 : i % 5]; wCol.set([c.r, c.g, c.b, c.r * .1, c.g * .1, c.b * .1], i * 6); }
+  // Lichtgeschwindigkeit: Sterne werden zu Streifen
+  const WN = 380, wPos = new Float32Array(WN * 6), wCol = new Float32Array(WN * 6), wSeed = [];
+  const wPal = [C.core, C.cyan, C.teal, C.ice, C.violet, C.volt].map(h => new THREE.Color(h));
+  for (let i = 0; i < WN; i++) { const a = Math.random() * Math.PI * 2, r = .5 + Math.pow(Math.random(), .7) * 7.5; wSeed.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: -2 - Math.random() * 78, l: .25 + Math.random() * .6 }); const c = wPal[i % 6]; wCol.set([c.r, c.g, c.b, c.r * .15, c.g * .15, c.b * .15], i * 6); }
   const wGeo = new THREE.BufferGeometry(); wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wGeo.setAttribute('color', new THREE.BufferAttribute(wCol, 3));
   const warp = new THREE.LineSegments(wGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false }));
   warp.renderOrder = 20; warp.frustumCulled = false; cam.add(warp);
-  function warpUpdate(w, dt, dir) {
-    warp.visible = w > .002; if (!warp.visible) return; warp.material.opacity = Math.min(.8, w * 1.1);
-    const v = (14 + 150 * w) * dir;
-    for (let i = 0; i < WN; i++) { const s = wSeed[i]; s.z += v * dt; if (s.z > -1) s.z -= 79; if (s.z < -80) s.z += 79; const L = s.l * (1 + 16 * w); wPos.set([s.x, s.y, s.z, s.x, s.y, s.z - L], i * 6); }
+  function warpUpdate(w, dt) {
+    warp.visible = w > .002; if (!warp.visible) return; warp.material.opacity = Math.min(.9, .25 + w);
+    const v = 6 + 170 * w;
+    for (let i = 0; i < WN; i++) { const s = wSeed[i]; s.z += v * dt; if (s.z > -1) s.z -= 79; const L = s.l * (1 + 40 * w * w); wPos.set([s.x, s.y, s.z, s.x, s.y, s.z - L], i * 6); }
     wGeo.attributes.position.needsUpdate = true;
   }
   const mobile = Math.min(window.innerWidth, window.innerHeight) < 600;
   let composer = null;
   if (!mobile) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .45, .3)); composer.addPass(new OutputPass()); }
   let W = 1, H = 1, baseFov = 50, time = 0, last = 0, raf = 0, running = false;
-  let cur = null, curIdx = -1, tau = 0, tr = null, queued = null, cut = 0;
-  function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
-  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = scenes[idx]; cur.group.visible = true; tau = 0; if (onStation) onStation(idx); }
-  const look = new THREE.Vector3(), fwd = new THREE.Vector3();
-  const SPLIT = .44;
+  let cur = null, curIdx = -9, tau = 0, tr = null, queued = null, cut = 0;
+  function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); CAMA = W / H; const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
+  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (onStation) onStation(idx); }
+  const look = new THREE.Vector3(), fwd = new THREE.Vector3(), prj = new THREE.Vector3();
   function render(dt) {
     if (!cur) return;
     tau += dt;
-    let w = 0, off = 0, mFrom = MOOD[curIdx], mTo = MOOD[curIdx], mk = 0, dir = 1, veil = 0;
+    let w = 0, off = 0, fovX = 0, fogX = 0, mFrom = MD(curIdx), mTo = MD(curIdx), mk = 0, veil = 0;
     if (tr) {
-      tr.t += dt; const s = clamp(tr.t / tr.dur, 0, 1); dir = tr.dir;
-      if (!tr.switched && s >= SPLIT) { tr.switched = true; show(tr.to); }
-      if (!tr.switched) { const u = s / SPLIT; w = u * u; off = w * 13 * dir; }
-      else { const v = (s - SPLIT) / (1 - SPLIT), e = 1 - v; w = e * e; off = -w * 13 * dir; }
-      mFrom = MOOD[tr.from]; mTo = MOOD[tr.to]; mk = sm(s, .2, .7);
-      veil = clamp(1 - Math.abs(s - SPLIT) / .13, 0, 1); veil = veil * veil * (3 - 2 * veil) * .92;
+      tr.t += dt; const s = clamp(tr.t / tr.dur, 0, 1), SW = tr.sw;
+      if (!tr.switched && s >= SW) { tr.switched = true; show(tr.to); }
+      mFrom = MD(tr.from); mTo = MD(tr.to);
+      if (tr.kind === 'dive') {
+        if (!tr.switched) { home.pull = s / SW; w = sm(home.pull, .52, .74); fovX = 30 * w; }
+        else { const v = (s - SW) / (1 - SW), e = 1 - v; w = e * e; off = -w * 11; fovX = 30 * w; fogX = .12 * w; }
+        mk = sm(s, .6, .95); veil = clamp(1 - Math.abs(s - SW) / .05, 0, 1) * .75;
+        if (!tr.switched) { const pe = home.pull; veil = Math.max(veil, Math.pow(clamp(1 - Math.abs(pe - .47) / .07, 0, 1), 1.5) * .8); }
+      } else {
+        const b = s < SW ? sm(s / SW, 0, 1) : 1 - sm((s - SW) / (1 - SW), 0, 1);
+        off = (s < SW ? 1 : -1) * b * 3.5 * tr.dir; fovX = 9 * b; fogX = .2 * Math.pow(b, 1.5); mk = sm(s, .25, .75);
+        veil = Math.pow(clamp(1 - Math.abs(s - SW) / .2, 0, 1), 2) * .85;
+      }
       if (s >= 1) { tr = null; if (queued !== null) { const q = queued; queued = null; begin(q.idx, q.mode); } }
     }
     if (cut > 0) { cut = Math.max(0, cut - dt / .55); veil = Math.max(veil, cut); }
     mood(mFrom, mTo, mk, time);
     cur.update(tau, time, dt); const c = cur.cam(tau, time);
     cam.position.copy(c.p); look.copy(c.l);
-    // Hochformat (Handy): etwas weiter zurück, damit die ganze Szene ins schmale Bild passt
-    if (W / H < .8) { fwd.copy(look).sub(cam.position); const d = fwd.length(); fwd.normalize(); cam.position.addScaledVector(fwd, -Math.min(d * .42, 9)); }
+    if (W / H < .8 && !cur.noPullback) { fwd.copy(look).sub(cam.position); const d = fwd.length(); fwd.normalize(); cam.position.addScaledVector(fwd, -Math.min(d * .42, 9)); }
     if (off !== 0) { fwd.copy(look).sub(cam.position).normalize(); cam.position.addScaledVector(fwd, off); look.addScaledVector(fwd, off); }
     cam.lookAt(look);
-    const fov = baseFov + 32 * w; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
-    scene.fog.density = FOG + .17 * Math.pow(w, 1.4);
-    warpUpdate(w, dt, dir);
+    const fov = baseFov + fovX; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    scene.fog.density = FOG + fogX;
+    warpUpdate(w, dt);
     if (composer) composer.render(); else renderer.render(scene, cam);
     if (onFade) onFade(veil);
+    if (cur === home) { const e = home.takeEvent(); if (e && onHome) { prj.copy(home.anchor).project(cam); onHome({ ...e, x: (prj.x + 1) / 2 * W, y: (1 - prj.y) / 2 * H }); } }
   }
   function begin(idx, mode) {
-    if (mode === 'dive' || mode === 'cut' || !cur) { show(idx); cut = mode === 'dive' ? 0 : 1; return; }
+    if (mode === 'init' || mode === 'cut' || !cur) { show(idx); cut = mode === 'cut' ? 1 : 0; return; }
     if (idx === curIdx) return;
-    tr = { from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .95 : 1.55, dir: idx > curIdx ? 1 : -1, switched: false };
+    if (mode === 'dive') { tr = { kind: 'dive', from: -1, to: idx, t: 0, dur: 3.9, sw: .8, dir: 1, switched: false }; return; }
+    tr = { kind: 'glide', from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .8 : 1.25, sw: .5, dir: idx > curIdx ? 1 : -1, switched: false };
   }
-  function frame(now) { raf = 0; if (!running) return; const dt = last ? Math.min(.1, (now - last) / 1000) : .016; last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
+  let TS = 1; try { TS = +(new URLSearchParams(location.search).get('zeitlupe')) || 1; } catch (e) {}
+  function frame(now) { raf = 0; if (!running) return; const dt = (last ? Math.min(.1, (now - last) / 1000) : .016) * TS; last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
   return {
-    count: scenes.length, resize,
-    // mode: 'dive' (von der Startseite in die Ader), 'warp' (ein Wisch), 'jump' (Leiste: kurze Fahrt), 'cut' (direkt)
-    goTo(idx, { mode = 'warp' } = {}) {
-      if (tr) { if (!tr.switched) { tr.to = idx; tr.dir = idx >= tr.from ? 1 : -1; } else queued = { idx, mode }; return; }
+    count: scenes.length - 1, resize,
+    // mode: 'init' (Start ohne Schleier), 'dive' (Startseite → Einleitung), 'glide' (ein Wisch), 'jump' (Leiste), 'cut' (direkt)
+    goTo(idx, { mode = 'glide' } = {}) {
+      if (tr) { if (!tr.switched && tr.kind !== 'dive' && mode !== 'cut') { tr.to = idx; tr.dir = idx >= tr.from ? 1 : -1; } else if (mode === 'cut') { tr = null; begin(idx, 'cut'); } else queued = { idx, mode }; return; }
       begin(idx, mode);
     },
     busy() { return !!tr; },

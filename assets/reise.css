@@ -92,3 +92,14 @@ body.reise-active .reise-rail{opacity:1;visibility:visible;transition:opacity .3
 @media (max-width:420px){.reise-rail button{padding:6px 3px;font-size:.7rem}.reise-rail .rr-n{min-width:1.5em}.rr-skip{padding:6px 8px!important}}
 @media (max-width:560px){.reise-start{left:var(--gutter);transform:none;bottom:8px}}
 @media (prefers-reduced-motion:reduce){.reise-start svg,.rs-dot{animation:none}.rs-card>*,.rs-alert,.rs-time,.reise-stage,.p-reise #pulse{transition:none!important;filter:none!important}body.reise-active #pulse{transform:none}}
+
+/* 3D-Startseite: die Kabel liegen in derselben 3D-Bühne wie die Reise (hinter dem Text) */
+html.hero3d .p-reise .view-start{background:none}
+html.hero3d #pulse{display:none}
+html.hero3d .reise-stage{z-index:0;opacity:1;visibility:visible;transition:none}
+html.hero3d .reise-stage::after{opacity:0;transition:opacity .8s}
+html.hero3d body.reise-active .reise-stage::after{opacity:1}
+html.hero3d .view-start::after{transition:opacity .6s}
+html.hero3d body.reise-active .view-start::after{opacity:0}
+/* Während man ins Kabel gezogen wird: nur das Bild, keine Leiste, kein Hinweis */
+body.reise-diving .reise-rail,body.reise-diving .reise-hint{opacity:0!important;visibility:hidden!important}

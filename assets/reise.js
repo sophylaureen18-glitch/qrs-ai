@@ -1,7 +1,8 @@
 /* QRS.AI – 3D-Reise (Vorschau): ein einziges Erlebnis statt Seiten.
-   Die Seite selbst scrollt nicht. Jeder Wisch (Mausrad, Touchpad, Wischen, Pfeiltasten) löst eine Fahrt aus:
-   von der Startseite in die Pulsader hinein (Einleitung), danach durch den Strom zur nächsten Station.
-   Die Leiste rechts springt direkt (kurze Fahrt). Die 3D-Technik (/assets/reise-3d.js) lädt im Hintergrund. */
+   Die Seite selbst scrollt nicht. Startseite: drei 3D-Stromkabel (gleiche 3D-Szene wie die Reise).
+   Erster Wisch: man wird in ein Kabelende gezogen und springt in Lichtgeschwindigkeit zur Einleitung.
+   Danach: ein Wisch = ruhige Überleitung zur nächsten Station. Die Leiste rechts springt direkt.
+   Ohne WebGL oder bei „Bewegung reduzieren“: 2D-Puls auf der Startseite, Stationen als Text. */
 const ST = [
   { id: 'einleitung', n: '00', rail: 'Einleitung', title: 'Hinein in den Strom', line: 'Jedes Gerät hinterlässt im Strom seine eigene Signatur, wie einen Herzschlag.', sub: 'QRS.AI hört diesen Puls rund um die Uhr ab und merkt, wenn etwas aus dem Takt gerät. Kommen Sie mit: Ein Wisch bringt Sie zur nächsten Station.' },
   { id: 'unsichtbar', n: '01', title: 'Unsichtbar', line: 'Heute sieht man erst das Ergebnis: den Ausfall.', sub: 'Störungen im Stromnetz bleiben verborgen, bis eine Maschine stockt oder ein ganzer Bereich dunkel wird.' },
@@ -19,6 +20,12 @@ const MOODS = ['#050d1a', '#070a1f', '#041519', '#0a0822', '#050f20', '#120c16',
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const sec = $('#reise'), stage = $('.reise-stage'), canvas = $('#reise-cv'), hero = $('#view-start');
+const EX = [
+  { dev: 'Pumpe 3', msg: 'Das Lager nutzt sich ab. Austausch in den nächsten Wochen einplanen.', lv: 'warn' },
+  { dev: 'Server-Netzteil im IT-Raum', msg: 'Ein Kondensator altert. Beim nächsten Wartungstermin tauschen.', lv: 'warn' },
+  { dev: 'Kantine, Spülmaschine', msg: 'Zieht deutlich mehr Strom als sonst. Heizstab prüfen lassen.', lv: 'warn' },
+  { dev: 'Hallenbeleuchtung', msg: 'Ein LED-Treiber setzt kurz aus. Treiber tauschen, die Leuchten sind in Ordnung.', lv: 'warn' }
+];
 if (sec) init();
 
 function init() {
@@ -32,7 +39,22 @@ function init() {
   const btns = $$('button[data-i]', rail);
   const hint = document.createElement('p'); hint.className = 'reise-hint'; hint.innerHTML = '<span>Wischen oder scrollen: weiter zur nächsten Station</span>'; document.body.appendChild(hint);
 
-  let idx = -1, engine = null, loading = false, wantDive = false, timers = [], raf = 0, diving = false;
+  let idx = -1, engine = null, loading = false, timers = [], raf = 0, diving = false;
+  // 3D-Startseite: die Kabel kommen aus derselben 3D-Szene wie die Reise (eine durchgehende Kamerafahrt)
+  function webglOK() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+  const use3d = !RM && webglOK();
+  const P2 = () => window.__qrsPulse || {};
+  if (use3d) { document.documentElement.classList.add('hero3d'); if (P2().pause) P2().pause(); } else sec.classList.add('reise-static');
+  // Beispielkarte auf der Startseite (steht still, damit man sie lesen kann)
+  const card = $('#fcard'), exN = { i: 0 };
+  function cardShow(x, y) {
+    if (!card || idx >= 0) return; const e = EX[exN.i++ % EX.length];
+    $('.fc-dot', card).style.background = e.lv === 'alarm' ? 'var(--alarm)' : 'var(--warn)'; $('.fc-dev', card).textContent = e.dev; $('.fc-msg', card).textContent = e.msg;
+    const r = hero.getBoundingClientRect(), cw = card.offsetWidth || 300, ch = card.offsetHeight || 90, hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 64;
+    const L = Math.max(12, Math.min(r.width - cw - 12, x + 22)), T = Math.max(hh + 8, Math.min(r.height * .66 - ch, y - ch - 22));
+    card.style.transform = `translate(${Math.round(L)}px,${Math.round(T)}px)`; card.classList.add('on');
+  }
+  const cardHide = () => { if (card) card.classList.remove('on'); };
 
   /* ---------- Text ---------- */
   function html(i) {
@@ -62,18 +84,8 @@ function init() {
   /* ---------- Ablauf ---------- */
   function setActive(i) { btns.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
   function setHash(i) { try { history.replaceState(null, '', i < 0 ? location.pathname : '#station-' + ST[i].id); } catch (e) {} }
-  let pauseT = 0, stopT = 0;
-  function leaveHome() {
-    const f = window.__qrsPulse && window.__qrsPulse.focus ? window.__qrsPulse.focus() : { x: .3, y: .55 };
-    hero.style.setProperty('--fx', (f.x * 100).toFixed(1) + '%'); hero.style.setProperty('--fy', (f.y * 100).toFixed(1) + '%');
-    clearTimeout(stopT); document.body.classList.add('reise-active');
-    clearTimeout(pauseT); pauseT = setTimeout(() => { if (idx >= 0 && window.__qrsPulse && window.__qrsPulse.pause) window.__qrsPulse.pause(); }, 1300);
-  }
-  function backHome() {
-    textOut(); document.body.classList.remove('reise-active');
-    clearTimeout(pauseT); if (window.__qrsPulse && window.__qrsPulse.resume) window.__qrsPulse.resume();
-    clearTimeout(stopT); stopT = setTimeout(() => { if (idx < 0 && engine) engine.stop(); }, 900);
-  }
+  function leaveHome() { cardHide(); document.body.classList.add('reise-active'); }
+  function backHome() { textOut(); document.body.classList.remove('reise-active', 'reise-diving'); if (engine) { engine.start(); engine.goTo(-1, { mode: 'cut' }); } }
   function go(i, how = 'step') {
     i = Math.max(-1, Math.min(LAST, i)); if (i === idx) return;
     const prev = idx; idx = i; setActive(i); setHash(i);
@@ -82,15 +94,15 @@ function init() {
     if (i < 0) { backHome(); return; }
     if (prev < 0) {
       leaveHome();
-      diving = i === 0 && how === 'step' && !RM;
-      if (diving) setText(0, 2300); else setText(i, 500);
-      if (!engine) { wantDive = diving; ensure(); return; }
+      diving = i === 0 && how === 'step' && !!engine;
+      if (diving) { textOut(); document.body.classList.add('reise-diving'); } else setText(i, 500);
+      if (!engine) return;
       engine.start(); engine.goTo(i, { mode: diving ? 'dive' : 'cut' });
       return;
     }
     diving = false;
     if (!engine) { setText(i); return; }
-    textOut(); engine.start(); engine.goTo(i, { mode: how === 'jump' ? 'jump' : 'warp' });
+    textOut(); engine.start(); engine.goTo(i, { mode: how === 'jump' ? 'jump' : 'glide' });
   }
   const step = d => go(idx + d, 'step');
 
@@ -105,7 +117,7 @@ function init() {
     const fresh = now - lastW > 200 || mag > lastMag * 1.6 + 4; lastW = now; lastMag = mag;
     if (!armed) { if (now > lock && fresh) { armed = true; acc = 0; } else return; }
     acc += dy; if (Math.abs(acc) < 30) return;
-    const d = acc > 0 ? 1 : -1; acc = 0; armed = false; lock = now + 950;
+    const d = acc > 0 ? 1 : -1; acc = 0; armed = false; lock = now + (idx === -1 && d > 0 ? 3300 : 950);
     if (idx + d < -1 || idx + d > LAST) return; step(d);
   }, { passive: false });
   let ty = null, tx = 0;
@@ -114,7 +126,7 @@ function init() {
   window.addEventListener('touchend', e => {
     if (ty === null) return; const t = e.changedTouches[0], dy = ty - t.clientY, dx = tx - t.clientX; ty = null;
     if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx)) return;
-    const now = performance.now(); if (now < lock - 350) return; lock = now + 950; step(dy > 0 ? 1 : -1);
+    const now = performance.now(); if (now < lock - 350) return; lock = now + (idx === -1 && dy > 0 ? 3300 : 950); step(dy > 0 ? 1 : -1);
   }, { passive: true });
   window.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || blocked(e)) return;
@@ -126,23 +138,23 @@ function init() {
   });
   window.addEventListener('resize', () => { if (engine) engine.resize(); });
   rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-home')) { go(-1); return; } if (b.hasAttribute('data-skip')) { go(LAST, 'jump'); return; } go(+b.dataset.i, 'jump'); });
-  const startLink = $('.reise-start'); if (startLink) startLink.addEventListener('click', e => { e.preventDefault(); ensure(); go(0, 'step'); });
+  const startLink = $('.reise-start'); if (startLink) startLink.addEventListener('click', e => { e.preventDefault(); lock = performance.now() + 3300; go(0, 'step'); });
 
-  /* ---------- 3D laden ---------- */
-  function webglOK() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
-  if (RM || !webglOK()) sec.classList.add('reise-static');
+  /* ---------- 3D laden (sofort: die Startseite ist schon 3D) ---------- */
+  function fallback2d() { document.documentElement.classList.remove('hero3d'); sec.classList.add('reise-static'); if (P2().resume) P2().resume(); }
   function ensure() {
-    if (engine || loading || sec.classList.contains('reise-static')) return; loading = true;
+    if (engine || loading || !use3d) return; loading = true;
     import('/assets/reise-3d.js').then(m => {
-      engine = m.createReise(canvas, { onFade: f => { veil.style.opacity = f.toFixed(3); }, onStation: k => { if (k === idx) setText(k, diving && k === 0 ? 2300 : 0); diving = false; } });
-      engine.resize(); sec.classList.add('reise-ready');
-      if (idx >= 0) { engine.start(); engine.goTo(idx, { mode: wantDive ? 'dive' : 'cut' }); }
-    }).catch(() => sec.classList.add('reise-static'));
+      engine = m.createReise(canvas, {
+        onFade: f => { veil.style.opacity = f.toFixed(3); },
+        onStation: k => { if (k >= 0 && k === idx) setText(k, diving && k === 0 ? 450 : 0); diving = false; document.body.classList.remove('reise-diving'); },
+        onHome: e => { if (e.on) cardShow(e.x, e.y); else cardHide(); }
+      });
+      engine.resize(); engine.start(); engine.goTo(idx, { mode: idx >= 0 ? 'cut' : 'init' }); sec.classList.add('reise-ready');
+    }).catch(fallback2d);
   }
-  const kick = () => { ensure(); ['wheel', 'touchstart', 'keydown', 'pointermove'].forEach(ev => window.removeEventListener(ev, kick)); };
-  ['wheel', 'touchstart', 'keydown', 'pointermove'].forEach(ev => window.addEventListener(ev, kick, { passive: true }));
-  setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(ensure), 2500);
-  document.addEventListener('visibilitychange', () => { if (!engine) return; if (document.hidden) engine.stop(); else if (idx >= 0) engine.start(); });
+  ensure();
+  document.addEventListener('visibilitychange', () => { if (!engine) return; if (document.hidden) engine.stop(); else engine.start(); });
   // Direktlink, z. B. /reise-vorschau#station-leitstand
   const fromHash = () => { const h = location.hash.replace('#station-', ''); return ST.findIndex(s => s.id === h); };
   const di = fromHash(); if (di >= 0) setTimeout(() => go(di, 'jump'), 60);
