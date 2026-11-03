@@ -1,7 +1,7 @@
 /* QRS.AI – 3D-Reise (Quelle). Wird mit esbuild zu /assets/reise-3d.js gebündelt (siehe src/README.md).
-   Stationsmodell: Ein Wisch führt zur nächsten Station. Die Animationen jeder Station laufen dann von selbst
-   (zeitgesteuert), nicht am Scrollrad. Wechsel = kurze, weiche Überblendung; von der Startseite aus wird man
-   in eine Pulsader hineingezogen (Intro) und landet bei Station 01. */
+   Ein Wisch = eine Fahrt durch den Strom zur nächsten Szene (Warp); die Animationen jeder Szene laufen dann
+   von selbst (zeitgesteuert), nicht am Scrollrad. Von der Startseite aus wird man in eine Pulsader
+   hineingezogen (Einleitung, Szene 0). */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -71,7 +71,7 @@ function ground(parent, size = 140) {
   const gh = new THREE.GridHelper(size, size / 2, C.volt, C.volt); gh.material.transparent = true; gh.material.opacity = .05; gh.position.y = .01; parent.add(gh); return g;
 }
 
-/* ---------- Intro: in die Pulsader hineingezogen ---------- */
+/* ---------- 00 Einleitung: in die Pulsader hineingezogen, dann mitten im Strom ---------- */
 function stIntro(scene) {
   const G = new THREE.Group(); scene.add(G);
   const N = 520, strands = [], cols = [C.teal, C.volt, C.lav];
@@ -79,12 +79,16 @@ function stIntro(scene) {
   const tex = streakTexture(); tex.repeat.set(3, 6);
   const tunMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false });
   const tunnel = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 90, 40, 1, true), tunMat); tunnel.rotation.x = Math.PI / 2; tunnel.position.set(0, 0, -50); G.add(tunnel);
-  const rings = []; for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.3, .03, 8, 64), glowMat(i % 2 ? C.violet : C.teal, 0)); G.add(r); rings.push(r); }
+  const rings = []; for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.3, .03, 8, 64), glowMat(i % 2 ? C.violet : C.teal, 0)); G.add(r); rings.push(r); }
   const SP = 900, sGeo = new THREE.BufferGeometry(), sPos = new Float32Array(SP * 3), sSeed = [], cl = new Float32Array(SP * 3), pal = [C.core, C.cyan, C.violet, C.magenta].map(h => new THREE.Color(h));
   for (let i = 0; i < SP; i++) { const a = Math.random() * Math.PI * 2, rr = .2 + Math.random() * 1.1; sSeed.push([Math.cos(a) * rr, Math.sin(a) * rr, Math.random()]); const c = pal[i % 7 === 0 ? 3 : i % 3]; cl.set([c.r, c.g, c.b], i * 3); }
   sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sGeo.setAttribute('color', new THREE.BufferAttribute(cl, 3));
   const sparks = new THREE.Points(sGeo, pointsMat(0xffffff, .05, 0)); sparks.material.vertexColors = true; G.add(sparks);
-  const FORK = -6;
+  // Herzschlag des Stroms: EKG-Linie, die mitten in der Ader immer wieder neu geschrieben wird
+  const gq = (u, s) => Math.exp(-(u * u) / (2 * s * s));
+  const ecg = []; const NE = 180; for (let i = 0; i < NE; i++) { const u = -12 + 24 * i / (NE - 1); const y = .42 * (-.22 * gq(u + 2.3, .9) + gq(u, .75) - .36 * gq(u - 2.1, .95)) + .07 * gq(u + 7.5, 1.3) + .12 * gq(u - 7.2, 1.7); ecg.push(-1.12 + 2.24 * i / (NE - 1), y - .05, -46); }
+  const ecgLine = fatLine(ecg, C.teal, 3.2, 0); G.add(ecgLine); const ecgGlow = fatLine(ecg, C.cyan, 9, 0); ecgGlow.material.blending = THREE.AdditiveBlending; G.add(ecgGlow);
+  const FORK = -6, DIVE = 3.2;
   function sp(i, u, t, time) {
     const z = lerp(26, -40, u), ph = i * 2 * Math.PI / 3;
     const sx = (i - 1) * 1.6, sy = 1.25 * Math.sin(z * .55 + ph - time * 2.2);
@@ -95,17 +99,24 @@ function stIntro(scene) {
     return [x, y, z];
   }
   return {
-    group: G, duration: 3.2,
+    group: G, duration: DIVE,
     update(tau, time) {
-      const t = clamp(tau / 3.2, 0, 1);
-      for (let i = 0; i < 3; i++) { const a = strands[i].geometry.attributes.position.array; for (let j = 0; j < N; j++) { const p = sp(i, j / (N - 1), t, time); a.set(p, j * 3); } strands[i].geometry.attributes.position.needsUpdate = true; strands[i].material.opacity = (i === 0 ? 1 : .8) * (1 - sm(t, .74, .88) * (i === 0 ? .2 : 1)); }
+      const t = clamp(tau / DIVE, 0, 1);
+      const sOn = 1 - sm(t, .74, .9);
+      for (let i = 0; i < 3; i++) { strands[i].visible = sOn > .01; if (!strands[i].visible) continue; const a = strands[i].geometry.attributes.position.array; for (let j = 0; j < N; j++) { const p = sp(i, j / (N - 1), t, time); a.set(p, j * 3); } strands[i].geometry.attributes.position.needsUpdate = true; strands[i].material.opacity = (i === 0 ? 1 : .8) * sOn; }
       const tin = sm(t, .56, .74); tunMat.opacity = tin; tex.offset.y = -time * .9; tex.offset.x = time * .05; const beat = (time % .9) / .9;
-      rings.forEach((r, i) => { r.position.z = -6 - ((i * 14 + beat * 14 + time * 6) % 70); r.material.opacity = tin * (.35 + .5 * Math.exp(-beat * 5)); });
-      sparks.material.opacity = tin; for (let i = 0; i < SP; i++) { const s = sSeed[i]; sPos[i * 3] = s[0]; sPos[i * 3 + 1] = s[1]; sPos[i * 3 + 2] = -((s[2] * 80 + time * 28) % 80) + 4; } sGeo.attributes.position.needsUpdate = true;
+      rings.forEach((r, i) => { const rz = -94 + ((i * 8.7 + time * 9) % 52); r.position.z = rz; r.material.opacity = tin * clamp((-rz - 41) / 6, 0, 1) * (.3 + .55 * Math.exp(-beat * 5)); });
+      sparks.material.opacity = tin; for (let i = 0; i < SP; i++) { const s = sSeed[i]; sPos[i * 3] = s[0]; sPos[i * 3 + 1] = s[1]; sPos[i * 3 + 2] = -88 + ((s[2] * 86 + time * 26) % 86); } sGeo.attributes.position.needsUpdate = true;
+      // EKG: schreibt sich mit jedem Schlag von links nach rechts
+      const eOn = sm(tau, DIVE * .82, DIVE * 1.1), bp = ((time + .2) % 1.05) / 1.05, n = NE - 1;
+      const cnt = Math.max(1, Math.floor(n * sm(bp, 0, .62)));
+      ecgLine.geometry.instanceCount = cnt; ecgGlow.geometry.instanceCount = cnt;
+      const fadeOut = 1 - sm(bp, .8, 1); ecgLine.material.opacity = eOn * fadeOut; ecgGlow.material.opacity = eOn * .22 * fadeOut;
     },
-    cam(tau) {
-      const t = clamp(tau / 3.2, 0, 1);
+    cam(tau, time) {
+      const t = clamp(tau / DIVE, 0, 1), loop = sm(tau, DIVE, DIVE + 1.5);
       const p = t < .56 ? V(lerp(2.2, .4, sm(t, 0, .56)), lerp(2.4, .6, sm(t, 0, .56)), lerp(16, 2, sm(t, 0, .56))) : V(lerp(.4, 0, sm(t, .56, .7)), lerp(.6, 0, sm(t, .56, .7)), lerp(2, -40, sm(t, .58, 1)));
+      p.x += Math.sin(time * .5) * .07 * loop; p.y += Math.cos(time * .4) * .05 * loop;
       return { p, l: t < .56 ? V(0, 0, -8) : V(0, 0, p.z - 10) };
     }
   };
@@ -405,51 +416,91 @@ function stUeberall(scene) {
 }
 
 /* ---------- Motor ---------- */
+// Szenen: 0 = Einleitung, 1..7 = Stationen. Wechsel = Fahrt durch den Strom (Warp), keine Überblendung zu Schwarz.
 export function createReise(canvas, { onFade, onStation } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(C.navy); scene.fog = new THREE.FogExp2(C.navy, .032);
+  const FOG = .032;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(C.navy); scene.fog = new THREE.FogExp2(C.navy, FOG);
   const hemi = new THREE.HemisphereLight(0x5a78c8, 0x05070d, .5); scene.add(hemi); const amb = new THREE.AmbientLight(0x6f8fd0, .15); scene.add(amb);
   const moon = new THREE.DirectionalLight(0xa9c3f2, .8); moon.position.set(-8, 14, 10); scene.add(moon);
   const cam = new THREE.PerspectiveCamera(50, 1, .05, 260); scene.add(cam);
-  const intro = stIntro(scene);
-  const stations = [stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene));
-  const all = [intro, ...stations]; all.forEach(s => { s.group.visible = false; });
-  const MOOD = [{ bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
-  const MOOD_INTRO = { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff };
+  const scenes = [stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene));
+  scenes.forEach(s => { s.group.visible = false; });
+  const MOOD = [{ bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
   const neb = canvasTex(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.4, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
   const nebA = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: neb, transparent: true, opacity: .18, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); const nebB = new THREE.Mesh(nebA.geometry, nebA.material.clone());
   nebA.position.set(-28, 10, -90); nebA.scale.set(120, 80, 1); nebB.position.set(34, -6, -95); nebB.scale.set(110, 70, 1); cam.add(nebA); cam.add(nebB);
-  function mood(m, time) { scene.background.setHex(m.bg); scene.fog.color.setHex(m.bg); nebA.material.color.setHex(m.a); nebB.material.color.setHex(m.b); nebA.material.opacity = .16 + .04 * Math.sin(time * .4); nebB.material.opacity = .13 + .04 * Math.sin(time * .33 + 1); nebA.position.x = -28 + Math.sin(time * .07) * 6; nebB.position.x = 34 + Math.cos(time * .06) * 6; }
+  const tmp = new THREE.Color();
+  function mood(from, to, k, time) {
+    const lc = (h1, h2, out) => out.setHex(h1).lerp(tmp.setHex(h2), k);
+    lc(from.bg, to.bg, scene.background); scene.fog.color.copy(scene.background);
+    lc(from.a, to.a, nebA.material.color); lc(from.b, to.b, nebB.material.color);
+    nebA.material.opacity = .16 + .04 * Math.sin(time * .4); nebB.material.opacity = .13 + .04 * Math.sin(time * .33 + 1); nebA.position.x = -28 + Math.sin(time * .07) * 6; nebB.position.x = 34 + Math.cos(time * .06) * 6;
+  }
+  // Warp: Lichtstreifen, die an der Kamera vorbeischießen (wie Strom in der Leitung)
+  const WN = 340, wPos = new Float32Array(WN * 6), wCol = new Float32Array(WN * 6), wSeed = [];
+  const wPal = [C.teal, C.cyan, C.core, C.violet, C.volt, C.magenta].map(h => new THREE.Color(h));
+  for (let i = 0; i < WN; i++) { const a = Math.random() * Math.PI * 2, r = 1.1 + Math.pow(Math.random(), .7) * 7.5; wSeed.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: -2 - Math.random() * 78, l: .6 + Math.random() * 1.6 }); const c = wPal[i % 11 === 0 ? 5 : i % 5]; wCol.set([c.r, c.g, c.b, c.r * .1, c.g * .1, c.b * .1], i * 6); }
+  const wGeo = new THREE.BufferGeometry(); wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wGeo.setAttribute('color', new THREE.BufferAttribute(wCol, 3));
+  const warp = new THREE.LineSegments(wGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false }));
+  warp.renderOrder = 20; warp.frustumCulled = false; cam.add(warp);
+  function warpUpdate(w, dt, dir) {
+    warp.visible = w > .002; if (!warp.visible) return; warp.material.opacity = Math.min(.8, w * 1.1);
+    const v = (14 + 150 * w) * dir;
+    for (let i = 0; i < WN; i++) { const s = wSeed[i]; s.z += v * dt; if (s.z > -1) s.z -= 79; if (s.z < -80) s.z += 79; const L = s.l * (1 + 16 * w); wPos.set([s.x, s.y, s.z, s.x, s.y, s.z - L], i * 6); }
+    wGeo.attributes.position.needsUpdate = true;
+  }
   const mobile = Math.min(window.innerWidth, window.innerHeight) < 600;
   let composer = null;
   if (!mobile) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .45, .3)); composer.addPass(new OutputPass()); }
-  let W = 1, H = 1, time = 0, last = 0, raf = 0, running = false;
-  // Zustand: aktive Szene (-1 = Intro), Zeit seit Ankunft, Überblendung
-  let cur = null, curIdx = -2, tau = 0, fade = 1, fadeDir = -1, pending = null, introPlaying = false;
-  function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; cam.fov = W / H < .8 ? 64 : 50; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
-  function show(idx) { all.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = idx === -1 ? intro : stations[idx]; cur.group.visible = true; tau = 0; if (onStation) onStation(idx); }
-  const look = new THREE.Vector3();
+  let W = 1, H = 1, baseFov = 50, time = 0, last = 0, raf = 0, running = false;
+  let cur = null, curIdx = -1, tau = 0, tr = null, queued = null, cut = 0;
+  function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
+  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = scenes[idx]; cur.group.visible = true; tau = 0; if (onStation) onStation(idx); }
+  const look = new THREE.Vector3(), fwd = new THREE.Vector3();
+  const SPLIT = .44;
   function render(dt) {
-    // Überblendung: erst abdunkeln, dann Station wechseln, dann aufblenden
-    if (pending !== null && fadeDir !== 1) fadeDir = 1;
-    fade = clamp(fade + fadeDir * dt / (fadeDir > 0 ? .28 : .5), 0, 1);
-    if (fade >= 1 && pending !== null) { const p = pending; pending = null; show(p); fadeDir = -1; }
-    if (introPlaying && cur === intro && tau >= intro.duration - .25 && pending === null) { introPlaying = false; pending = 0; }
-    if (!cur) { if (onFade) onFade(1); return; }
-    tau += dt; const m = curIdx === -1 ? MOOD_INTRO : MOOD[curIdx]; mood(m, time);
-    cur.update(tau, time, dt); const c = cur.cam(tau, time); cam.position.copy(c.p); look.copy(c.l); cam.lookAt(look);
+    if (!cur) return;
+    tau += dt;
+    let w = 0, off = 0, mFrom = MOOD[curIdx], mTo = MOOD[curIdx], mk = 0, dir = 1, veil = 0;
+    if (tr) {
+      tr.t += dt; const s = clamp(tr.t / tr.dur, 0, 1); dir = tr.dir;
+      if (!tr.switched && s >= SPLIT) { tr.switched = true; show(tr.to); }
+      if (!tr.switched) { const u = s / SPLIT; w = u * u; off = w * 13 * dir; }
+      else { const v = (s - SPLIT) / (1 - SPLIT), e = 1 - v; w = e * e; off = -w * 13 * dir; }
+      mFrom = MOOD[tr.from]; mTo = MOOD[tr.to]; mk = sm(s, .2, .7);
+      veil = clamp(1 - Math.abs(s - SPLIT) / .13, 0, 1); veil = veil * veil * (3 - 2 * veil) * .92;
+      if (s >= 1) { tr = null; if (queued !== null) { const q = queued; queued = null; begin(q.idx, q.mode); } }
+    }
+    if (cut > 0) { cut = Math.max(0, cut - dt / .55); veil = Math.max(veil, cut); }
+    mood(mFrom, mTo, mk, time);
+    cur.update(tau, time, dt); const c = cur.cam(tau, time);
+    cam.position.copy(c.p); look.copy(c.l);
+    // Hochformat (Handy): etwas weiter zurück, damit die ganze Szene ins schmale Bild passt
+    if (W / H < .8) { fwd.copy(look).sub(cam.position); const d = fwd.length(); fwd.normalize(); cam.position.addScaledVector(fwd, -Math.min(d * .42, 9)); }
+    if (off !== 0) { fwd.copy(look).sub(cam.position).normalize(); cam.position.addScaledVector(fwd, off); look.addScaledVector(fwd, off); }
+    cam.lookAt(look);
+    const fov = baseFov + 32 * w; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    scene.fog.density = FOG + .17 * Math.pow(w, 1.4);
+    warpUpdate(w, dt, dir);
     if (composer) composer.render(); else renderer.render(scene, cam);
-    if (onFade) onFade(fade);
+    if (onFade) onFade(veil);
+  }
+  function begin(idx, mode) {
+    if (mode === 'dive' || mode === 'cut' || !cur) { show(idx); cut = mode === 'dive' ? 0 : 1; return; }
+    if (idx === curIdx) return;
+    tr = { from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .95 : 1.55, dir: idx > curIdx ? 1 : -1, switched: false };
   }
   function frame(now) { raf = 0; if (!running) return; const dt = last ? Math.min(.1, (now - last) / 1000) : .016; last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
   return {
-    count: stations.length, resize,
-    // Station ansteuern; fromStart = von der Startseite (Intro: in die Pulsader gezogen)
-    goTo(idx, { fromStart = false } = {}) {
-      if (fromStart) { introPlaying = true; pending = null; show(-1); fade = 1; fadeDir = -1; return; }
-      if (idx === curIdx && !introPlaying) return; introPlaying = false; pending = idx;
+    count: scenes.length, resize,
+    // mode: 'dive' (von der Startseite in die Ader), 'warp' (ein Wisch), 'jump' (Leiste: kurze Fahrt), 'cut' (direkt)
+    goTo(idx, { mode = 'warp' } = {}) {
+      if (tr) { if (!tr.switched) { tr.to = idx; tr.dir = idx >= tr.from ? 1 : -1; } else queued = { idx, mode }; return; }
+      begin(idx, mode);
     },
+    busy() { return !!tr; },
     start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); },
     stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     current() { return curIdx; }

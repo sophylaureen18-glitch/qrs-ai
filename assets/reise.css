@@ -1,30 +1,45 @@
-/* QRS.AI – 3D-Reise (Vorschau): feste Bühne, ein Wisch = nächste Station */
-html.reise-snap{scroll-snap-type:y mandatory}
-.p-reise .view-start{scroll-snap-align:start}
+/* QRS.AI – 3D-Reise (Vorschau): ein Erlebnis statt Seiten. Die Seite scrollt nicht; jeder Wisch ist eine Fahrt. */
+html.reise-lock,html.reise-lock body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.reise-lock body{touch-action:pan-x pinch-zoom}
 
 /* Einladung im ersten Bildschirm */
-.reise-start{position:absolute;z-index:3;left:50%;bottom:clamp(8px,1.4vh,14px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:.42em .95em;border-radius:999px;border:1px solid rgba(98,140,214,.35);background:rgba(5,13,26,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#a9c3f2;text-decoration:none;font-size:.8125rem;white-space:nowrap;transition:color .2s,border-color .2s}
+.reise-start{position:absolute;z-index:3;left:50%;bottom:clamp(8px,1.4vh,14px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:.42em .95em;border-radius:999px;border:1px solid rgba(98,140,214,.35);background:rgba(5,13,26,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#a9c3f2;text-decoration:none;font-size:.8125rem;white-space:nowrap;transition:color .2s,border-color .2s,opacity .4s}
 .reise-start svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:rs-nudge 2.6s ease-in-out infinite}
 .reise-start:hover{color:#fff;border-color:var(--teal)}
 @keyframes rs-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 
-/* Scroll-Plätze: jeder genau eine Bildschirmhöhe, der Browser rastet ein */
-.reise{position:relative}
-.rs-slot{height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
+/* Startseite → Reise: der Puls zoomt auf eine Ader zu, der Text weicht zur Seite */
+.p-reise #pulse{transform-origin:var(--fx,30%) var(--fy,55%);transition:transform 1s cubic-bezier(.2,.75,.25,1),opacity .7s ease,filter .8s}
+body.reise-active #pulse{transform:scale(6);opacity:0;filter:blur(1.5px);transition:transform 1.25s cubic-bezier(.65,0,.85,.3),opacity .7s ease .5s,filter 1s}
+.p-reise .view-start .st-top,.p-reise .view-start .st-bot{transition:opacity .7s ease .15s,transform .9s cubic-bezier(.2,.75,.25,1) .1s,filter .7s .1s}
+body.reise-active .view-start .st-top{opacity:0;transform:translateY(-6vh) scale(.97);filter:blur(8px);transition:opacity .45s ease,transform .7s cubic-bezier(.6,0,.8,.4),filter .5s}
+body.reise-active .view-start .st-bot{opacity:0;transform:translateY(6vh);filter:blur(8px);transition:opacity .45s ease,transform .7s cubic-bezier(.6,0,.8,.4),filter .5s}
+.p-reise .view-start .fcard,.p-reise .view-start .start-legal{transition:opacity .4s}
+body.reise-active .view-start .fcard,body.reise-active .view-start .start-legal,body.reise-active .reise-start{opacity:0!important;pointer-events:none}
+body.reise-active .view-start{pointer-events:none}
+.reise-hint{position:fixed;z-index:31;left:50%;bottom:clamp(14px,2.4vh,26px);transform:translate(-50%,6px);margin:0;padding:.4em .9em;border-radius:999px;font-size:.78rem;color:#8fb0e6;background:rgba(5,13,26,.5);border:1px solid rgba(98,140,214,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;white-space:nowrap}
+body.reise-active.reise-first .reise-hint{opacity:1;transform:translate(-50%,0)}
 
 /* Feste Bühne */
-.reise-stage{position:fixed;inset:0;z-index:20;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;background:radial-gradient(70% 60% at 60% 50%,rgba(62,224,210,.08),rgba(5,13,26,0) 70%),var(--mood,#050d1a)}
-body.reise-active .reise-stage{opacity:1;visibility:visible;transition:opacity .45s ease}
+.reise{position:static}
+.reise-stage{position:fixed;inset:0;z-index:20;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;background:radial-gradient(70% 60% at 60% 50%,rgba(62,224,210,.08),rgba(5,13,26,0) 70%),var(--mood,#050d1a)}
+body.reise-active .reise-stage{opacity:1;visibility:visible;transition:opacity .8s ease .35s}
 .reise-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}
 .reise-ready .reise-stage canvas{opacity:1}
-.reise-fade{position:absolute;inset:0;background:#050d1a;opacity:1;pointer-events:none}
-.reise-static .reise-fade{opacity:0}
+/* Schleier beim Durchfahren: Licht am Ende der Leitung statt Schwarzblende */
+.reise-fade{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(closest-side at 50% 50%,rgba(214,255,250,.55),rgba(62,224,210,.32) 26%,rgba(36,72,138,.55) 58%,var(--mood,#050d1a) 100%)}
+.reise-static .reise-fade{opacity:0!important}
 .reise-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,13,26,.66) 0%,rgba(5,13,26,.12) 40%,rgba(5,13,26,0) 58%)}
 
 /* Text der Station: steht fest, blendet über */
-.rs-panel{position:fixed;z-index:30;left:var(--gutter);top:calc(var(--hh) + 6vh);max-width:31rem;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease;pointer-events:none;visibility:hidden}
+.rs-panel{position:fixed;z-index:30;left:var(--gutter);top:calc(var(--hh) + 6vh);max-width:31rem;pointer-events:none;visibility:hidden}
 body.reise-active .rs-panel{visibility:visible}
-body.reise-active .rs-panel.in{opacity:1;transform:none;pointer-events:auto}
+body.reise-active .rs-panel.in{pointer-events:auto}
+/* Text fliegt Zeile für Zeile herein und weicht beim Weiterfahren nach oben aus */
+.rs-card>*{opacity:0;transform:translateY(20px);filter:blur(6px)}
+.rs-panel.in .rs-card>*{opacity:1;transform:none;filter:none;transition:opacity .6s ease,transform .75s cubic-bezier(.16,.84,.24,1),filter .6s}
+.rs-panel.out .rs-card>*{opacity:0;transform:translateY(-16px);filter:blur(6px);transition:opacity .25s ease,transform .3s cubic-bezier(.6,0,.9,.4),filter .25s}
+.rs-panel.in .rs-card>:nth-child(1){transition-delay:0s}.rs-panel.in .rs-card>:nth-child(2){transition-delay:.07s}.rs-panel.in .rs-card>:nth-child(3){transition-delay:.16s}.rs-panel.in .rs-card>:nth-child(4){transition-delay:.25s}.rs-panel.in .rs-card>:nth-child(n+5){transition-delay:.34s}
 .rs-card{display:grid;gap:12px;justify-items:start}
 .rs-n{font-family:var(--display);font-stretch:85%;font-weight:600;color:var(--teal);font-size:.9375rem;font-variant-numeric:tabular-nums}
 .rs-card h2{font-size:clamp(2.2rem,4.4vw,3.75rem);font-stretch:76%;font-weight:600;line-height:.98;letter-spacing:-.01em;background:linear-gradient(180deg,#f1f6ff 10%,#9bb9ee 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#cfe0ff}
@@ -72,6 +87,8 @@ body.reise-active .reise-rail{opacity:1;visibility:visible;transition:opacity .3
   .reise-rail button{padding:6px 5px;font-size:.75rem}
   .rr-t,.rr-long{display:none}
   .rr-skip{padding:6px 10px!important}
+  .reise-hint{bottom:auto;top:calc(var(--hh) + 10px)}
 }
+@media (max-width:420px){.reise-rail button{padding:6px 3px;font-size:.7rem}.reise-rail .rr-n{min-width:1.5em}.rr-skip{padding:6px 8px!important}}
 @media (max-width:560px){.reise-start{left:var(--gutter);transform:none;bottom:8px}}
-@media (prefers-reduced-motion:reduce){.reise-start svg,.rs-dot{animation:none}.rs-panel,.rs-alert,.rs-time,.reise-stage{transition:none}}
+@media (prefers-reduced-motion:reduce){.reise-start svg,.rs-dot{animation:none}.rs-card>*,.rs-alert,.rs-time,.reise-stage,.p-reise #pulse{transition:none!important;filter:none!important}body.reise-active #pulse{transform:none}}

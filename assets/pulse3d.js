@@ -216,11 +216,15 @@ view.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') setTimeout(()
 view.addEventListener('pointercancel',()=>{ ptr.inT=0; });
 view.addEventListener('pointerdown',e=>{ if(e.target.closest('a,button')) return; const [x,y]=local(e); ptr.tx=x; ptr.ty=y; if(ptr.x<-900){ptr.x=x;ptr.y=y;} ptr.inT=1; if(!RM&&running) ripples.push({x,y,t0:T}); });
 window.addEventListener('resize',()=>{ measure(); if(RM) staticFrame(); else if(!running) draw(); if(an){ an.cw=card.offsetWidth; an.ch=card.offsetHeight; an.side=null; } });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); else if(visible) start(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); else if(visible&&!paused) start(); });
 // Nur rendern, wenn der erste Bildschirm sichtbar ist
 let visible=true;
-if('IntersectionObserver' in window){ new IntersectionObserver(es=>{ visible=es[0].isIntersecting; if(visible&&!document.hidden) start(); else stop(); },{threshold:0}).observe(view); }
-window.__qrsPulse={anomaly(){ an=null; nextAn=T; }, beat(){ nextBeat=T; }};
+if('IntersectionObserver' in window){ new IntersectionObserver(es=>{ visible=es[0].isIntersecting; if(visible&&!document.hidden&&!paused) start(); else stop(); },{threshold:0}).observe(view); }
+let paused=false;
+window.__qrsPulse={anomaly(){ an=null; nextAn=T; }, beat(){ nextBeat=T; },
+  // Bildschirmpunkt (0..1) einer Ader, in die man beim Start der Reise hineingezogen wird
+  focus(){ measure(); const x=.15, p=P(x,Y0,zOf(0,x)); return {x:clamp(p[0]/W,.05,.95), y:clamp(p[1]/H,.05,.95)}; },
+  pause(){ paused=true; stop(); }, resume(){ paused=false; if(visible&&!document.hidden) start(); }};
 start();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>window.dispatchEvent(new Event('resize')));
 })();
