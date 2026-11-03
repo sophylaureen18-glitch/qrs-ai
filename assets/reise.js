@@ -1,4 +1,4 @@
-/* QRS.AI – 3D-Reise (Vorschau): ein einziges Erlebnis statt Seiten.
+/* QRS.AI – Startseite als 3D-Erlebnis: ein einziges Erlebnis statt Seiten.
    Die Seite selbst scrollt nicht. Startseite: drei 3D-Stromkabel (gleiche 3D-Szene wie die Reise).
    Erster Wisch: man wird in ein Kabelende gezogen und springt in Lichtgeschwindigkeit zur Einleitung.
    Danach: ein Wisch = ruhige Überleitung zur nächsten Station. Die Leiste rechts springt direkt.
@@ -138,6 +138,8 @@ function init() {
   });
   window.addEventListener('resize', () => { if (engine) engine.resize(); });
   rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-home')) { go(-1); return; } if (b.hasAttribute('data-skip')) { go(LAST, 'jump'); return; } go(+b.dataset.i, 'jump'); });
+  // Logo: auf der Startseite ohne Neuladen zurück zu den Kabeln
+  const brand = $('.top .brand'); if (brand) brand.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(-1); });
   const startLink = $('.reise-start'); if (startLink) startLink.addEventListener('click', e => { e.preventDefault(); lock = performance.now() + 3300; go(0, 'step'); });
 
   /* ---------- 3D laden (sofort: die Startseite ist schon 3D) ---------- */
@@ -155,7 +157,7 @@ function init() {
   }
   ensure();
   document.addEventListener('visibilitychange', () => { if (!engine) return; if (document.hidden) engine.stop(); else engine.start(); });
-  // Direktlink, z. B. /reise-vorschau#station-leitstand
+  // Direktlink, z. B. /#station-leitstand
   const fromHash = () => { const h = location.hash.replace('#station-', ''); return ST.findIndex(s => s.id === h); };
   const di = fromHash(); if (di >= 0) setTimeout(() => go(di, 'jump'), 60);
   window.addEventListener('hashchange', () => { const k = fromHash(); if (k >= 0) go(k, 'jump'); });

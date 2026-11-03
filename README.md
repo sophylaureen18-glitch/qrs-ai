@@ -8,7 +8,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 
 | Seite | Datei | Adresse |
 |---|---|---|
-| Startseite (ein Bildschirm, interaktiver „Puls“) | `index.html` | `/` |
+| Startseite (3D-Erlebnis: Stromkabel, Einstieg per Wisch, 8 Stationen) | `index.html` | `/` |
 | So funktioniert’s | `so-funktionierts.html` | `/so-funktionierts` |
 | Footprint-Technologie (Demo mit Beispieldaten) | `footprint.html` | `/footprint` |
 | Leitstand (Demo mit Beispieldaten) | `leitstand.html` | `/leitstand` |
@@ -17,7 +17,8 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 | Kontakt mit Anfrage-Formular | `kontakt.html` | `/kontakt` (Formular: `/kontakt#anfrage`) |
 
 - `assets/site.css` – alle Stile · `assets/site.js` – Header, Menü, Kontaktdaten (`CONFIG`), Hilfsfunktionen
-- `assets/pulse.js`, `journey.js`, `footprint.js`, `leitstand.js`, `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
+- `assets/reise.js` (Steuerung Startseite), `assets/reise-3d.js` (3D, gebaut aus `src/reise3d.js`), `assets/pulse3d.js` (2D-Rückfall ohne WebGL)
+- `assets/pulse.js` (alte 2D-Startseite, derzeit unbenutzt), `journey.js`, `footprint.js`, `leitstand.js`, `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
 - `api/anfrage.js` – Vercel-Funktion, die Formular-Anfragen per E-Mail weiterleitet
 - `vercel.json` – saubere Adressen ohne `.html` (`cleanUrls`)
 - Alte Entwurfs-Adressen wie `/#leitstand` leiten automatisch auf die neue Seite um.

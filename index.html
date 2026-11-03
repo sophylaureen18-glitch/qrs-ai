@@ -27,8 +27,9 @@ else if(h==='start'||h==='top'){try{history.replaceState(null,'','/');}catch(e){
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/reise.css">
 </head>
-<body class="p-start">
+<body class="p-start p-reise">
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
 <header class="top" id="top-bar">
@@ -90,14 +91,21 @@ else if(h==='start'||h==='top'){try{history.replaceState(null,'','/');}catch(e){
     <div class="fc-top"><i class="fc-dot"></i><span class="fc-dev">–</span><span class="fc-ex">Beispiel</span></div>
     <p class="fc-msg">–</p>
   </div>
+  <a class="reise-start" href="#station-einleitung" aria-label="Reise starten: QRS.AI in 3D erleben"><span>Reise starten</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></a>
   <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
   <nav class="start-legal" aria-label="Rechtliches"><a class="ph" href="#impressum">Impressum</a><a class="ph" href="#datenschutz">Datenschutz</a></nav>
   <p class="sr-only">Die Animation zeigt drei leuchtende Stromphasen mit einem regelmäßigen Pulsschlag. Von Zeit zu Zeit markiert sie eine Auffälligkeit und blendet als Beispiel eine verständliche Meldung ein, etwa welches Gerät betroffen ist und was zu tun ist.</p>
 </section>
 
+<!-- 3D-ERLEBNIS: Startseite mit 3D-Kabeln; jeder Wisch ist eine Fahrt zur nächsten Station (Steuerung: /assets/reise.js, 3D: /assets/reise-3d.js) -->
+<section class="reise" id="reise" aria-label="3D-Reise durch QRS.AI">
+  <div class="reise-stage" aria-hidden="true"><canvas id="reise-cv"></canvas></div>
+</section>
+
 </main>
 
 <script src="/assets/site.js" defer></script>
-<script src="/assets/pulse.js" defer></script>
+<script src="/assets/pulse3d.js" defer></script>
+<script src="/assets/reise.js" type="module"></script>
 </body>
 </html>
