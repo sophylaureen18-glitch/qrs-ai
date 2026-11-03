@@ -22,7 +22,7 @@ const LINES=[
   {c:COL.volt,z0:1.1,ph:2*Math.PI/3,    w:2.2},
   {c:COL.ice, z0:2.2,ph:4*Math.PI/3,    w:1.8}
 ];
-const XMIN=-4.2, XMAX=11, SLOPE=.62, D=2.3, LAM=2.5, KX=2*Math.PI/LAM, Y0=-.42, AMP=.5, BAND=.16;
+const XMIN=-4.2, XMAX=11, SLOPE=.62, D=2.3, LAM=2.5, KX=2*Math.PI/LAM, Y0=-.42, AMP=.5, BAND=.22;
 const hex=(h,a)=>{const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';};
 const g=(u,s)=>Math.exp(-(u*u)/(2*s*s));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -109,6 +109,21 @@ function fillBand(b,col){
     cx.closePath(); cx.globalAlpha=.16*fog(z); cx.fillStyle=col; cx.fill();
   }
 }
+function cableDetail(b,i,amp){
+  // Ringe quer über das Band, wandern mit dem Strom: wirkt wie ein segmentiertes Kabel / eine Ader
+  const SPC=.42, off=(T*.9)%SPC, col=LINES[i].c; cx.lineWidth=1;
+  for(let x=XMIN+off;x<=XMAX;x+=SPC){
+    const z=zOf(i,x); const [sx0]=P(x,0,z); if(sx0>W+20) break; if(sx0<-20) continue;
+    const y=Y0+waveY(i,x,amp,1), a=P(x,y,z), q=P(x,y-BAND,z), ry=Math.abs(q[1]-a[1])/2+1.5, rx=Math.max(1.2,ry*.32);
+    cx.globalAlpha=.5*fog(z); cx.strokeStyle=col; cx.beginPath(); cx.ellipse((a[0]+q[0])/2,(a[1]+q[1])/2,rx,ry,0,0,Math.PI*2); cx.stroke();
+  }
+  strokePts(b.bot,col,.35,LINES[i].w*.45);
+}
+function particles(i,amp){
+  const n=i===0?16:10, col=i===0?COL.core:LINES[i].c;
+  for(let k=0;k<n;k++){ const u=((k/n)+T*(.05+.02*i))%1, x=XMIN+u*(XMAX-XMIN), z=zOf(i,x); const [sx,sy,sc]=P(x,Y0+waveY(i,x,amp,1),z); if(sx>W+10) continue;
+    const r=(i===0?3.2:2.4)*sc/(F/D)+.6; cx.globalAlpha=.9*fog(z); cx.fillStyle=col; cx.beginPath(); cx.arc(sx,sy,r,0,Math.PI*2); cx.fill(); }
+}
 function glowAt(sx,sy,r,col,a){
   const gr=cx.createRadialGradient(sx,sy,0,sx,sy,r); gr.addColorStop(0,hex(col,a)); gr.addColorStop(1,hex(col,0));
   cx.globalAlpha=1; cx.fillStyle=gr; cx.beginPath(); cx.arc(sx,sy,r,0,Math.PI*2); cx.fill();
@@ -129,7 +144,7 @@ function update(dt){
   spikes.forEach(s=>{ s.x+=dt*5.2; }); spikes=spikes.filter(s=>s.x<XMAX);
   rings=rings.filter(r=>T-r.t0<1.6); ripples=ripples.filter(r=>T-r.t0<1.3);
   if(!an&&T>=nextAn&&Z.h>140) spawnAnomaly();
-  if(an){ const age=T-an.t0; an.x+=dt*.25;
+  if(an){ const age=T-an.t0;
     an.e=age<.35?age/.35:(age<4.6?1:Math.max(0,1-(age-4.6)));
     if(age>.7&&!an.shown&&age<4.9){ an.shown=true; card.classList.add('on'); }
     if(age>=4.9&&an.shown){ an.shown=false; card.classList.remove('on'); }
@@ -150,14 +165,15 @@ function draw(){
   cx.globalCompositeOperation='source-over';
   const B=[build(2,amp),build(1,amp),build(0,amp)];
   // hinten nach vorne
-  fillBand(B[0],COL.ice); strokePts(B[0].top,COL.ice,.55,LINES[2].w);
-  fillBand(B[1],COL.volt); strokePts(B[1].top,COL.volt,.65,LINES[1].w);
-  fillBand(B[2],COL.teal);
+  fillBand(B[0],COL.ice); cableDetail(B[0],2,amp); strokePts(B[0].top,COL.ice,.55,LINES[2].w);
+  fillBand(B[1],COL.volt); cableDetail(B[1],1,amp); strokePts(B[1].top,COL.volt,.65,LINES[1].w);
+  fillBand(B[2],COL.teal); cableDetail(B[2],0,amp);
   cx.globalCompositeOperation='lighter';
   strokePts(B[2].top,COL.teal,.12,LINES[0].w*7);
   strokePts(B[2].top,COL.teal,.25,LINES[0].w*2.6);
   cx.globalCompositeOperation='source-over';
   strokePts(B[2].top,COL.teal,1,LINES[0].w);
+  cx.globalCompositeOperation='lighter'; particles(2,amp); particles(1,amp); particles(0,amp); cx.globalCompositeOperation='source-over';
   // Leuchten: Herzschlag-Spitzen, Zeiger, Klickwellen, Störung
   cx.globalCompositeOperation='lighter';
   const main=B[2].top;
@@ -176,11 +192,12 @@ function draw(){
     const rf=Math.max(22,36*sc/(F/D)), rr=rf+46*(1-lock);
     cx.globalAlpha=Math.min(1,lock*1.4)*fade; cx.strokeStyle=an.col; cx.lineWidth=1.6; cx.setLineDash([5,5]);
     cx.beginPath(); cx.arc(ax,ay,rr,0,Math.PI*2); cx.stroke(); cx.setLineDash([]);
-    const cw=an.cw, ch=an.ch, gap=rf+16;
-    if(an.side===null){ an.side=(ax+gap+cw<W-16)?'r':'l'; an.above=(ay-gap-ch>Z.top+4); }
-    let left=an.side==='r'?ax+gap:ax-gap-cw, topY=an.above?ay-gap-ch:ay+gap;
-    left=clamp(left,16,W-cw-16); topY=clamp(topY,Z.top+4,Math.max(Z.top+4,Z.bottom-ch-4));
-    card.style.transform='translate('+Math.round(left)+'px,'+Math.round(topY)+'px)';
+    const cw=an.cw, ch=an.ch, gap=rf+22;
+    if(an.side===null){ an.side=(ax+gap+cw<W-16)?'r':'l'; an.above=(ay-gap-ch-14>Z.top+4);
+      const l0=an.side==='r'?ax+gap:ax-gap-cw, t0=an.above?ay-gap-ch-14:ay+gap+14;
+      an.left=clamp(l0,16,W-cw-16); an.top=clamp(t0,Z.top+4,Math.max(Z.top+4,Z.bottom-ch-4));
+      card.style.transform='translate('+Math.round(an.left)+'px,'+Math.round(an.top)+'px)'; }
+    const left=an.left, topY=an.top;
     const axn=clamp(ax,left+14,left+cw-14), ayn=an.above?topY+ch:topY, dx=axn-ax, dy=ayn-ay, L=Math.hypot(dx,dy)||1;
     if(L>rr+14){ cx.globalAlpha=.55*fade*clamp((age-.6)/.3,0,1); cx.lineWidth=1; cx.beginPath(); cx.moveTo(ax+dx/L*(rr+12),ay+dy/L*(rr+12)); cx.lineTo(axn,ayn); cx.stroke(); }
   }

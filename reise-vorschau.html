@@ -97,10 +97,10 @@ else if(h==='start'||h==='top'){try{history.replaceState(null,'','/');}catch(e){
   <p class="sr-only">Die Animation zeigt drei leuchtende Stromphasen mit einem regelmäßigen Pulsschlag. Von Zeit zu Zeit markiert sie eine Auffälligkeit und blendet als Beispiel eine verständliche Meldung ein, etwa welches Gerät betroffen ist und was zu tun ist.</p>
 </section>
 
-<!-- 3D-REISE (Vorschau): beginnt erst, wenn man bewusst weiterscrollt -->
+<!-- 3D-REISE (Vorschau): feste Bühne; ein Wisch = nächste Station, die Animationen laufen von selbst -->
 <section class="reise" id="reise" aria-label="3D-Reise durch QRS.AI">
   <div class="reise-stage" aria-hidden="true"><canvas id="reise-cv"></canvas></div>
-  <div class="reise-steps" id="reise-steps"></div>
+  <div class="reise-slots" id="reise-steps"></div>
 </section>
 
 </main>
