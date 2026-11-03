@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ENTWURF: Suchmaschinen sollen den Entwurf nicht indexieren. Vor dem Livegang ENTFERNEN (auf allen Seiten). -->
+<meta name="robots" content="noindex, nofollow">
+<title>Vorschau: 3D-Reise | QRS.AI</title>
+<meta name="description" content="QRS.AI hört rund um die Uhr auf Ihr Stromnetz, erkennt Probleme, bevor etwas ausfällt, und sagt Ihnen verständlich, was zu tun ist. Bis zu 5.000 Messwerte in Echtzeit, passend für jede bestehende Anlage.">
+<meta name="theme-color" content="#050d1a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');</script>
+<script>
+/* Alte Adressen aus dem Entwurf (z. B. /#leitstand) auf die neuen Einzelseiten umleiten */
+(function(){var p=['so-funktionierts','footprint','leitstand','leistungen','einsatzgebiete','kontakt'],h='';
+try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
+if(h==='ki-signaturen')h='footprint';
+if(p.indexOf(h)>-1){location.replace('/'+h);}
+else if(h==='start'||h==='top'){try{history.replaceState(null,'','/');}catch(e){}}})();
+</script>
+<!--
+  SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
+  Vor dem Go-live bitte lokal hosten (DSGVO, vgl. Urteil LG München I vom 20.01.2022 zu Google Fonts):
+  woff2-Dateien herunterladen, neben die Seite legen und per @font-face einbinden, dann diese <link>-Tags entfernen.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/reise.css">
+</head>
+<body class="p-start p-reise">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="top" id="top-bar">
+  <!-- PLATZHALTER: Hier kommt später das finale QRS.AI-Logo (SVG) hin. Aktuell typografische Wortmarke als Platzhalter. -->
+  <a class="brand ph-logo" href="/" aria-label="QRS.AI, zur Startseite" title="Platzhalter: offizielles Logo folgt">
+    <svg viewBox="0 0 34 22" fill="none" aria-hidden="true"><path d="M1 14h8l2-4 3 10 4-18 3 14 2-2h10" stroke="#3ee0d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>QRS.AI</span>
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint">Footprint-Technologie</a>
+    <a href="/leitstand">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt">Kontakt</a>
+  </nav>
+  <a class="btn small top-cta" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
+</header>
+
+<div class="mnav" id="mnav" hidden>
+  <nav aria-label="Mobile Navigation">
+    <a href="/" aria-current="page">Startseite</a>
+    <a href="/so-funktionierts">So funktioniert’s</a>
+    <a href="/footprint">Footprint-Technologie</a>
+    <a href="/leitstand">Leitstand</a>
+    <a href="/leistungen">Leistungen</a>
+    <a href="/einsatzgebiete">Einsatzgebiete</a>
+    <a href="/kontakt">Kontakt</a>
+  </nav>
+  <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+</div>
+
+<main id="main" tabindex="-1">
+
+<section class="view-start" id="view-start" aria-labelledby="h-start">
+  <canvas id="pulse" aria-hidden="true"></canvas>
+  <div class="wrap st-top">
+    <p class="kick" style="--i:0">Quick Recording System AI</p>
+    <h1 id="h-start" style="--i:1"><span class="hl">Das erste Stromnetz, das sich selbst prüft.</span></h1>
+    <p class="pulse-line" style="--i:2">Ihr Stromnetz hat einen Puls.</p>
+  </div>
+  <div class="pzone" id="pzone" aria-hidden="true"></div>
+  <div class="wrap st-bot">
+    <div class="st-act" style="--i:3">
+      <p class="lede">QRS.AI hört rund um die Uhr hin, erkennt Probleme, bevor etwas ausfällt, und sagt Ihnen verständlich, was zu tun ist.</p>
+      <div class="cta-row">
+        <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+        <a class="btn ghost" href="/so-funktionierts">So funktioniert’s</a>
+      </div>
+    </div>
+    <ul class="assure" style="--i:4">
+      <li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="7" width="16" height="11" rx="2"/><path d="M8 7V3M14 7V3M7 12.5h8"/></svg><span>Plug &amp; Play: passt in jede bestehende Anlage</span></li>
+      <li><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 12h5l2-5 3 10 3-12 2 7h5"/></svg><span>Bis zu 5.000 Messwerte in Echtzeit</span></li>
+      <li><span class="tl3" aria-hidden="true"><i style="background:var(--ok)"></i><i style="background:var(--warn)"></i><i style="background:var(--alarm)"></i></span><span>Klare Ampel: Grün, Gelb, Rot</span></li>
+    </ul>
+  </div>
+  <div class="fcard" id="fcard" aria-hidden="true">
+    <div class="fc-top"><i class="fc-dot"></i><span class="fc-dev">–</span><span class="fc-ex">Beispiel</span></div>
+    <p class="fc-msg">–</p>
+  </div>
+  <a class="reise-start" href="#reise" aria-label="Reise starten: QRS.AI in 3D erleben"><span>Reise starten</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></a>
+  <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
+  <nav class="start-legal" aria-label="Rechtliches"><a class="ph" href="#impressum">Impressum</a><a class="ph" href="#datenschutz">Datenschutz</a></nav>
+  <p class="sr-only">Die Animation zeigt drei leuchtende Stromphasen mit einem regelmäßigen Pulsschlag. Von Zeit zu Zeit markiert sie eine Auffälligkeit und blendet als Beispiel eine verständliche Meldung ein, etwa welches Gerät betroffen ist und was zu tun ist.</p>
+</section>
+
+<!-- 3D-REISE (Vorschau): beginnt erst, wenn man bewusst weiterscrollt -->
+<section class="reise" id="reise" aria-label="3D-Reise durch QRS.AI">
+  <div class="reise-stage" aria-hidden="true"><canvas id="reise-cv"></canvas></div>
+  <div class="reise-steps" id="reise-steps"></div>
+</section>
+
+</main>
+
+<script src="/assets/site.js" defer></script>
+<script src="/assets/pulse3d.js" defer></script>
+<script src="/assets/reise.js" type="module"></script>
+</body>
+</html>
