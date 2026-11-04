@@ -10,6 +10,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
@@ -74,6 +75,89 @@ function ground(parent, size = 140) {
   const gh = new THREE.GridHelper(size, size / 2, C.volt, C.volt); gh.material.transparent = true; gh.material.opacity = .05; gh.position.y = .01; parent.add(gh); return g;
 }
 
+/* ---------- Hintergrund-Motive der Startseite (Vorschau) ---------- */
+function bgMasten(G) {
+  // Hochspannungsmasten als feine Silhouetten am Horizont, Leitungen, rote Warnlichter, Stadtlichter
+  const pos = [], tops = [], col = 0x22365c;
+  function tower(x, z, h, rot = 0) {
+    const c = Math.cos(rot), s = Math.sin(rot), P = (px, py, pz) => [x + px * c - pz * s, py, z + px * s + pz * c];
+    const yb = -1.46, w0 = h * .16, w1 = h * .04, L = (a, b) => pos.push(...P(...a), ...P(...b));
+    const lvl = [0, .35, .6, .78, 1].map(t => [yb + t * h, lerp(w0, w1, t)]);
+    for (let i = 0; i < lvl.length - 1; i++) { const [y0, a] = lvl[i], [y1, b] = lvl[i + 1];
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) L([sx * a, y0, sz * a], [sx * b, y1, sz * b]);
+      L([-a, y0, -a], [b, y1, -b]); L([a, y0, -a], [-b, y1, -b]); L([-a, y0, a], [-b, y1, -a * 0 - b]); }
+    for (const [ty, aw] of [[yb + h * .62, h * .34], [yb + h * .8, h * .26]]) { L([-aw, ty, 0], [aw, ty, 0]); L([-aw, ty, 0], [-w1 * 2, ty + h * .08, 0]); L([aw, ty, 0], [w1 * 2, ty + h * .08, 0]); tops.push([P(-aw, ty, 0), P(aw, ty, 0)]); }
+    L([0, yb + h, 0], [0, yb + h * 1.08, 0]);
+    return P(0, yb + h * 1.08, 0);
+  }
+  const lights = [], rows = [];
+  for (let i = -3; i <= 3; i++) { const t = tower(i * 24 + 6, -58 - Math.abs(i) * 4, 9 + (i % 2) * .8); lights.push(t); }
+  for (let i = 0; i < 6; i++) { const t = tower(28 + i * 14, -26 - i * 20, 7.5 - i * .3, .5); lights.push(t); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .9, fog: false })); G.add(lines);
+  // Leitungen mit Durchhang zwischen benachbarten Masten
+  const wp = [];
+  function wire(a, b) { const n = 18; for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n; const f = t => [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - Math.sin(Math.PI * t) * 1.4, lerp(a[2], b[2], t)]; wp.push(...f(t0), ...f(t1)); } }
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) { const A = tops[i * 2 + (k >> 1)], B = tops[(i + 1) * 2 + (k >> 1)]; wire(A[k & 1], B[k & 1]); }
+  for (let i = 7; i < 12; i++) for (let k = 0; k < 4; k++) { const A = tops[i * 2 + (k >> 1)], B = tops[(i + 1) * 2 + (k >> 1)]; wire(A[k & 1], B[k & 1]); }
+  const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
+  G.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1a2a48, transparent: true, opacity: .75, fog: false })));
+  const red = lights.map(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: C.alarm, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.position.set(...p); s.scale.set(1.1, 1.1, 1); G.add(s); return s; });
+  // Stadtlichter weit hinten
+  const CN = 420, cp = new Float32Array(CN * 3), cc = new Float32Array(CN * 3), warm = new THREE.Color(C.lamp), ice = new THREE.Color(C.ice);
+  for (let i = 0; i < CN; i++) { const x = (Math.random() - .5) * 220, z = -95 - Math.random() * 25; cp.set([x, -1.4 + Math.pow(Math.random(), 3) * 3.2, z], i * 3); const c = Math.random() < .7 ? warm : ice; cc.set([c.r, c.g, c.b], i * 3); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+  const city = new THREE.Points(cg, pointsMat(0xffffff, .22, .55)); city.material.vertexColors = true; city.material.fog = false; G.add(city);
+  return time => red.forEach((s, i) => { s.material.opacity = .25 + .75 * Math.pow(.5 + .5 * Math.sin(time * 2.2 + i * 1.3), 6); });
+}
+function bgPlatine(G) {
+  // Der Boden als Leiterplatte: feine Leiterbahnen mit 45°-Knicken, Lötaugen, Lichtpulse laufen zu den Kabeln
+  const yb = -1.445, paths = [], pads = [];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let n = 0; n < 70; n++) {
+    let x = Math.round((rnd() * 44 - 22) * 2) / 2, z = Math.round((-rnd() * 46 + 4) * 2) / 2; const pts = [[x, z]];
+    let dir = rnd() < .5 ? 0 : 1, len = 4 + Math.floor(rnd() * 6);
+    for (let k = 0; k < len; k++) { const st = 1 + Math.floor(rnd() * 4); if (dir === 0) x += (rnd() < .5 ? -1 : 1) * st; else z += (rnd() < .5 ? -1 : 1) * st; const d = rnd() < .5 ? 1 : -1; pts.push([x, z]); x += d * .5; z += .5 * (rnd() < .5 ? 1 : -1); pts.push([x, z]); dir = 1 - dir; }
+    paths.push(pts); pads.push(pts[0], pts[pts.length - 1]);
+  }
+  // Bahnen, die genau zu den drei Kabelenden laufen
+  for (const ex of [-2.75, 0, 2.75]) paths.push([[ex * 3.2, -30], [ex * 3.2, -12], [ex * 1.6, -6], [ex * 1.6, -2.5], [ex, 0], [ex, 1.6]]);
+  const lp = [];
+  paths.forEach(pts => { for (let i = 0; i < pts.length - 1; i++) lp.push(pts[i][0], yb, pts[i][1], pts[i + 1][0], yb, pts[i + 1][1]); });
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+  G.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3ee0d2, transparent: true, opacity: .42, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pads.flatMap(p => [p[0], yb + .01, p[1]]), 3));
+  G.add(new THREE.Points(pg, pointsMat(C.teal, .3, .9)));
+  // Lichtpulse
+  const PN = paths.length, pp = new Float32Array(PN * 3), lens = paths.map(pts => { let L = 0; for (let i = 0; i < pts.length - 1; i++) L += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); return L; });
+  const pug = new THREE.BufferGeometry(); pug.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const pulses = new THREE.Points(pug, pointsMat(C.core, .4, .9)); G.add(pulses);
+  return time => { paths.forEach((pts, j) => { let d = ((time * 1.8 + j * 3.7) % (lens[j] + 6)); if (d > lens[j]) d = lens[j]; for (let i = 0; i < pts.length - 1; i++) { const sl = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (d <= sl || i === pts.length - 2) { const t = sl ? Math.min(1, d / sl) : 0; pp.set([lerp(pts[i][0], pts[i + 1][0], t), yb + .02, lerp(pts[i][1], pts[i + 1][1], t)], j * 3); break; } d -= sl; } }); pug.attributes.position.needsUpdate = true; };
+}
+function bgGitter(G) {
+  // Großes Messgitter wie auf einem Oszilloskop, dahinter laufen leise die drei Phasen und ein Herzschlag
+  const z = -26, x0 = -44, x1 = 44, y0 = -1.46, y1 = 16, gp = [], gm = [];
+  for (let x = x0; x <= x1; x += 2) (x % 10 === 0 ? gm : gp).push(x, y0, z, x, y1, z);
+  for (let y = y0; y <= y1; y += 2) (Math.round(y - y0) % 10 === 0 ? gm : gp).push(x0, y, z, x1, y, z);
+  const g1 = new THREE.BufferGeometry(); g1.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+  const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(gm, 3));
+  G.add(new THREE.LineSegments(g1, new THREE.LineBasicMaterial({ color: 0x16305a, transparent: true, opacity: .42, fog: false })));
+  G.add(new THREE.LineSegments(g2, new THREE.LineBasicMaterial({ color: 0x25508a, transparent: true, opacity: .5, fog: false })));
+  const N = 260, waves = [C.teal, C.volt, C.lav].map((c, i) => { const l = fatLine(new Array(N * 3).fill(0), c, 2, .3); l.position.z = z + .05; G.add(l); return l; });
+  const ecg = fatLine(new Array(N * 3).fill(0), C.cyan, 2.4, .5); ecg.position.z = z + .06; G.add(ecg);
+  const arr = new Float32Array(N * 3), gq = (u, s) => Math.exp(-(u * u) / (2 * s * s));
+  // Lichtringe beim Antippen
+  const ringGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 72 }, (_, k) => V(Math.cos(k / 72 * Math.PI * 2), Math.sin(k / 72 * Math.PI * 2), 0)));
+  const rings = [0, 1, 2, 3].map(() => { const r = new THREE.LineLoop(ringGeo, new THREE.LineBasicMaterial({ color: C.cyan, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); r.position.z = z + .08; G.add(r); return r; });
+  return (time, ptr) => {
+    const P = ptr || { on: 0, x: 0, y: 0, taps: [] }, py = clamp(P.y, -1.4, 1.6);
+    const bump = x => { let b = 0; for (const t of P.taps) { const dt = time - t.t0, d = Math.abs(x - t.x) - dt * 13; b += Math.exp(-d * d / 1.2) * Math.exp(-dt * 1.3); } return b; };
+    waves.forEach((l, i) => { for (let k = 0; k < N; k++) { const x = lerp(x0, x1, k / (N - 1)), g = P.on * gq(x - P.x, 3.2); let y = -.35 + .55 * (1 + 2.0 * g) * Math.sin(x * .3 - time * (.5 + g * 1.4) + i * 2 * Math.PI / 3); y += (py - y) * .5 * g + bump(x) * .9 * Math.sin(i * 2.1 + x); arr.set([x, y, 0], k * 3); } l.geometry.setPositions(arr); l.material.opacity = .3 + .35 * P.on; });
+    rings.forEach((r, j) => { const t = P.taps[P.taps.length - 1 - j]; if (!t) { r.material.opacity = 0; return; } const dt = time - t.t0, s = .25 + dt * 7; r.position.x = t.x; r.position.y = t.y; r.scale.set(s, s, 1); r.material.opacity = Math.max(0, 1 - dt / 1.6) * .85; });
+    for (let k = 0; k < N; k++) { const x = lerp(x0, x1, k / (N - 1)); let sp = 0; for (const t of P.taps) { const dt = time - t.t0, u = (Math.abs(x - t.x) - dt * 12) / .35; sp += 1.6 * Math.exp(-dt * .9) * (-.22 * gq(u + 1.6, .6) + gq(u, .5) - .36 * gq(u - 1.4, .6)); } const u = ((x - x0 - time * 6) % 22 + 22) % 22 - 11; arr.set([x, sp + -1.05 + 1.25 * (-.22 * gq(u + 2.3 * .35, .3) + gq(u, .25) - .36 * gq(u - .7, .3)), 0], k * 3); } ecg.geometry.setPositions(arr);
+  };
+}
+
 /* ---------- Startseite: drei 3D-Stromkabel, ruhig atmend; beim Start wird man in ein Kabelende gezogen ---------- */
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _fp = new THREE.Vector3(), _m4 = new THREE.Matrix4();
 function makeFrames(n) { const a = () => Array.from({ length: n + 1 }, () => new THREE.Vector3()); return { n, P: a(), T: a(), N: a(), B: a() }; }
@@ -105,14 +189,51 @@ function fillTube(tb, F, R, cx = 0, cy = 0, u0 = 0) {
 function orientAt(obj, F, f) { _m4.makeBasis(F.N[f], F.B[f], F.T[f]); obj.quaternion.setFromRotationMatrix(_m4); obj.position.copy(F.P[f]); }
 function stHome(scene, env) {
   const G = new THREE.Group(); scene.add(G);
-  const R = .36, NF = 220, NC = 44, P0 = .26, PH = [C.teal, C.volt, C.lav];
+  const WELLEN_START = false; // true = Startbild als seitliche Kosinuswellen (Variante vom 04.11.)
+  const R = .36, NF = 220, NC = 44, P0 = WELLEN_START ? .26 : 0, PH = [C.teal, C.volt, C.lav];
   const key = new THREE.PointLight(0x9fd8ff, 17, 30, 1.6); key.position.set(-4, 5, 6); G.add(key);
   const rim = new THREE.PointLight(C.teal, 20, 26, 1.6); rim.position.set(3, 2.5, -6); G.add(rim);
   const warm = new THREE.PointLight(0x7f6bff, 14, 20, 1.6); warm.position.set(5, -1, 3); G.add(warm);
   // Lichtpfütze unter den Kabelenden
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(26, 16), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(62,224,210,.55)'); g.addColorStop(.45, 'rgba(77,147,255,.16)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(0, -1.45, -1); G.add(pool);
-  const gridF = new THREE.GridHelper(80, 40, C.volt, C.volt); gridF.material.transparent = true; gridF.material.opacity = .06; gridF.position.y = -1.46; G.add(gridF);
+  const gridF = new THREE.GridHelper(80, 40, C.volt, C.volt); gridF.material.transparent = true; gridF.material.opacity = .07; gridF.position.y = -1.44; G.add(gridF);
+  const skyU = { t: { value: 0 } };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 48, 24), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vP; uniform float t;
+      void main(){
+        float y = vP.y, a = atan(vP.x, -vP.z);
+        vec3 top = vec3(.003, .006, .02), mid = vec3(.006, .016, .048);
+        vec3 c = mix(mid, top, smoothstep(.0, .55, y));
+        c = mix(c, vec3(.006, .012, .03), smoothstep(.0, -.25, y));
+        float band = exp(-abs(y - .012) * 22.0), glow = exp(-abs(y - .03) * 6.0);
+        float w = .5 + .5 * sin(a * 1.3 + t * .04);
+        vec3 hc = mix(vec3(.04, .30, .34), vec3(.22, .12, .50), w);
+        c += hc * (band * .16 + glow * .04);
+        c += .35 * vec3(.03, .07, .20) * exp(-pow(length(vec2(a + .55, y - .28) * vec2(1.0, 2.2)), 2.0) * 3.0) * .9;
+        c += .35 * vec3(.10, .05, .22) * exp(-pow(length(vec2(a - .85, y - .18) * vec2(1.0, 2.6)), 2.0) * 3.5) * .7;
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`
+  }));
+  sky.renderOrder = -10; G.add(sky);
+  let HG = 'mix'; try { HG = new URLSearchParams(location.search).get('hg') || 'mix'; } catch (e) {} // mix = Platine + Messgitter
+  const bgAnim = [];
+  const self0 = { ptr: { on: 0, x: 0, y: 0, taps: [] } };
+  if (HG === 'masten') bgAnim.push(bgMasten(G)); if (HG === 'platine' || HG === 'mix') bgAnim.push(bgPlatine(G)); if (HG === 'gitter' || HG === 'mix') bgAnim.push(bgGitter(G));
+  let mirror = null;
+  if (HG === 'nacht' && Math.min(window.innerWidth, window.innerHeight) >= 600) {
+    mirror = new Reflector(new THREE.PlaneGeometry(160, 160), { clipBias: .003, textureWidth: 1024, textureHeight: 1024, color: 0x7f8db0 });
+    mirror.rotation.x = -Math.PI / 2; mirror.position.y = -1.47; G.add(mirror);
+    const dim = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshBasicMaterial({ color: 0x040a16, transparent: true, opacity: .64, depthWrite: false }));
+    dim.rotation.x = -Math.PI / 2; dim.position.y = -1.465; G.add(dim);
+  }
+  const DN = 320, dPos = new Float32Array(DN * 3), dCol = new Float32Array(DN * 3), dSeed = [], dPal = [C.teal, C.ice, C.lav, C.volt, C.cyan].map(h => new THREE.Color(h));
+  for (let i = 0; i < DN; i++) { dSeed.push([Math.random() * 30 - 15, Math.random() * 7 - 1.3, -Math.random() * 34 + 5, Math.random() * Math.PI * 2, .04 + Math.random() * .12]); const c = dPal[i % 5]; dCol.set([c.r, c.g, c.b], i * 3); }
+  const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3)); dGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
+  const dust = new THREE.Points(dGeo, pointsMat(0xffffff, .07, .75)); dust.material.vertexColors = true; G.add(dust);
   const cables = PH.map((col, i) => {
     const jacket = new THREE.MeshPhysicalMaterial({ color: [0x0e3436, 0x13285a, 0x2a2152][i], roughness: .4, metalness: .12, clearcoat: .8, clearcoatRoughness: .28, envMap: env, envMapIntensity: .32, side: THREE.DoubleSide });
     const ctrl = Array.from({ length: NC }, () => new THREE.Vector3()), curve = new THREE.CatmullRomCurve3(ctrl, false, 'catmullrom', .5);
@@ -145,7 +266,7 @@ function stHome(scene, env) {
     q() { return clamp((this.pull - P0) / (1 - P0), 0, 1); },
     takeEvent() { const e = evt; evt = null; return e; },
     update(tau, time, dt = .016) {
-      const pw = this.pull, kW = sm(pw, 0, P0 + .02), p = this.q(), k = sm(p, 0, .36);
+      const pw = this.pull, kW = WELLEN_START ? sm(pw, 0, P0 + .02) : 1, p = this.q(), k = sm(p, 0, .36);
       const por = CAMA < .8, lam = por ? 5 : 7.6, A = por ? .85 : 1.05, KX = 2 * Math.PI / lam;
       cables.forEach((cb, i) => {
         const s = i - 1, as = Math.abs(s);
@@ -201,9 +322,12 @@ function stHome(scene, env) {
         }
       }
       pool.material.opacity = .5 * (1 - k) * kW + .22 * (1 - kW);
+      skyU.t.value = time; bgAnim.forEach(f => f(time, this.ptr || self0.ptr));
+      for (let i = 0; i < DN; i++) { const d = dSeed[i]; const y = ((d[1] + 1.3 + time * d[4] * .35) % 7) - 1.3; dPos[i * 3] = d[0] + Math.sin(time * .2 + d[3]) * .35; dPos[i * 3 + 1] = y; dPos[i * 3 + 2] = d[2] + Math.cos(time * .17 + d[3]) * .25; }
+      dGeo.attributes.position.needsUpdate = true; dust.material.opacity = .75 * (1 - sm(p, .3, .5));
     },
     cam(tau, time) {
-      const kW = sm(this.pull, 0, P0 + .02), p = this.q(), por = CAMA < .8;
+      const kW = WELLEN_START ? sm(this.pull, 0, P0 + .02) : 1, p = this.q(), por = CAMA < .8;
       // Standard: seitlicher Blick auf die Wellen; Bild 1: Blick auf die Kabelenden
       const wv = por ? V(Math.sin(time * .1) * .2, 2.9, 15.5) : V(Math.sin(time * .1) * .35, .85 + Math.sin(time * .09) * .08, 11.4);
       const wl = por ? V(0, 2.5, 0) : V(0, .45, 0);
@@ -606,7 +730,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const scenes = [home, ...[stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene, env))];
   scenes.forEach(s => { s.group.visible = false; });
   const SC = i => scenes[i + 1];
-  const MOOD = [{ bg: 0x050d1a, a: 0x3ee0d2, b: 0x4d6bff }, { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
+  const MOOD = [{ bg: 0x030814, a: 0x1b4fd0, b: 0x4a2fb0 }, { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
   const MD = i => MOOD[i + 1];
   const neb = canvasTex(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.4, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
   const nebA = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: neb, transparent: true, opacity: .18, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); const nebB = new THREE.Mesh(nebA.geometry, nebA.material.clone());
@@ -639,6 +763,15 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); CAMA = W / H; const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
   function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (onStation) onStation(idx); }
   const look = new THREE.Vector3(), fwd = new THREE.Vector3(), prj = new THREE.Vector3();
+  // Zeiger (Maus/Finger) für die Startseite: Wellen biegen sich hin, Antippen schickt einen Herzschlag
+  const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), wall = new THREE.Plane(new THREE.Vector3(0, 0, 1), 26), hitP = new THREE.Vector3();
+  const ptr = { on: 0, tgt: 0, x: 0, y: 0, taps: [], tap: false }; home.ptr = ptr;
+  const setN = e => ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  const skip = e => e.target && e.target.closest && e.target.closest('a,button,input,textarea,select,.mnav,.fcard');
+  window.addEventListener('pointermove', e => { setN(e); ptr.tgt = 1; }, { passive: true });
+  window.addEventListener('pointerdown', e => { setN(e); if (!skip(e)) ptr.tap = true; ptr.tgt = 1; }, { passive: true });
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') ptr.tgt = 0; }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { ptr.tgt = 0; });
   function render(dt) {
     if (!cur) return;
     tau += dt;
@@ -671,12 +804,18 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     warpUpdate(w, dt);
     if (composer) composer.render(); else renderer.render(scene, cam);
     if (onFade) onFade(veil);
+    if (cur === home) {
+      ray.setFromCamera(ndc, cam); if (ray.ray.intersectPlane(wall, hitP)) { ptr.x = hitP.x; ptr.y = hitP.y; }
+      ptr.on += (ptr.tgt * (home.pull > 0 ? 0 : 1) - ptr.on) * Math.min(1, dt * 4);
+      if (ptr.tap && home.pull <= 0) ptr.taps.push({ x: ptr.x, y: clamp(ptr.y, -1.2, 2), t0: time }); ptr.tap = false;
+      while (ptr.taps.length && time - ptr.taps[0].t0 > 2.6) ptr.taps.shift();
+    }
     if (cur === home) { const e = home.takeEvent(); if (e && onHome) { prj.copy(home.anchor).project(cam); onHome({ ...e, x: (prj.x + 1) / 2 * W, y: (1 - prj.y) / 2 * H }); } }
   }
   function begin(idx, mode) {
     if (mode === 'init' || mode === 'cut' || !cur) { show(idx); cut = mode === 'cut' ? 1 : 0; return; }
     if (idx === curIdx) return;
-    if (mode === 'dive') { tr = { kind: 'dive', from: -1, to: idx, t: 0, dur: 5, sw: .82, dir: 1, switched: false }; return; }
+    if (mode === 'dive') { tr = { kind: 'dive', from: -1, to: idx, t: 0, dur: 3.9, sw: .8, dir: 1, switched: false }; return; }
     tr = { kind: 'glide', from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .8 : 1.25, sw: .5, dir: idx > curIdx ? 1 : -1, switched: false };
   }
   let TS = 1; try { TS = +(new URLSearchParams(location.search).get('zeitlupe')) || 1; } catch (e) {}
