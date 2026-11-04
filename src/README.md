@@ -21,10 +21,10 @@ Es werden keine externen Server und keine CDN genutzt.
 
 ```bash
 /pfad/zu/blender-python export_fabrik.py          # oder: python mit pip-Paket bpy
-npx gltf-transform meshopt fabrik_raw.glb assets/models/fabrik.glb
+npx gltf-transform meshopt fabrik_raw.glb assets/models/fabrik.glb (frühere Station 01, nicht mehr eingebunden)
 ```
 
-Die Webseite lädt `/assets/models/fabrik.glb` (meshopt-komprimiert, ca. 260 KB). Fenster `Fenster_Halle_*`,
+Die Webseite lädt `/assets/models/fabrik.glb (frühere Station 01, nicht mehr eingebunden)` (meshopt-komprimiert, ca. 260 KB). Fenster `Fenster_Halle_*`,
 Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, deshalb diese Namen beibehalten.
 
 ### Weitere Modelle (Station 04–06)
@@ -34,4 +34,6 @@ Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, des
 - `sensor.py` → `assets/models/sensor.glb` (Station 02: aufklappbarer QRS-Sensor)
 - `mast.py` → `assets/models/mast.glb` (Station 02: Hochspannungs-Gittermast, Kabelendverschluss, Hauptkabel, Netzstation)
 - `kabel.py` → `assets/models/kabel.glb` (Station 02: abisoliertes Mittelspannungskabel auf Kabelpritsche, Makro)
+- `halle.py` → `assets/models/halle.glb` (Station 01: Produktionshalle mit Förderband, Industrieroboter, Hallenlampen)
+- `untergrund.py` → `assets/models/untergrund.glb` (Station 01: Bodenplatte, Erde und Kabelnetz unter der Halle)
 - Gemeinsame Bausteine: `qrs_lib.py`. Bauen und exportieren: `python build.py <skript> <Sammlung> <ziel.glb>` (mit dem Python-Modul `bpy`), danach `gltf-transform meshopt`.

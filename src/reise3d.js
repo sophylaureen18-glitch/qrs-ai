@@ -461,79 +461,6 @@ function sawRoof(parent, x0, y, z, w, d, n, glassMat) {
     const g = new THREE.Mesh(new THREE.PlaneGeometry(d * .94, h * .8), glassMat.clone()); g.position.set(x0 + i * tw - .03, y + h * .45, z); g.rotation.y = -Math.PI / 2; parent.add(g); glass.push(g); }
   return glass;
 }
-function stFabrik(scene, env) {
-  const G = new THREE.Group(); scene.add(G); ground(G); const keep = new Set(G.children);
-  const wall = std(0x0f203a, .65, .3), dark = std(0x0a162a, .8, .2);
-  // Straße + Markierung
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(90, 4.2), std(0x0a1220, .5, .4, 0)); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, 5.5); G.add(road);
-  for (let i = -20; i < 20; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .08), emissive(0x9fb3d1, .35)); m.rotation.x = -Math.PI / 2; m.position.set(i * 2.4, .03, 5.5); G.add(m); }
-  // Haupthalle mit Sheddach
-  const hall = new THREE.Group(); G.add(hall);
-  box(16, 4.2, 9, 0, 2.1, -4, hall, wall, C.ice, .16);
-  for (let i = 0; i <= 16; i++) box(.12, 4.2, .12, -8 + i, 2.1, .52, hall, dark, C.ice, .1);
-  const winMat = emissive(C.lamp, .9), winHall = [];
-  for (let i = 0; i < 8; i++) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .75), winMat.clone()); w.position.set(-7 + i * 2, 2.9, .54); hall.add(w); winHall.push(w); }
-  const glassMat = emissive(0x8fd8ff, .55); const skylights = sawRoof(hall, -8, 4.2, -4, 16, 9, 5, glassMat);
-  for (let i = 0; i < 3; i++) { box(2.2, 2.6, .3, -5 + i * 4.5, 1.3, .6, hall, std(0x07101e, .9, .1), C.ice, .12); const l = new THREE.Mesh(new THREE.PlaneGeometry(.5, .12), emissive(C.amber, .9)); l.position.set(-5 + i * 4.5, 2.8, .78); hall.add(l); }
-  // Bürogebäude
-  const office = new THREE.Group(); G.add(office); box(6, 8, 5, -13, 4, -2, office, wall, C.ice, .16); const winOff = [];
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) { const lit = (r * 7 + c * 3) % 5 !== 0; const w = new THREE.Mesh(new THREE.PlaneGeometry(1, .62), emissive((r + c) % 4 === 1 ? 0x9fdcff : C.lamp, lit ? .75 : .08)); w.position.set(-15.1 + c * 1.4, 1.2 + r * 1.2, .52); office.add(w); winOff.push(w); }
-  box(1.6, .7, 1.2, -12, 8.35, -2.5, office, dark, C.ice, .2); box(1, .5, 1, -14.2, 8.25, -1, office, dark, C.ice, .2);
-  // Silos
-  for (const [x, z] of [[11, -9], [14.4, -7.6]]) { const s = mesh(new THREE.CylinderGeometry(1.5, 1.5, 8, 32), std(0x14284a, .45, .6), x, 4, z, G, C.ice, .12); for (let k = 0; k < 6; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.52, .04, 6, 40), std(0x2a4366, .4, .7)); r.rotation.x = Math.PI / 2; r.position.set(x, 1 + k * 1.3, z); G.add(r); } mesh(new THREE.ConeGeometry(1.55, 1.2, 32), std(0x14284a, .45, .6), x, 8.6, z, G, C.ice, .14); }
-  // Schornstein mit Warnlicht und Dampf
-  mesh(new THREE.CylinderGeometry(.45, .6, 13, 20), std(0x182a45, .6, .4), 7.5, 6.5, -13, G, C.ice, .14);
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 10), glowMat(C.alarm, 1)); beacon.position.set(7.5, 13.1, -13); G.add(beacon);
-  const nS = G.children.length; const steam = steamSystem(G, 7.5, 13.2, -13); keep.add(G.children[nS]); keep.add(beacon);
-  // Rohrbrücke mit fließendem Licht
-  const pc = solidTube([V(6.5, 4.6, -4), V(8.5, 5.6, -6), V(10.2, 5.8, -8.6)], .16, G); const pf = flow(pc, 18, C.cyan, .14, G); keep.add(pf.p);
-  for (const x of [7.5, 9.2]) box(.15, 5.4, .15, x, 2.7, -6.6 + (x - 7.5), G, dark, C.ice, .12);
-  // Laternen
-  const lamps = []; for (let i = 0; i < 6; i++) { const x = -15 + i * 6.5; box(.08, 3.4, .08, x, 1.7, 7.9, G, dark, C.ice, .15); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: C.lamp, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .9 })); s.scale.set(1.4, 1.4, 1); s.position.set(x, 3.45, 7.9); G.add(s); lamps.push(s); keep.add(s); }
-  const pl1 = new THREE.PointLight(C.lamp, 8, 14, 2); pl1.position.set(-3, 3, 3); G.add(pl1); const pl2 = new THREE.PointLight(0x7fb0ff, 5, 16, 2); pl2.position.set(6, 6, 2); G.add(pl2);
-  // Verteilerschrank + Hologramm-Welle
-  const cab = box(1, 2, .6, -3.2, 1, 3.2, G, std(0x13294a, .5, .5), C.teal, .6); const led = new THREE.Mesh(new THREE.CircleGeometry(.06, 12), emissive(C.ok, 1)); led.position.set(-2.9, 1.7, 3.51); G.add(led);
-  const n = 140, wp = new Float32Array(n * 3); const wave = fatLine(Array.from(wp), C.teal, 3); G.add(wave); keep.add(wave);
-  G.children.forEach(c => { if (c.isLight) keep.add(c); });
-  // Hochwertiges Modell aus Blender (/assets/models/fabrik.glb). Bis es geladen ist, steht die einfache Version.
-  const glb = { ready: false, win: [], sky: [], led: null };
-  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load('/assets/models/fabrik.glb', g => {
-    g.scene.traverse(o => {
-      if (!o.isMesh) return;
-      const m = o.material; m.envMap = env || null; m.envMapIntensity = m.metalness > .4 ? .3 : .12; m.emissiveIntensity *= .55;
-      const k = o.name.match(/^Fenster_Halle_(\d+)/), q = o.name.match(/^Oberlicht_(\d+)/);
-      if (k || q || o.name === 'LED_Status') { o.material = m.clone(); o.userData.e0 = o.material.emissiveIntensity; }
-      if (k) glb.win[+k[1]] = o; else if (q) glb.sky[+q[1]] = o; else if (o.name === 'LED_Status') glb.led = o;
-    });
-    G.children.forEach(c => { if (!keep.has(c)) c.visible = false; });
-    lamps.forEach(s => { s.position.y = 3.28; s.position.z = 7.32; s.scale.set(1.2, 1.2, 1); });
-    G.add(g.scene); glb.ready = true;
-  }, undefined, () => {});
-  const cA = new THREE.Color(C.teal), cB = new THREE.Color(C.amber), cTmp = new THREE.Color();
-  return {
-    group: G,
-    update(tau, time) {
-      const L = 11, ph = tau % L, dist = sm(ph, 2.5, 5.5) * (1 - sm(ph, 9.5, 10.6)), out = sm(ph, 6, 6.6) * (1 - sm(ph, 9.6, 10.6));
-      for (let i = 0; i < n; i++) { const u = i / (n - 1), x = -4.6 + u * 2.8; let y = Math.sin(u * Math.PI * 4 - time * 3) * .3; y += dist * (.15 * Math.sin(u * Math.PI * 26 - time * 7) + .1 * Math.sin(u * Math.PI * 13 + time * 5)); wp.set([x, 2.9 + clamp(y, -.5, .5), 3.2], i * 3); }
-      wave.geometry.setPositions(wp); wave.material.color.copy(cTmp.copy(cA).lerp(cB, dist));
-      const flick = dist * (1 - out);
-      const ledHex = out > .5 ? C.alarm : dist > .4 ? C.warn : C.ok;
-      if (glb.ready) {
-        glb.win.forEach((w, i) => { const off = sm(ph, 6 + i * .07, 6.25 + i * .07) * (1 - sm(ph, 9.6, 10.6)), m = w.material; m.emissiveIntensity = w.userData.e0 * (1 - .55 * flick * (.5 + .5 * Math.sin(time * 6 + i * 1.7))) * (1 - off * .97); m.emissive.setHex(flick > .3 && i % 3 === 0 ? C.coral : C.lamp); });
-        glb.sky.forEach((g, i) => { g.material.emissiveIntensity = g.userData.e0 * (1 - sm(ph, 6.1 + i * .08, 6.35 + i * .08) * (1 - sm(ph, 9.6, 10.6)) * .95); });
-        if (glb.led) glb.led.material.emissive.setHex(ledHex);
-      } else {
-        winHall.forEach((w, i) => { const off = sm(ph, 6 + i * .07, 6.25 + i * .07) * (1 - sm(ph, 9.6, 10.6)); w.material.opacity = (.9 - .4 * flick * (.5 + .5 * Math.sin(time * 6 + i * 1.7))) * (1 - off * .95); w.material.color.setHex(flick > .3 && i % 3 === 0 ? C.coral : C.lamp); });
-        skylights.forEach((g, i) => { g.material.opacity = .55 * (1 - sm(ph, 6.1 + i * .08, 6.35 + i * .08) * (1 - sm(ph, 9.6, 10.6))); });
-        led.material.color.setHex(ledHex);
-      }
-      beacon.material.opacity = .4 + .6 * (.5 + .5 * Math.sin(time * 2.4)); steam(time); pf.update(time, .18, 1 - out * .8);
-      lamps.forEach((s, i) => { s.material.opacity = .85 + .1 * Math.sin(time * 1.3 + i); });
-    },
-    cam(tau, time) { const e = sm(tau, 0, 6); return { p: V(lerp(-20, -7.5, e) + Math.sin(time * .2) * .4, lerp(10, 4.6, e), lerp(24, 12.5, e)), l: V(lerp(-2, -1.6, e), lerp(3, 2.6, e), lerp(-4, 0, e)) }; }
-  };
-}
 
 /* ---------- 02 Die Quelle ---------- */
 
@@ -663,6 +590,82 @@ function stQuelle(scene) {
     setCam(c) { camRef = c; }
   };
 }
+
+/* ---------- 01 Unsichtbar: Produktionshalle oben, verborgenes Kabelnetz darunter (Blender-Modelle) ---------- */
+// Oben läuft alles, unter dem Hallenboden glüht längst ein Fehler; dann wandert er nach oben: Stillstand.
+function stUnsichtbar(scene) {
+  const G = new THREE.Group(); scene.add(G);
+  const lamps = [], screens = []; let beacon = null;
+  const LP = [-12, -6, 0, 6, 12].flatMap(x => [V(x, 6.7, -2.6)]).concat([-12, -6, 0, 6, 12].map(x => V(x, 6.7, 2.6)));
+  const cones = LP.map(p => { const c = new THREE.Mesh(new THREE.ConeGeometry(2.6, 6.6, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: .025, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide })); c.position.set(p.x, 3.4, p.z); G.add(c); return c; });
+  const pls = [V(-6, 5.5, 0), V(5, 5.5, 0)].map(p => { const l = new THREE.PointLight(0xffe7c2, 30, 20, 1.5); l.position.copy(p); G.add(l); return l; });
+  const R = { base: new THREE.Group(), dreh: new THREE.Group(), a1: new THREE.Group(), a2: new THREE.Group(), kopf: new THREE.Group() };
+  R.base.position.set(-2.2, 0, -1.6); G.add(R.base); R.base.add(R.dreh); R.dreh.position.y = .37; R.dreh.add(R.a1); R.a1.position.y = .55; R.a1.add(R.a2); R.a2.position.y = 1.6; R.a2.add(R.kopf); R.kopf.position.x = 1.3;
+  loadModel('/assets/models/halle.glb').then(sc => {
+    const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; }); const h = tpl.Halle.clone(true); G.add(h);
+    h.traverse(o => { if (!o.isMesh) return; if (/Boden$/.test(o.name)) { o.scale.z = 7 / 11; o.position.z = -4; } const m = /Lampe_(\d+)$/.exec(o.name); if (m) { o.material = o.material.clone(); lamps[+m[1]] = o; } if (/Schirm_\d$/.test(o.name)) { o.material = o.material.clone(); screens.push(o); } if (/Warnleuchte$/.test(o.name)) { o.material = o.material.clone(); beacon = o; } });
+    R.base.add(tpl.Robot_Basis.clone(true)); R.dreh.add(tpl.Robot_Dreh.clone(true)); R.a1.add(tpl.Robot_Arm1.clone(true)); R.a2.add(tpl.Robot_Arm2.clone(true)); R.kopf.add(tpl.Robot_Kopf.clone(true));
+  }).catch(() => {});
+  const boxMat = std(0x8a6a45, .8, .05, 0x000000), boxes = Array.from({ length: 14 }, (_, i) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.55, .36, .42), boxMat); b.position.set(-13 + i * 1.9, 1.08, 0); G.add(b); return b; });
+  const spot = new THREE.SpotLight(C.alarm, 0, 26, .35, .5, 1.2); spot.position.set(-12.5, 2.6, -6.6); G.add(spot); G.add(spot.target);
+  const SN = 40, sGeo = new THREE.BufferGeometry(), sPos = new Float32Array(SN * 3); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  const sparks = new THREE.Points(sGeo, pointsMat(0xffe2a8, .12, 0)); G.add(sparks); const sSeed = Array.from({ length: SN }, () => V(Math.random() - .5, Math.random() * .8 + .2, Math.random() - .2).normalize());
+  const lab = label('Stillstand', { accent: '#ff4d5e', size: 1.3 }); lab.position.set(1, 3.2, 0); G.add(lab);
+  // ===== der unsichtbare Teil: Kabelnetz unter dem Hallenboden (aus Motiv C) =====
+  const cableMats = [];
+  loadModel('/assets/models/untergrund.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (!o.isMesh) return; o.material = o.material.clone(); if (/^Platte_/.test(o.name)) { o.material.transparent = true; o.material.opacity = .32; o.material.depthWrite = false; o.renderOrder = 2; } if (/^Erde_/.test(o.name)) { o.material.transparent = true; o.material.opacity = .1; o.material.color.multiplyScalar(.5); o.material.depthWrite = false; o.renderOrder = 2; } if (/^Netz_(Kabel|Abgang|Haupt)/.test(o.name)) cableMats.push(o.material); if (/Kanal$/.test(o.name)) { o.material.transparent = true; o.material.opacity = .18; o.material.depthWrite = false; } }); G.add(m); }).catch(() => {});
+  const ugBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(34, 4.75, 11.6)), new THREE.LineBasicMaterial({ color: C.teal, transparent: true, opacity: .35 })); ugBox.position.set(0, -2.37, -2.8); G.add(ugBox);
+  const ugL = new THREE.PointLight(C.teal, 6, 14, 1.4); ugL.position.set(-2, -2.2, 1.5); G.add(ugL);
+  const cutLine = new THREE.Mesh(new THREE.PlaneGeometry(34, .05), glowMat(C.cyan, .9)); cutLine.position.set(0, 0, 3.02); G.add(cutLine);
+  const ugFlows = [[-1.25, -1.3], [-1.25, -1.05], [-1.3, -.8], [-1.5, -1.2], [-1.5, -.7]].map(([y, z], i) => flow(new THREE.CatmullRomCurve3([V(-17, y, z), V(0, y, z), V(17, y, z)]), 9, i % 2 ? C.volt : C.teal, .2, G));
+  const FX = V(-1, -1.3, -1.05), hot = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: C.alarm, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); hot.position.copy(FX); G.add(hot);
+  const hotL = new THREE.PointLight(C.alarm, 0, 7, 1.5); hotL.position.set(-1, -1, .2); G.add(hotL);
+  const UN = 50, uGeo = new THREE.BufferGeometry(), uPos = new Float32Array(UN * 3); uGeo.setAttribute('position', new THREE.BufferAttribute(uPos, 3));
+  const uSparks = new THREE.Points(uGeo, pointsMat(0xffe2a8, .09, 0)); G.add(uSparks); const uSeed = Array.from({ length: UN }, () => V(Math.random() - .5, Math.random() - .3, Math.random() - .5).normalize());
+  const climb = new THREE.CatmullRomCurve3([V(-1, -1.3, -1.05), V(-2.2, -1.25, -1.2), V(-2.2, -.8, -1.5), V(-2.2, .1, -1.6), V(-2.2, .6, -1.6)]);
+  const runner = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0xff7a59, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); runner.scale.setScalar(1.2); G.add(runner);
+  const labU = label('Unsichtbar: Fehler im Kabel', { accent: '#ff4d5e', size: .75 }); labU.position.set(-.6, -2.5, -.6); G.add(labU);
+  const labH = label('Oben läuft noch alles', { accent: '#34e07a', size: .9 }); labH.position.set(4, 4.2, 0); G.add(labH);
+  const FAULT = 5.4; let pos = 0, speed = 1, pose = 0; const out = { warp: 0, veil: 0, fov: 0, dim: 0 };
+  return {
+    group: G, fx: out,
+    update(tau, time, dt = .016) {
+      const run = 1 - sm(tau, FAULT, FAULT + .5); speed = run; pos += dt * .9 * speed;
+      boxes.forEach((b, i) => { b.position.x = -13 + ((i * 1.9 + pos) % 26.6); });
+      pose += dt * run; const ph = (pose / 3.2) % 1, over = Math.sin(ph * Math.PI * 2) * .5 + .5;
+      R.dreh.rotation.y = -Math.PI / 2 + (1 - over) * 1.2; R.a1.rotation.z = -.3 - over * .12; R.a2.rotation.z = -.55 - over * .2; R.kopf.rotation.z = -R.a1.rotation.z - R.a2.rotation.z;
+      // Lampen: Flackern, dann eine nach der anderen aus (hinten zuerst)
+      const order = [4, 9, 3, 8, 2, 7, 1, 6, 0, 5];
+      let litSum = 0;
+      LP.forEach((p, i) => { const k = order.indexOf(i), off = sm(tau, FAULT + .3 + k * .16, FAULT + .4 + k * .16); const fl = tau > FAULT - .5 && tau < FAULT + .3 + k * .16 ? (Math.random() < .25 ? .25 : 1) : 1; const v = (1 - off) * fl; litSum += v; if (lamps[i]) lamps[i].material.emissiveIntensity = 6 * v; cones[i].material.opacity = .025 * v; });
+      pls.forEach(l => { l.intensity = 30 * (litSum / 10); });
+      out.dim = 1 - litSum / 10;
+      const alarm = sm(tau, FAULT + 1.1, FAULT + 1.5);
+      screens.forEach(s => { s.material.emissive.setHex(tau > FAULT + .2 ? C.alarm : C.ok); s.material.emissiveIntensity = tau > FAULT + .2 ? 1.2 + .8 * Math.sin(time * 6) : 1.6; });
+      if (beacon) beacon.material.emissiveIntensity = alarm * (1.5 + 1.5 * Math.sin(time * 9));
+      spot.intensity = 600 * alarm; const a = time * 3.2; spot.target.position.set(-12.5 + Math.cos(a) * 10, 0, -6.6 + Math.sin(a) * 10);
+      const sp = tau > FAULT - .1 && tau < FAULT + .9; sparks.material.opacity = sp ? (Math.random() > .3 ? 1 : .4) : 0;
+      if (sp) { const u = ((tau - FAULT + .1) * 2.2) % 1; for (let i = 0; i < SN; i++) { const d = sSeed[i]; sPos.set([-12.5 + d.x * u * 1.6, 1.8 + d.y * u * 1.4 - u * u * 1.2, -6.35 + d.z * u * 1.2], i * 3); } sGeo.attributes.position.needsUpdate = true; }
+      lab.material.opacity = sm(tau, FAULT + 1.6, FAULT + 2.2);
+      // unter der Erde: der Fehler glüht schon lange, oben merkt es niemand
+      ugFlows.forEach((f, i) => f.update(time + i * .3, .05, 1 - .7 * sm(tau, FAULT, FAULT + .6)));
+      cableMats.forEach((m, i) => { m.emissiveIntensity = 1.3 * (.85 + .15 * Math.sin(time * 3 + i)); });
+      const g = sm(tau, 2.2, 4.2), pulse = .6 + .4 * Math.sin(time * 9), flick = Math.random() > .25 ? 1 : .35;
+      hot.material.opacity = g * pulse * flick; hot.scale.setScalar(.8 + g * 1.6 * pulse); hotL.intensity = 24 * g * pulse * flick;
+      const sOn = g > .3; uSparks.material.opacity = sOn ? flick : 0;
+      if (sOn) { const u = (time * 2.6) % 1; for (let i = 0; i < UN; i++) { const d = uSeed[i]; uPos.set([FX.x + d.x * u * .9, FX.y + d.y * u * .6, FX.z + d.z * u * .9], i * 3); } uGeo.attributes.position.needsUpdate = true; }
+      const cl = sm(tau, FAULT - .9, FAULT); runner.material.opacity = cl > 0 && cl < 1 ? 1 : 0; runner.position.copy(climb.getPointAt(Math.min(.999, cl)));
+      labU.material.opacity = sm(tau, 2.9, 3.5); labH.material.opacity = sm(tau, 3.2, 3.8) * (1 - sm(tau, FAULT - .3, FAULT));
+    },
+    cam(tau, time) {
+      // vor der Schnittkante: oben die Halle, unten das verborgene Kabelnetz; erst runter zum Fehler, dann wieder hoch zum Stillstand
+      const d = sm(tau, 1.8, 4), u = sm(tau, FAULT - .8, FAULT + 1.4), s = Math.sin(time * .13) * .25;
+      return { p: V(lerp(lerp(-6.4, -3.6, d), -6, u) + s, lerp(lerp(1.0, .35, d), 1.4, u), lerp(lerp(7.4, 6.4, d), 7.2, u)), l: V(lerp(lerp(-.6, -1, d), -.5, u), lerp(lerp(-.4, -1.4, d), .2, u), lerp(lerp(-1.5, -1, d), -1.6, u)) };
+    }
+  };
+}
+
+
 
 /* ---------- 03 Das Nervensystem: ein leuchtender Kirschblütenbaum – Äste wie Nervenbahnen, rund 5.000 Blüten als Messpunkte ---------- */
 function stNerven(scene) {
@@ -989,6 +992,7 @@ function stUeberall(scene) {
 export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true; // für den Röntgen-Scan
   const FOG = .032;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(C.navy); scene.fog = new THREE.FogExp2(C.navy, FOG);
   const hemi = new THREE.HemisphereLight(0x5a78c8, 0x05070d, .5); scene.add(hemi); const amb = new THREE.AmbientLight(0x6f8fd0, .15); scene.add(amb);
@@ -996,7 +1000,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const cam = new THREE.PerspectiveCamera(50, 1, .02, 260); scene.add(cam);
   const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   const home = stHome(scene, env);
-  const scenes = [home, ...[stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene, env))];
+  const scenes = [home, ...[stIntro, stUnsichtbar, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene, env))];
   scenes.forEach(s => { if (s.setCam) s.setCam(cam); });
   scenes.forEach(s => { s.group.visible = false; });
   const SC = i => scenes[i + 1];
@@ -1067,11 +1071,11 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
       if (s >= 1) { tr = null; if (queued !== null) { const q = queued; queued = null; begin(q.idx, q.mode); } }
     }
     if (cut > 0) { cut = Math.max(0, cut - dt / .55); veil = Math.max(veil, cut); }
-    if (!tr && cur.fx) { w = Math.max(w, cur.fx.warp); veil = Math.max(veil, cur.fx.veil); fovX += cur.fx.fov; }
+    if (!tr && cur.fx) { w = Math.max(w, cur.fx.warp || 0); veil = Math.max(veil, cur.fx.veil || 0); fovX += cur.fx.fov || 0; }
     mood(mFrom, mTo, mk, time);
     lift += ((curIdx >= 1 ? 1 : 0) - lift) * Math.min(1, dt * 3);
     scene.background.lerp(LIFT_BG, .12 * lift); scene.fog.color.copy(scene.background);
-    hemi.intensity = .5 + .9 * lift; amb.intensity = .15 + .35 * lift; moon.intensity = .8 + .8 * lift; head.intensity = 1.1 * lift;
+    const dimK = 1 - ((cur && cur.fx && cur.fx.dim) || 0) * .8; hemi.intensity = (.5 + .9 * lift) * dimK; amb.intensity = (.15 + .35 * lift) * dimK; moon.intensity = (.8 + .8 * lift) * dimK; head.intensity = 1.1 * lift * dimK;
     const envOn = curIdx >= 1 ? env : null; if (scene.environment !== envOn) scene.environment = envOn; scene.environmentIntensity = .45 * lift;
     // Weiche Bildabstimmung (wie bei Fotos): dunkle Bereiche heller, grelle Lichter sanft abgefangen – Laptop und Handy
     const tm = curIdx >= 1 ? THREE.NeutralToneMapping : THREE.NoToneMapping; if (renderer.toneMapping !== tm) renderer.toneMapping = tm; renderer.toneMappingExposure = 1 + .55 * lift;
