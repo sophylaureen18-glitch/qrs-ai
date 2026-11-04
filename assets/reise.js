@@ -83,7 +83,8 @@ function init() {
 
   /* ---------- Ablauf ---------- */
   function setActive(i) { btns.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
-  function setHash(i) { try { history.replaceState(null, '', i < 0 ? location.pathname : '#station-' + ST[i].id); } catch (e) {} }
+  // Adresszeile bleibt immer sauber (keine Station im Link) – Neuladen startet so immer auf der Startseite
+  function setHash() { try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   function leaveHome() { cardHide(); document.body.classList.add('reise-active'); }
   function backHome() { textOut(); document.body.classList.remove('reise-active', 'reise-diving'); if (engine) { engine.start(); engine.goTo(-1, { mode: 'cut' }); } }
   function go(i, how = 'step') {
@@ -157,8 +158,8 @@ function init() {
   }
   ensure();
   document.addEventListener('visibilitychange', () => { if (!engine) return; if (document.hidden) engine.stop(); else engine.start(); });
-  // Direktlink, z. B. /#station-leitstand
+  // Die Seite startet immer auf der Startseite, auch wenn im Link noch eine Station steht (z. B. /#station-leitstand)
   const fromHash = () => { const h = location.hash.replace('#station-', ''); return ST.findIndex(s => s.id === h); };
-  const di = fromHash(); if (di >= 0) setTimeout(() => go(di, 'jump'), 60);
+  setHash();
   window.addEventListener('hashchange', () => { const k = fromHash(); if (k >= 0) go(k, 'jump'); });
 }
