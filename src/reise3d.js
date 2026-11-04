@@ -347,8 +347,170 @@ function stHome(scene, env) {
 }
 let CAMA = 1.6;
 
+/* ---------- Einleitung: reichere Varianten (Vorschau) ---------- */
+function einKabel(G, env, ecg) {
+  // Im Kabel: gedrehte Kupferlitzen kleiden den Tunnel aus, dazwischen fließt Licht; der Herzschlag leuchtet nach
+  const W = new THREE.Group(); G.add(W);
+  const cu = new THREE.MeshStandardMaterial({ color: 0xb8611c, metalness: .9, roughness: .33, emissive: 0x2a1004, envMap: env || null, envMapIntensity: .9 });
+  const NS = 12, glows = [];
+  for (let k = 0; k < NS; k++) {
+    const pts = []; for (let i = 0; i <= 160; i++) { const t = i / 160, z = lerp(-4, -96, t), a = k / NS * Math.PI * 2 + t * Math.PI * 2 * 7; pts.push(V(Math.cos(a) * 1.18, Math.sin(a) * 1.18, z)); }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    W.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 480, .085, 8, false), cu));
+    if (k % 3 === 0) { const g = new THREE.Mesh(new THREE.TubeGeometry(curve, 480, .02, 5, false), glowMat(k % 2 ? C.violet : C.teal, .0)); g.scale.setScalar(.9); W.add(g); glows.push(g); }
+  }
+  const li = new THREE.PointLight(C.teal, 6, 9, 1.4); li.position.set(0, 0, -44); G.add(li);
+  const li2 = new THREE.PointLight(0xffb070, 3, 7, 1.6); li2.position.set(0, .6, -41); G.add(li2);
+  // Nachleuchten des Herzschlags (Phosphor)
+  const ghosts = [0, 1, 2].map(i => { const l = fatLine(ecg, C.teal, 2.4, 0); l.position.z = -.25 * (i + 1); l.scale.setScalar(1 + .06 * (i + 1)); G.add(l); return l; });
+  return (tau, time, eOn, bp) => {
+    W.rotation.z = time * .25; W.visible = eOn > .01 || tau > 2;
+    glows.forEach((g, i) => { g.material.opacity = eOn * (.35 + .35 * Math.sin(time * 3 + i)); });
+    li.intensity = 4 + 4 * Math.exp(-bp * 4) * eOn;
+    ghosts.forEach((l, i) => { l.material.opacity = eOn * .22 * (1 - i * .3) * (1 - sm(bp, .1 + i * .08, .7)); });
+  };
+}
+function holoCard(G, title, wave, col, icon) {
+  const C2 = new THREE.Group(); G.add(C2);
+  const w = .74, h = .5;
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x06142a, transparent: true, opacity: .55, depthWrite: false })); C2.add(bg);
+  const frame = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .001), V(w / 2, -h / 2, .001), V(w / 2, h / 2, .001), V(-w / 2, h / 2, .001)]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .8 })); C2.add(frame);
+  const ic = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(icon.map(p => V(p[0] * .1 - w / 2 + .1, p[1] * .1 + h / 2 - .12, .002))), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .9 })); C2.add(ic);
+  const N = 90, pts = []; for (let i = 0; i < N; i++) { const u = i / (N - 1); pts.push(-w / 2 + .06 + u * (w - .12), -.06 + wave(u) * .14, .003); }
+  const wl = fatLine(pts, col, 2.2, .95); C2.add(wl);
+  const lb = label(title, { accent: '#' + new THREE.Color(col).getHexString(), size: .5 }); lb.position.set(.08, h / 2 - .1, .004); lb.material.opacity = 1; C2.add(lb);
+  return { g: C2, mats: [bg.material, frame.material, ic.material, wl.material, lb.material], base: [.55, .8, .9, .95, 1] };
+}
+function einSignaturen(G) {
+  // Jedes Gerät hat seine eigene Signatur: vier schwebende Karten mit typischer Stromkurve
+  const gq = (u, s) => Math.exp(-(u * u) / (2 * s * s)), S = Math.sin, P2 = Math.PI * 2;
+  const pump = [[0,0],[1,0],[1,0],[1,1],[1,1],[0,1],[0,1],[0,0],[.3,.5],[.7,.5]];
+  const server = [[0,0],[1,0],[1,0],[1,.4],[1,.4],[0,.4],[0,.4],[0,0],[0,.6],[1,.6],[1,.6],[1,1],[1,1],[0,1],[0,1],[0,.6]];
+  const lamp = [[.5,1],[.2,.6],[.2,.6],[.5,.3],[.5,.3],[.8,.6],[.8,.6],[.5,1],[.4,.2],[.6,.2],[.42,.05],[.58,.05]];
+  const plug = [[.3,0],[.3,.6],[.7,0],[.7,.6],[.15,.6],[.85,.6],[.15,.6],[.15,1],[.85,.6],[.85,1],[.15,1],[.85,1]];
+  const cards = [
+    holoCard(G, 'Pumpe', u => .8 * S(u * P2 * 2) + .25 * S(u * P2 * 6), C.teal, pump),
+    holoCard(G, 'Server', u => { const ph = (u * 2) % 1; return 1.4 * (gq(ph - .25, .03) - gq(ph - .75, .03)); }, C.volt, server),
+    holoCard(G, 'Licht', u => { const v = S(u * P2 * 2); return Math.abs(v) > .55 ? Math.sign(v) * .9 : v * .2; }, C.amber, lamp),
+    holoCard(G, 'Ladesäule', u => Math.max(-.7, Math.min(.7, 1.3 * S(u * P2 * 2))), C.lav, plug)
+  ];
+  const slots = [[-.78, .52], [.78, .52], [-.78, -.55], [.78, -.55]];
+  return (tau, time, eOn) => {
+    cards.forEach((c, i) => {
+      const k = sm(tau, 3.2 + i * .35, 4.2 + i * .35);
+      c.g.position.set(slots[i][0] * (1 + (1 - k) * .4), slots[i][1] + Math.sin(time * .8 + i) * .04, -45.2 - i * .15 + (1 - k) * -3);
+      c.g.rotation.y = -slots[i][0] * .35; c.g.rotation.x = slots[i][1] * .25;
+      c.mats.forEach((m, j) => { m.opacity = c.base[j] * k * eOn; });
+    });
+  };
+}
+function einOszi(G, ecg) {
+  // Schwebender Messbildschirm: Gitter, drei Phasen, Spektrum-Balken und Messwerte, Herzschlag mit Nachleuchten
+  const Z = -46.4, w = 2.5, h = 1.4, O = new THREE.Group(); O.position.set(0, .05, Z); G.add(O);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x041226, transparent: true, opacity: .55, depthWrite: false })); O.add(panel);
+  const gp = []; for (let i = 0; i <= 10; i++) { const x = -w / 2 + i * w / 10; gp.push(x, -h / 2, .002, x, h / 2, .002); } for (let j = 0; j <= 6; j++) { const y = -h / 2 + j * h / 6; gp.push(-w / 2, y, .002, w / 2, y, .002); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+  const grid = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1f4f7a, transparent: true, opacity: .6 })); O.add(grid);
+  const bez = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .003), V(w / 2, -h / 2, .003), V(w / 2, h / 2, .003), V(-w / 2, h / 2, .003)]), new THREE.LineBasicMaterial({ color: C.teal, transparent: true, opacity: .9 })); O.add(bez);
+  const N = 160, phases = [C.teal, C.volt, C.lav].map(c => { const l = fatLine(new Array(N * 3).fill(0), c, 1.6, .5); l.position.z = .004; O.add(l); return l; });
+  const arr = new Float32Array(N * 3);
+  const NB = 18, bars = []; for (let i = 0; i < NB; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.075, 1), glowMat(i % 3 === 0 ? C.amber : C.cyan, .7)); b.position.set(-w / 2 + .18 + i * (w - .36) / (NB - 1), -h / 2 - .2, 0); O.add(b); bars.push(b); }
+  const ghost = fatLine(ecg, C.cyan, 2, 0); ghost.position.z = .02; G.add(ghost);
+  const lbs = [['230 V', -1.66, .42], ['50,0 Hz', -1.66, .12], ['cos φ 0,98', 1.66, .42], ['THD 2,1 %', 1.66, .12]].map(([t, x, y]) => { const l = label(t, { size: .62 }); l.position.set(x, y, Z + .3); G.add(l); return l; });
+  const live = label('Signatur erkannt', { accent: '#34e07a', size: .62 }); live.position.set(0, -1.05, Z + .3); G.add(live);
+  return (tau, time, eOn, bp) => {
+    const on = eOn; O.visible = on > .01;
+    [panel.material, grid.material, bez.material].forEach((m, i) => { m.opacity = [.55, .6, .9][i] * on; });
+    phases.forEach((l, i) => { for (let k = 0; k < N; k++) { const u = k / (N - 1); arr.set([-w / 2 + u * w, .38 * Math.sin(u * Math.PI * 4 - time * 2 + i * 2 * Math.PI / 3), 0], k * 3); } l.geometry.setPositions(arr); l.material.opacity = .45 * on; });
+    bars.forEach((b, i) => { const hgt = .04 + .26 * Math.abs(Math.sin(time * 2.1 + i * .9)) * Math.exp(-i * .12) + (i === 2 ? .2 : 0); b.scale.y = hgt; b.position.y = -h / 2 - .1 - .0 + hgt / 2 - .14; b.material.opacity = .75 * on; });
+    ghost.material.opacity = on * .25 * (1 - sm(bp, .05, .6));
+    lbs.forEach((l, i) => { l.material.opacity = on * sm(tau, 3.6 + i * .2, 4.2 + i * .2); });
+    live.material.opacity = on * sm(tau, 5, 5.6) * (.7 + .3 * Math.sin(time * 3));
+  };
+}
+
+function einKombi(G, env, hide) {
+  // Kombination: im Kabel (dunkle Kupferlitzen), Messbildschirm in der Mitte, Gerätekarten ringsum.
+  // Der Bildschirm zeichnet nacheinander die Signatur eines Geräts; die passende Karte leuchtet auf: „Signatur erkannt“.
+  const W = new THREE.Group(); G.add(W);
+  const cu = new THREE.MeshStandardMaterial({ color: 0x5e2e0e, metalness: .85, roughness: .42, emissive: 0x0a0402, envMap: env || null, envMapIntensity: .3 });
+  for (let k = 0; k < 9; k++) {
+    const pts = []; for (let i = 0; i <= 140; i++) { const t = i / 140, z = lerp(-4, -96, t), a = k / 9 * Math.PI * 2 + t * Math.PI * 2 * 6; pts.push(V(Math.cos(a) * 1.22, Math.sin(a) * 1.22, z)); }
+    W.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 420, .06, 8, false), cu));
+  }
+  const li = new THREE.PointLight(C.teal, 2.2, 8, 1.6); li.position.set(0, 0, -44.5); G.add(li);
+  // Messbildschirm
+  // Ganze Komposition (Bildschirm + Karten) in einer Ebene, damit sie sich sauber verschieben/skalieren lässt:
+  // am Desktop so weit nach rechts, dass sie den Text links nicht berührt, am Handy so groß wie die Breite erlaubt.
+  const K = new THREE.Group(); K.position.set(0, 0, -47.6); G.add(K);
+  const w = 1.95, h = 1.08, O = new THREE.Group(); O.position.set(0, .12, 0); K.add(O);
+  let lay = { s: 1, x: 0 }, lastM = -1e9;
+  function measure() {
+    const Wd = innerWidth, Hd = innerHeight, por = Wd / Hd < .8, f = (por ? .07 : .141) * Hd, hw = 1.9 * f;
+    let L = 22, R = Wd - 22;
+    if (Wd > 820) { const pn = document.querySelector('.rs-panel'), rl = document.querySelector('.reise-rail ol'); if (pn) L = pn.getBoundingClientRect().right + 24; if (rl && rl.offsetWidth) R = rl.getBoundingClientRect().left - 24; }
+    const sc = clamp((R - L) / 2 / hw, .6, por ? 1.7 : 1.2);
+    lay = { s: sc, x: Math.max(0, L - (Wd / 2 - hw * sc)) / f };
+  }
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x031022, transparent: true, opacity: .62, depthWrite: false })); O.add(panel);
+  const gp = []; for (let i = 0; i <= 10; i++) { const x = -w / 2 + i * w / 10; gp.push(x, -h / 2, .002, x, h / 2, .002); } for (let j = 0; j <= 6; j++) { const y = -h / 2 + j * h / 6; gp.push(-w / 2, y, .002, w / 2, y, .002); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+  const grid = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1f4f7a, transparent: true, opacity: .55 })); O.add(grid);
+  const bez = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .003), V(w / 2, -h / 2, .003), V(w / 2, h / 2, .003), V(-w / 2, h / 2, .003)]), new THREE.LineBasicMaterial({ color: C.teal, transparent: true, opacity: .9 })); O.add(bez);
+  const NP = 120, phases = [C.teal, C.volt, C.lav].map(c => { const l = fatLine(new Array(NP * 3).fill(0), c, 1.2, .3); l.position.z = .004; O.add(l); return l; });
+  const pa = new Float32Array(NP * 3);
+  const NB = 16, bars = []; for (let i = 0; i < NB; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.07, 1), glowMat(i % 4 === 1 ? C.amber : C.cyan, .7)); b.position.set(-w / 2 + .15 + i * (w - .3) / (NB - 1), 0, -.01); O.add(b); bars.push(b); }
+  const read = ['230 V', '50,0 Hz', 'THD 2,1 %'].map(t => { const l = label(t, { size: .42 }); O.add(l); return l; });
+  { const gap = .08, tot = read.reduce((a, l) => a + l.scale.x, 0) + gap * (read.length - 1); let x = -tot / 2; read.forEach(l => { l.position.set(x + l.scale.x / 2, h / 2 + .13, .01); x += l.scale.x + gap; }); }
+  // Geräte und ihre Signaturen
+  const gq = (u, sg) => Math.exp(-(u * u) / (2 * sg * sg)), S = Math.sin, P2 = Math.PI * 2;
+  const DEV = [
+    { n: 'Pumpe', c: C.teal, f: u => .8 * S(u * P2 * 2) + .25 * S(u * P2 * 6), icon: [[0,0],[1,0],[1,0],[1,1],[1,1],[0,1],[0,1],[0,0],[.3,.5],[.7,.5]] },
+    { n: 'Server', c: C.volt, f: u => { const ph = (u * 2) % 1; return 1.3 * (gq(ph - .25, .035) - gq(ph - .75, .035)); }, icon: [[0,0],[1,0],[1,0],[1,.4],[1,.4],[0,.4],[0,.4],[0,0],[0,.6],[1,.6],[1,.6],[1,1],[1,1],[0,1],[0,1],[0,.6]] },
+    { n: 'Licht', c: C.amber, f: u => { const v = S(u * P2 * 2); return Math.abs(v) > .55 ? Math.sign(v) * .9 : v * .2; }, icon: [[.5,1],[.2,.6],[.2,.6],[.5,.3],[.5,.3],[.8,.6],[.8,.6],[.5,1],[.4,.2],[.6,.2],[.42,.05],[.58,.05]] },
+    { n: 'Ladesäule', c: C.lav, f: u => Math.max(-.7, Math.min(.7, 1.3 * S(u * P2 * 2))), icon: [[.3,0],[.3,.6],[.7,0],[.7,.6],[.15,.6],[.85,.6],[.15,.6],[.15,1],[.85,.6],[.85,1],[.15,1],[.85,1]] }
+  ];
+  const cards = DEV.map(d => holoCard(G, d.n, d.f, d.c, d.icon));
+  const slots = [[-1.48, .48], [1.48, .48], [-1.48, -.24], [1.48, -.24]];
+  cards.forEach(c => { K.add(c.g); c.g.scale.setScalar(.9); });
+  const NT = 140, trace = fatLine(new Array(NT * 3).fill(0), C.cyan, 3, 1); trace.position.z = .012; O.add(trace);
+  const traceGlow = fatLine(new Array(NT * 3).fill(0), C.cyan, 9, .2); traceGlow.material.blending = THREE.AdditiveBlending; traceGlow.position.z = .011; O.add(traceGlow);
+  const ghost = fatLine(new Array(NT * 3).fill(0), C.cyan, 2, .2); ghost.position.z = .008; O.add(ghost);
+  const busy = label('Signatur wird analysiert …', { accent: '#3ee0d2', size: .5 }); busy.position.set(0, -h / 2 - .17, .02); O.add(busy);
+  const found = DEV.map(d => { const l = label('Signatur erkannt: ' + d.n, { accent: '#34e07a', size: .5 }); l.position.set(0, -h / 2 - .17, .02); O.add(l); return l; });
+  const tA = new Float32Array(NT * 3); let cur = -1, prev = -1;
+  function setTrace(i, line) { const d = DEV[i]; for (let k = 0; k < NT; k++) { const u = k / (NT - 1); tA.set([-w / 2 + .08 + u * (w - .16), d.f(u) * h * .3 - .04, 0], k * 3); } line.geometry.setPositions(tA); }
+  // Messbildschirm und Karten liegen wie ein HUD über den Kupferlitzen (keine Litze schneidet durchs Bild)
+  K.traverse(o => { if (!o.material || o.isSprite) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.depthTest = false; m.depthWrite = false; }); o.renderOrder = o === panel ? 6 : Math.max(o.renderOrder, 7); });
+  const STEP = 3.4;
+  return (tau, time, eOn) => {
+    hide.forEach(o => { o.visible = false; });
+    const on = eOn; W.rotation.z = time * .12; O.visible = on > .01;
+    const now = performance.now(); if (now - lastM > 1000) { lastM = now; measure(); } K.position.x = lay.x; K.scale.setScalar(lay.s);
+    [panel.material, grid.material, bez.material].forEach((m, i) => { m.opacity = [.62, .55, .9][i] * on; });
+    phases.forEach((l, i) => { for (let k = 0; k < NP; k++) { const u = k / (NP - 1); pa.set([-w / 2 + u * w, .3 * S(u * Math.PI * 4 - time * 2 + i * 2 * Math.PI / 3), 0], k * 3); } l.geometry.setPositions(pa); l.material.opacity = .22 * on; });
+    bars.forEach((b, i) => { const hg = .03 + .2 * Math.abs(S(time * 2.1 + i * .9)) * Math.exp(-i * .1); b.scale.y = hg; b.position.y = -h / 2 + hg / 2 + .02; b.material.opacity = .45 * on; });
+    read.forEach((l, i) => { l.material.opacity = on * sm(tau, 3.4 + i * .15, 4 + i * .15); });
+    // Erkennungs-Zyklus
+    const ph = Math.max(0, time) / STEP, idx = Math.floor(ph) % DEV.length, f = ph % 1;
+    if (idx !== cur) { prev = cur; cur = idx; setTrace(cur, trace); setTrace(cur, traceGlow); if (prev >= 0) setTrace(prev, ghost); trace.material.color.setHex(DEV[cur].c); traceGlow.material.color.setHex(DEV[cur].c); }
+    const cnt = Math.max(1, Math.floor((NT - 1) * sm(f, .02, .4)));
+    trace.geometry.instanceCount = cnt; traceGlow.geometry.instanceCount = cnt;
+    trace.material.opacity = on * (1 - sm(f, .9, 1)); traceGlow.material.opacity = on * .3 * (1 - sm(f, .9, 1)); ghost.material.opacity = on * .18 * (1 - sm(f, 0, .4));
+    busy.material.opacity = on * sm(f, .03, .1) * (1 - sm(f, .33, .39));
+    found.forEach((l, i) => { l.material.opacity = i === cur ? on * sm(f, .4, .48) * (1 - sm(f, .93, 1)) : 0; });
+    cards.forEach((c, i) => {
+      const k = sm(tau, 3.2 + i * .3, 4.1 + i * .3), act = i === cur ? sm(f, .36, .48) * (1 - sm(f, .93, 1)) : 0;
+      c.g.position.set(slots[i][0], slots[i][1] + S(time * .8 + i) * .025, .3 - (1 - k) * 2);
+      c.g.rotation.y = -Math.sign(slots[i][0]) * .3; c.g.rotation.x = (slots[i][1] - .12) * .25; c.g.scale.setScalar(.9 * (1 + .12 * act));
+      c.mats.forEach((m, j) => { m.opacity = c.base[j] * k * on * (.5 + .5 * act); });
+    });
+    li.intensity = 2.2 * on;
+  };
+}
+
 /* ---------- 00 Einleitung: in die Pulsader hineingezogen, dann mitten im Strom ---------- */
-function stIntro(scene) {
+function stIntro(scene, env) {
   const G = new THREE.Group(); scene.add(G);
   const N = 520, strands = [], cols = [C.teal, C.volt, C.lav];
   for (let i = 0; i < 3; i++) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); const pts = new THREE.Points(geo, pointsMat(cols[i], i === 0 ? .16 : .12, i === 0 ? 1 : .8)); G.add(pts); strands.push(pts); }
@@ -364,6 +526,10 @@ function stIntro(scene) {
   const gq = (u, s) => Math.exp(-(u * u) / (2 * s * s));
   const ecg = []; const NE = 180; for (let i = 0; i < NE; i++) { const u = -12 + 24 * i / (NE - 1); const y = .42 * (-.22 * gq(u + 2.3, .9) + gq(u, .75) - .36 * gq(u - 2.1, .95)) + .07 * gq(u + 7.5, 1.3) + .12 * gq(u - 7.2, 1.7); ecg.push(-1.12 + 2.24 * i / (NE - 1), y - .05, -46); }
   const ecgLine = fatLine(ecg, C.teal, 3.2, 0); G.add(ecgLine); const ecgGlow = fatLine(ecg, C.cyan, 9, 0); ecgGlow.material.blending = THREE.AdditiveBlending; G.add(ecgGlow);
+  // Varianten der Einleitung (Vorschau): ?ein=kabel | signaturen | oszi
+  let EIN = 'basis'; try { EIN = new URLSearchParams(location.search).get('ein') || 'basis'; } catch (e) {}
+  const extra = [];
+  if (EIN === 'kabel') extra.push(einKabel(G, env, ecg)); if (EIN === 'signaturen') extra.push(einSignaturen(G)); if (EIN === 'oszi') extra.push(einOszi(G, ecg)); if (EIN === 'kombi') extra.push(einKombi(G, env, [ecgLine, ecgGlow]));
   const FORK = -6, DIVE = 3.2;
   function sp(i, u, t, time) {
     const z = lerp(26, -40, u), ph = i * 2 * Math.PI / 3;
@@ -388,6 +554,7 @@ function stIntro(scene) {
       const cnt = Math.max(1, Math.floor(n * sm(bp, 0, .62)));
       ecgLine.geometry.instanceCount = cnt; ecgGlow.geometry.instanceCount = cnt;
       const fadeOut = 1 - sm(bp, .8, 1); ecgLine.material.opacity = eOn * fadeOut; ecgGlow.material.opacity = eOn * .22 * fadeOut;
+      extra.forEach(f => f(tau, time, eOn, bp));
     },
     cam(tau, time) {
       const t = clamp(tau / DIVE, 0, 1), loop = sm(tau, DIVE, DIVE + 1.5);
