@@ -859,17 +859,17 @@ function fwWorld(scene) {
   return W;
 }
 const CAM4 = (tau, time) => { const e = sm(tau, 0, 4), s = Math.sin(time * .1) * .3; return { p: V(lerp(-2.4, -.8, e) + s, lerp(6.2, 5.4, e), lerp(15.5, 13.2, e)), l: V(lerp(1.2, 1.5, e), lerp(2.2, 2.2, e), -1) }; };
-const CAM5 = (tau, time, cont) => { const z0 = cont ? 1 : sm(tau, 0, 2), e = sm(tau, 5.2, 6.4); const a = V(lerp(-.8, -1.4, z0), lerp(5.4, 3.8, z0), lerp(13.2, 8.2, z0)), la = V(lerp(1.5, .5, z0), lerp(2.2, 2.5, z0), lerp(-1, 0, z0)); return { p: a.lerp(V(8.4, 5.6, 11), e), l: la.lerp(V(11, 1.2, -1.2), e) }; };
+const CAM5 = (tau, time, cont) => { const z0 = cont ? 1 : sm(tau, 0, 1.4), e = sm(tau, 2.6, 3.7); const a = V(lerp(-.8, -1.4, z0), lerp(5.4, 3.8, z0), lerp(13.2, 8.2, z0)), la = V(lerp(1.5, .5, z0), lerp(2.2, 2.5, z0), lerp(-1, 0, z0)); return { p: a.lerp(V(8.4, 5.6, 11), e), l: la.lerp(V(11, 1.2, -1.2), e) }; };
 function fwPair(W, ov) {
   const s4 = { group: W.G, update(tau, time, dt = .016) { W.update(time, 0); W.bearing(0, time); ov.u4(tau, time, dt); }, cam: CAM4, setCam(c) { ov.cam = c; } };
-  const s5 = { group: W.G, update(tau, time, dt = .016) { const fault = sm(tau, 6.2, 6.6); W.update(time, fault); W.bearing(sm(tau, 3.4, 4.6), time); ov.u5(tau, time, dt, fault); }, cam(tau, time) { return CAM5(tau, time, this.cont); }, setCam(c) { ov.cam = c; } };
+  const s5 = { group: W.G, update(tau, time, dt = .016) { const fault = sm(tau, 3.4, 3.7); W.update(time, fault); W.bearing(sm(tau, 1, 2), time); ov.u5(tau, time, dt, fault); }, cam(tau, time) { return CAM5(tau, time, this.cont); }, setCam(c) { ov.cam = c; } };
   return [s4, s5];
 }
 function fwLabels(W) {
   const lb = label('Lager tauschen', { accent: '#ffb347' }); W.G.add(lb);
   const lc = label('Ladepunkt 2 gesperrt', { accent: '#ff4d5e' }); lc.position.set(11, 4.15, -1.2); W.G.add(lc);
   const lr = label('Rest läuft weiter', { accent: '#34e07a', size: .8 }); lr.position.set(13.5, 4.05, -1.2); W.G.add(lr);
-  return (tau) => { lb.position.copy(W.P.bearing.position).add(V(0, .75, 0)); lb.material.opacity = sm(tau, 4.4, 4.9); lc.material.opacity = sm(tau, 6.6, 7.1); lr.material.opacity = sm(tau, 7.2, 7.7); };
+  return (tau) => { lb.position.copy(W.P.bearing.position).add(V(0, .75, 0)); lb.material.opacity = sm(tau, 1.8, 2.2); lc.material.opacity = sm(tau, 3.7, 4.1); lr.material.opacity = sm(tau, 4.1, 4.5); };
 }
 
 /* --- Schrift bleibt lesbar: was gerade hinter dem Textfeld liegt, wird fast ganz ausgeblendet --- */
@@ -908,7 +908,7 @@ function ovHeart(W) {
     },
     u5(tau, time, dt, fault) {
       labS.material.opacity = 1 - sm(tau, .2, .8);
-      strips.forEach((s, i) => { if (ov.cam) s.h.quaternion.copy(ov.cam.quaternion); const irr = i === W.PUMP ? sm(tau, .8, 2.6) : 0, flat = i === W.CH2 ? sm(tau, 6.4, 7) : 0;
+      strips.forEach((s, i) => { if (ov.cam) s.h.quaternion.copy(ov.cam.quaternion); const irr = i === W.PUMP ? sm(tau, .2, 1) : 0, flat = i === W.CH2 ? sm(tau, 3.5, 4) : 0;
         const v = fade(s, time, dt); s.fr.material.opacity = .5 * v; draw(s.live, time * .9 + s.ph, irr, flat); draw(s.tpl, time * .9 + s.ph, 0, 0); s.tpl.computeLineDistances(); s.tpl.material.opacity = .6 * v; s.live.material.opacity = v; s.l.material.opacity = v;
         s.live.material.color.setHex(i === W.CH2 && fault > .5 ? C.alarm : irr > .3 ? C.amber : C.teal); });
       lbl(tau);
