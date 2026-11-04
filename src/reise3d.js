@@ -10,7 +10,6 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
@@ -75,41 +74,7 @@ function ground(parent, size = 140) {
   const gh = new THREE.GridHelper(size, size / 2, C.volt, C.volt); gh.material.transparent = true; gh.material.opacity = .05; gh.position.y = .01; parent.add(gh); return g;
 }
 
-/* ---------- Hintergrund-Motive der Startseite (Vorschau) ---------- */
-function bgMasten(G) {
-  // Hochspannungsmasten als feine Silhouetten am Horizont, Leitungen, rote Warnlichter, Stadtlichter
-  const pos = [], tops = [], col = 0x22365c;
-  function tower(x, z, h, rot = 0) {
-    const c = Math.cos(rot), s = Math.sin(rot), P = (px, py, pz) => [x + px * c - pz * s, py, z + px * s + pz * c];
-    const yb = -1.46, w0 = h * .16, w1 = h * .04, L = (a, b) => pos.push(...P(...a), ...P(...b));
-    const lvl = [0, .35, .6, .78, 1].map(t => [yb + t * h, lerp(w0, w1, t)]);
-    for (let i = 0; i < lvl.length - 1; i++) { const [y0, a] = lvl[i], [y1, b] = lvl[i + 1];
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) L([sx * a, y0, sz * a], [sx * b, y1, sz * b]);
-      L([-a, y0, -a], [b, y1, -b]); L([a, y0, -a], [-b, y1, -b]); L([-a, y0, a], [-b, y1, -a * 0 - b]); }
-    for (const [ty, aw] of [[yb + h * .62, h * .34], [yb + h * .8, h * .26]]) { L([-aw, ty, 0], [aw, ty, 0]); L([-aw, ty, 0], [-w1 * 2, ty + h * .08, 0]); L([aw, ty, 0], [w1 * 2, ty + h * .08, 0]); tops.push([P(-aw, ty, 0), P(aw, ty, 0)]); }
-    L([0, yb + h, 0], [0, yb + h * 1.08, 0]);
-    return P(0, yb + h * 1.08, 0);
-  }
-  const lights = [], rows = [];
-  for (let i = -3; i <= 3; i++) { const t = tower(i * 24 + 6, -58 - Math.abs(i) * 4, 9 + (i % 2) * .8); lights.push(t); }
-  for (let i = 0; i < 6; i++) { const t = tower(28 + i * 14, -26 - i * 20, 7.5 - i * .3, .5); lights.push(t); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .9, fog: false })); G.add(lines);
-  // Leitungen mit Durchhang zwischen benachbarten Masten
-  const wp = [];
-  function wire(a, b) { const n = 18; for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n; const f = t => [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - Math.sin(Math.PI * t) * 1.4, lerp(a[2], b[2], t)]; wp.push(...f(t0), ...f(t1)); } }
-  for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) { const A = tops[i * 2 + (k >> 1)], B = tops[(i + 1) * 2 + (k >> 1)]; wire(A[k & 1], B[k & 1]); }
-  for (let i = 7; i < 12; i++) for (let k = 0; k < 4; k++) { const A = tops[i * 2 + (k >> 1)], B = tops[(i + 1) * 2 + (k >> 1)]; wire(A[k & 1], B[k & 1]); }
-  const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
-  G.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1a2a48, transparent: true, opacity: .75, fog: false })));
-  const red = lights.map(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: C.alarm, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.position.set(...p); s.scale.set(1.1, 1.1, 1); G.add(s); return s; });
-  // Stadtlichter weit hinten
-  const CN = 420, cp = new Float32Array(CN * 3), cc = new Float32Array(CN * 3), warm = new THREE.Color(C.lamp), ice = new THREE.Color(C.ice);
-  for (let i = 0; i < CN; i++) { const x = (Math.random() - .5) * 220, z = -95 - Math.random() * 25; cp.set([x, -1.4 + Math.pow(Math.random(), 3) * 3.2, z], i * 3); const c = Math.random() < .7 ? warm : ice; cc.set([c.r, c.g, c.b], i * 3); }
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
-  const city = new THREE.Points(cg, pointsMat(0xffffff, .22, .55)); city.material.vertexColors = true; city.material.fog = false; G.add(city);
-  return time => red.forEach((s, i) => { s.material.opacity = .25 + .75 * Math.pow(.5 + .5 * Math.sin(time * 2.2 + i * 1.3), 6); });
-}
+/* ---------- Hintergrund der Startseite: leuchtende Platine + Messgitter ---------- */
 function bgPlatine(G) {
   // Der Boden als Leiterplatte: feine Leiterbahnen mit 45°-Knicken, Lötaugen, Lichtpulse laufen zu den Kabeln
   const yb = -1.445, paths = [], pads = [];
@@ -219,17 +184,9 @@ function stHome(scene, env) {
       }`
   }));
   sky.renderOrder = -10; G.add(sky);
-  let HG = 'mix'; try { HG = new URLSearchParams(location.search).get('hg') || 'mix'; } catch (e) {} // mix = Platine + Messgitter
   const bgAnim = [];
   const self0 = { ptr: { on: 0, x: 0, y: 0, taps: [] } };
-  if (HG === 'masten') bgAnim.push(bgMasten(G)); if (HG === 'platine' || HG === 'mix') bgAnim.push(bgPlatine(G)); if (HG === 'gitter' || HG === 'mix') bgAnim.push(bgGitter(G));
-  let mirror = null;
-  if (HG === 'nacht' && Math.min(window.innerWidth, window.innerHeight) >= 600) {
-    mirror = new Reflector(new THREE.PlaneGeometry(160, 160), { clipBias: .003, textureWidth: 1024, textureHeight: 1024, color: 0x7f8db0 });
-    mirror.rotation.x = -Math.PI / 2; mirror.position.y = -1.47; G.add(mirror);
-    const dim = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshBasicMaterial({ color: 0x040a16, transparent: true, opacity: .64, depthWrite: false }));
-    dim.rotation.x = -Math.PI / 2; dim.position.y = -1.465; G.add(dim);
-  }
+  bgAnim.push(bgPlatine(G)); bgAnim.push(bgGitter(G));
   const DN = 320, dPos = new Float32Array(DN * 3), dCol = new Float32Array(DN * 3), dSeed = [], dPal = [C.teal, C.ice, C.lav, C.volt, C.cyan].map(h => new THREE.Color(h));
   for (let i = 0; i < DN; i++) { dSeed.push([Math.random() * 30 - 15, Math.random() * 7 - 1.3, -Math.random() * 34 + 5, Math.random() * Math.PI * 2, .04 + Math.random() * .12]); const c = dPal[i % 5]; dCol.set([c.r, c.g, c.b], i * 3); }
   const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3)); dGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
@@ -347,29 +304,7 @@ function stHome(scene, env) {
 }
 let CAMA = 1.6;
 
-/* ---------- Einleitung: reichere Varianten (Vorschau) ---------- */
-function einKabel(G, env, ecg) {
-  // Im Kabel: gedrehte Kupferlitzen kleiden den Tunnel aus, dazwischen fließt Licht; der Herzschlag leuchtet nach
-  const W = new THREE.Group(); G.add(W);
-  const cu = new THREE.MeshStandardMaterial({ color: 0xb8611c, metalness: .9, roughness: .33, emissive: 0x2a1004, envMap: env || null, envMapIntensity: .9 });
-  const NS = 12, glows = [];
-  for (let k = 0; k < NS; k++) {
-    const pts = []; for (let i = 0; i <= 160; i++) { const t = i / 160, z = lerp(-4, -96, t), a = k / NS * Math.PI * 2 + t * Math.PI * 2 * 7; pts.push(V(Math.cos(a) * 1.18, Math.sin(a) * 1.18, z)); }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    W.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 480, .085, 8, false), cu));
-    if (k % 3 === 0) { const g = new THREE.Mesh(new THREE.TubeGeometry(curve, 480, .02, 5, false), glowMat(k % 2 ? C.violet : C.teal, .0)); g.scale.setScalar(.9); W.add(g); glows.push(g); }
-  }
-  const li = new THREE.PointLight(C.teal, 6, 9, 1.4); li.position.set(0, 0, -44); G.add(li);
-  const li2 = new THREE.PointLight(0xffb070, 3, 7, 1.6); li2.position.set(0, .6, -41); G.add(li2);
-  // Nachleuchten des Herzschlags (Phosphor)
-  const ghosts = [0, 1, 2].map(i => { const l = fatLine(ecg, C.teal, 2.4, 0); l.position.z = -.25 * (i + 1); l.scale.setScalar(1 + .06 * (i + 1)); G.add(l); return l; });
-  return (tau, time, eOn, bp) => {
-    W.rotation.z = time * .25; W.visible = eOn > .01 || tau > 2;
-    glows.forEach((g, i) => { g.material.opacity = eOn * (.35 + .35 * Math.sin(time * 3 + i)); });
-    li.intensity = 4 + 4 * Math.exp(-bp * 4) * eOn;
-    ghosts.forEach((l, i) => { l.material.opacity = eOn * .22 * (1 - i * .3) * (1 - sm(bp, .1 + i * .08, .7)); });
-  };
-}
+/* ---------- Einleitung: Gerätekarten und Messbildschirm ---------- */
 function holoCard(G, title, wave, col, icon) {
   const C2 = new THREE.Group(); G.add(C2);
   const w = .74, h = .5;
@@ -380,53 +315,6 @@ function holoCard(G, title, wave, col, icon) {
   const wl = fatLine(pts, col, 2.2, .95); C2.add(wl);
   const lb = label(title, { accent: '#' + new THREE.Color(col).getHexString(), size: .5 }); lb.position.set(.08, h / 2 - .1, .004); lb.material.opacity = 1; C2.add(lb);
   return { g: C2, mats: [bg.material, frame.material, ic.material, wl.material, lb.material], base: [.55, .8, .9, .95, 1] };
-}
-function einSignaturen(G) {
-  // Jedes Gerät hat seine eigene Signatur: vier schwebende Karten mit typischer Stromkurve
-  const gq = (u, s) => Math.exp(-(u * u) / (2 * s * s)), S = Math.sin, P2 = Math.PI * 2;
-  const pump = [[0,0],[1,0],[1,0],[1,1],[1,1],[0,1],[0,1],[0,0],[.3,.5],[.7,.5]];
-  const server = [[0,0],[1,0],[1,0],[1,.4],[1,.4],[0,.4],[0,.4],[0,0],[0,.6],[1,.6],[1,.6],[1,1],[1,1],[0,1],[0,1],[0,.6]];
-  const lamp = [[.5,1],[.2,.6],[.2,.6],[.5,.3],[.5,.3],[.8,.6],[.8,.6],[.5,1],[.4,.2],[.6,.2],[.42,.05],[.58,.05]];
-  const plug = [[.3,0],[.3,.6],[.7,0],[.7,.6],[.15,.6],[.85,.6],[.15,.6],[.15,1],[.85,.6],[.85,1],[.15,1],[.85,1]];
-  const cards = [
-    holoCard(G, 'Pumpe', u => .8 * S(u * P2 * 2) + .25 * S(u * P2 * 6), C.teal, pump),
-    holoCard(G, 'Server', u => { const ph = (u * 2) % 1; return 1.4 * (gq(ph - .25, .03) - gq(ph - .75, .03)); }, C.volt, server),
-    holoCard(G, 'Licht', u => { const v = S(u * P2 * 2); return Math.abs(v) > .55 ? Math.sign(v) * .9 : v * .2; }, C.amber, lamp),
-    holoCard(G, 'Ladesäule', u => Math.max(-.7, Math.min(.7, 1.3 * S(u * P2 * 2))), C.lav, plug)
-  ];
-  const slots = [[-.78, .52], [.78, .52], [-.78, -.55], [.78, -.55]];
-  return (tau, time, eOn) => {
-    cards.forEach((c, i) => {
-      const k = sm(tau, 3.2 + i * .35, 4.2 + i * .35);
-      c.g.position.set(slots[i][0] * (1 + (1 - k) * .4), slots[i][1] + Math.sin(time * .8 + i) * .04, -45.2 - i * .15 + (1 - k) * -3);
-      c.g.rotation.y = -slots[i][0] * .35; c.g.rotation.x = slots[i][1] * .25;
-      c.mats.forEach((m, j) => { m.opacity = c.base[j] * k * eOn; });
-    });
-  };
-}
-function einOszi(G, ecg) {
-  // Schwebender Messbildschirm: Gitter, drei Phasen, Spektrum-Balken und Messwerte, Herzschlag mit Nachleuchten
-  const Z = -46.4, w = 2.5, h = 1.4, O = new THREE.Group(); O.position.set(0, .05, Z); G.add(O);
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x041226, transparent: true, opacity: .55, depthWrite: false })); O.add(panel);
-  const gp = []; for (let i = 0; i <= 10; i++) { const x = -w / 2 + i * w / 10; gp.push(x, -h / 2, .002, x, h / 2, .002); } for (let j = 0; j <= 6; j++) { const y = -h / 2 + j * h / 6; gp.push(-w / 2, y, .002, w / 2, y, .002); }
-  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
-  const grid = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1f4f7a, transparent: true, opacity: .6 })); O.add(grid);
-  const bez = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .003), V(w / 2, -h / 2, .003), V(w / 2, h / 2, .003), V(-w / 2, h / 2, .003)]), new THREE.LineBasicMaterial({ color: C.teal, transparent: true, opacity: .9 })); O.add(bez);
-  const N = 160, phases = [C.teal, C.volt, C.lav].map(c => { const l = fatLine(new Array(N * 3).fill(0), c, 1.6, .5); l.position.z = .004; O.add(l); return l; });
-  const arr = new Float32Array(N * 3);
-  const NB = 18, bars = []; for (let i = 0; i < NB; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.075, 1), glowMat(i % 3 === 0 ? C.amber : C.cyan, .7)); b.position.set(-w / 2 + .18 + i * (w - .36) / (NB - 1), -h / 2 - .2, 0); O.add(b); bars.push(b); }
-  const ghost = fatLine(ecg, C.cyan, 2, 0); ghost.position.z = .02; G.add(ghost);
-  const lbs = [['230 V', -1.66, .42], ['50,0 Hz', -1.66, .12], ['cos φ 0,98', 1.66, .42], ['THD 2,1 %', 1.66, .12]].map(([t, x, y]) => { const l = label(t, { size: .62 }); l.position.set(x, y, Z + .3); G.add(l); return l; });
-  const live = label('Signatur erkannt', { accent: '#34e07a', size: .62 }); live.position.set(0, -1.05, Z + .3); G.add(live);
-  return (tau, time, eOn, bp) => {
-    const on = eOn; O.visible = on > .01;
-    [panel.material, grid.material, bez.material].forEach((m, i) => { m.opacity = [.55, .6, .9][i] * on; });
-    phases.forEach((l, i) => { for (let k = 0; k < N; k++) { const u = k / (N - 1); arr.set([-w / 2 + u * w, .38 * Math.sin(u * Math.PI * 4 - time * 2 + i * 2 * Math.PI / 3), 0], k * 3); } l.geometry.setPositions(arr); l.material.opacity = .45 * on; });
-    bars.forEach((b, i) => { const hgt = .04 + .26 * Math.abs(Math.sin(time * 2.1 + i * .9)) * Math.exp(-i * .12) + (i === 2 ? .2 : 0); b.scale.y = hgt; b.position.y = -h / 2 - .1 - .0 + hgt / 2 - .14; b.material.opacity = .75 * on; });
-    ghost.material.opacity = on * .25 * (1 - sm(bp, .05, .6));
-    lbs.forEach((l, i) => { l.material.opacity = on * sm(tau, 3.6 + i * .2, 4.2 + i * .2); });
-    live.material.opacity = on * sm(tau, 5, 5.6) * (.7 + .3 * Math.sin(time * 3));
-  };
 }
 
 function einKombi(G, env, hide) {
@@ -526,10 +414,8 @@ function stIntro(scene, env) {
   const gq = (u, s) => Math.exp(-(u * u) / (2 * s * s));
   const ecg = []; const NE = 180; for (let i = 0; i < NE; i++) { const u = -12 + 24 * i / (NE - 1); const y = .42 * (-.22 * gq(u + 2.3, .9) + gq(u, .75) - .36 * gq(u - 2.1, .95)) + .07 * gq(u + 7.5, 1.3) + .12 * gq(u - 7.2, 1.7); ecg.push(-1.12 + 2.24 * i / (NE - 1), y - .05, -46); }
   const ecgLine = fatLine(ecg, C.teal, 3.2, 0); G.add(ecgLine); const ecgGlow = fatLine(ecg, C.cyan, 9, 0); ecgGlow.material.blending = THREE.AdditiveBlending; G.add(ecgGlow);
-  // Varianten der Einleitung (Vorschau): ?ein=kabel | signaturen | oszi
-  let EIN = 'basis'; try { EIN = new URLSearchParams(location.search).get('ein') || 'basis'; } catch (e) {}
-  const extra = [];
-  if (EIN === 'kabel') extra.push(einKabel(G, env, ecg)); if (EIN === 'signaturen') extra.push(einSignaturen(G)); if (EIN === 'oszi') extra.push(einOszi(G, ecg)); if (EIN === 'kombi') extra.push(einKombi(G, env, [ecgLine, ecgGlow]));
+  // Kupferlitzen + Messbildschirm + Gerätekarten (ersetzt die einfache EKG-Linie)
+  const extra = [einKombi(G, env, [ecgLine, ecgGlow])];
   const FORK = -6, DIVE = 3.2;
   function sp(i, u, t, time) {
     const z = lerp(26, -40, u), ph = i * 2 * Math.PI / 3;
@@ -985,8 +871,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     if (mode === 'dive') { tr = { kind: 'dive', from: -1, to: idx, t: 0, dur: 3.9, sw: .8, dir: 1, switched: false }; return; }
     tr = { kind: 'glide', from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .8 : 1.25, sw: .5, dir: idx > curIdx ? 1 : -1, switched: false };
   }
-  let TS = 1; try { TS = +(new URLSearchParams(location.search).get('zeitlupe')) || 1; } catch (e) {}
-  function frame(now) { raf = 0; if (!running) return; const dt = (last ? Math.min(.1, (now - last) / 1000) : .016) * TS; last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
+  function frame(now) { raf = 0; if (!running) return; const dt = (last ? Math.min(.1, (now - last) / 1000) : .016); last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
   return {
     count: scenes.length - 1, resize,
     // mode: 'init' (Start ohne Schleier), 'dive' (Startseite → Einleitung), 'glide' (ein Wisch), 'jump' (Leiste), 'cut' (direkt)
