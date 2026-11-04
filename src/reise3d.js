@@ -670,132 +670,152 @@ function stUnsichtbar(scene) {
 
 
 
-/* ---------- 03 Das Nervensystem: ein leuchtender Kirschblütenbaum – Äste wie Nervenbahnen, rund 5.000 Blüten als Messpunkte ---------- */
+/* ---------- 03 Das Nervensystem: ein Netz aus echten Nervenzellen ---------- */
+// große Zelle = Hauptverteilung, vier mittlere = Unterverteilungen, zwölf kleine = Stromkreise & Geräte.
+// Jede Zelle: durchscheinender Zellkörper mit Kern, sich verjüngende Dendriten mit Dornen, Synapsen-Knöpfchen (= Messpunkte),
+// Axon mit Myelinscheiden. Lichtimpulse laufen von den Messpunkten zur Zelle und über das Axon zur nächsten Zelle.
+function mkRng(seed) { let s = seed; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; const ru = () => { const z = R() * 2 - 1, a = R() * Math.PI * 2, r = Math.sqrt(1 - z * z); return V(r * Math.cos(a), z, r * Math.sin(a)); }; return { R, ru }; }
+// Impulse: helle Bänder, die über die Zelle laufen – in den Dendriten zum Zellkörper hin (dir = 1), im Axon vom Zellkörper weg (dir = -1)
+const NEU_U = `uniform float uTime, uSpeed, uGrow, uOp; uniform vec3 uPulse;
+  float neuBand(float ph, float dir, float d) { float x = fract(ph + dir * uTime * uSpeed + d * 1.7); return abs(dir) * smoothstep(0., .02, x) * (1. - smoothstep(.02, .1, x)); }`;
+const NEU_END = `
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }`;
+const NEU_SH = {
+  // Membran: durchscheinend, die Ränder leuchten wie bei einer Zellhülle unter dem Mikroskop
+  tube: [`attribute float aD; attribute float aPh; attribute float aDir; attribute vec3 aC; varying vec3 vN; varying vec3 vV; varying vec3 vC; varying float vD; varying float vPh; varying float vDir;
+    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vC = aC; vD = aD; vPh = aPh; vDir = aDir; gl_Position = projectionMatrix * mv; }`,
+  `${NEU_U} varying vec3 vN; varying vec3 vV; varying vec3 vC; varying float vD; varying float vPh; varying float vDir;
+    void main() { if (vD > uGrow) discard; float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 1.6); float b = neuBand(vPh, vDir, vD);
+      vec3 c = vC * (.22 + 1.05 * f) + uPulse * b * 1.15; float a = clamp(.12 + .88 * f + b * .8, 0., 1.) * uOp; gl_FragColor = vec4(c, a);${NEU_END}`],
+  line: [`attribute float aD; attribute float aPh; attribute float aDir; attribute vec3 aC; varying vec3 vC; varying float vD; varying float vPh; varying float vDir;
+    void main() { vC = aC; vD = aD; vPh = aPh; vDir = aDir; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  `${NEU_U} varying vec3 vC; varying float vD; varying float vPh; varying float vDir;
+    void main() { if (vD > uGrow) discard; float b = neuBand(vPh, vDir, vD); gl_FragColor = vec4(vC + uPulse * b, uOp * (.6 + .4 * b));${NEU_END}`],
+  // Punkte: Dornen an den Dendriten und Synapsen-Knöpfchen (= Messpunkte), die aufblitzen, wenn ein Impuls vorbeiläuft
+  dot: [`attribute float aD; attribute float aS; attribute float aPh; attribute float aDir; attribute vec3 aC; uniform float uTime, uSpeed, uGrow, uScale; varying vec3 vC; varying float vA; varying float vF;
+    void main() { float on = smoothstep(aD, aD + .05, uGrow); float x = fract(aPh + aDir * uTime * uSpeed + aD * 1.7); float fl = abs(aDir) * smoothstep(0., .02, x) * (1. - smoothstep(.02, .16, x));
+      vC = aC; vA = on; vF = fl; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aS * (1. + 1.4 * fl) * on * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  `uniform float uOp; varying vec3 vC; varying float vA; varying float vF;
+    void main() { float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .22, d) * .55 + smoothstep(.2, .0, d); gl_FragColor = vec4(mix(vC, vec3(1.), smoothstep(.18, .0, d) * .55 + vF * .45), clamp(a, 0., 1.) * vA * uOp * (.7 + .3 * vF));${NEU_END}`]
+};
+function neuMat(kind, U, op) {
+  const uniforms = { uTime: U.uTime, uSpeed: U.uSpeed, uGrow: U.uGrow, uPulse: U.uPulse, uScale: U.uScale, uOp: { value: op } };
+  return new THREE.ShaderMaterial({ uniforms, vertexShader: NEU_SH[kind][0], fragmentShader: NEU_SH[kind][1], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+}
+// sammelt alle Röhren, Linien und Punkte einer Zellgruppe und baut daraus je ein einziges Objekt (schnell auf dem Handy)
+function neuBuilder() {
+  const T = { p: [], n: [], d: [], ph: [], dir: [], c: [], i: [] }, L = { p: [], d: [], ph: [], dir: [], c: [] }, P = { p: [], d: [], s: [], ph: [], dir: [], c: [] }, tc = new THREE.Color();
+  const pushT = (x, y, z, nx, ny, nz, d, ph, dir, c) => { T.p.push(x, y, z); T.n.push(nx, ny, nz); T.d.push(d); T.ph.push(ph); T.dir.push(dir); T.c.push(c.r, c.g, c.b); };
+  return {
+    // Röhre, die sich von r0 auf r1 verjüngt
+    tube(pts, r0, r1, d0, d1, ph, dir, c0, c1, rad = 8, seg = 8) {
+      const cu = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), g = new THREE.TubeGeometry(cu, seg, 1, rad, false), pa = g.attributes.position, na = g.attributes.normal, base = T.p.length / 3;
+      for (let i = 0; i <= seg; i++) { const u = i / seg, P0 = cu.getPointAt(u), r = lerp(r0, r1, u), d = lerp(d0, d1, u); tc.copy(c0).lerp(c1, u);
+        for (let j = 0; j <= rad; j++) { const k = i * (rad + 1) + j; pushT(P0.x + (pa.getX(k) - P0.x) * r, P0.y + (pa.getY(k) - P0.y) * r, P0.z + (pa.getZ(k) - P0.z) * r, na.getX(k), na.getY(k), na.getZ(k), d, ph, dir, tc); } }
+      const ix = g.index.array; for (let k = 0; k < ix.length; k++) T.i.push(ix[k] + base); g.dispose(); return cu;
+    },
+    geo(g, d, ph, dir, c) { const pa = g.attributes.position, na = g.attributes.normal, base = T.p.length / 3; for (let k = 0; k < pa.count; k++) pushT(pa.getX(k), pa.getY(k), pa.getZ(k), na.getX(k), na.getY(k), na.getZ(k), d, ph, dir, c); const ix = g.index.array; for (let k = 0; k < ix.length; k++) T.i.push(ix[k] + base); g.dispose(); },
+    line(pts, d0, d1, ph, dir, c0, c1, n = 6) {
+      const cu = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); let a = cu.getPoint(0);
+      for (let i = 1; i <= n; i++) { const b = cu.getPoint(i / n), u0 = (i - 1) / n, u1 = i / n; L.p.push(a.x, a.y, a.z, b.x, b.y, b.z); L.d.push(lerp(d0, d1, u0), lerp(d0, d1, u1)); L.ph.push(ph, ph); L.dir.push(dir, dir); tc.copy(c0).lerp(c1, u0); L.c.push(tc.r, tc.g, tc.b); tc.copy(c0).lerp(c1, u1); L.c.push(tc.r, tc.g, tc.b); a = b; }
+      return cu;
+    },
+    dot(p, d, s, ph, dir, c) { P.p.push(p.x, p.y, p.z); P.d.push(d); P.s.push(s); P.ph.push(ph); P.dir.push(dir); P.c.push(c.r, c.g, c.b); },
+    build(parent, U, op) {
+      const A = (g, n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)), out = {};
+      if (T.p.length) { const g = new THREE.BufferGeometry(); A(g, 'position', T.p, 3); A(g, 'normal', T.n, 3); A(g, 'aD', T.d, 1); A(g, 'aPh', T.ph, 1); A(g, 'aDir', T.dir, 1); A(g, 'aC', T.c, 3); g.setIndex(T.i); out.tube = new THREE.Mesh(g, neuMat('tube', U, op.t)); parent.add(out.tube); }
+      if (L.p.length) { const g = new THREE.BufferGeometry(); A(g, 'position', L.p, 3); A(g, 'aD', L.d, 1); A(g, 'aPh', L.ph, 1); A(g, 'aDir', L.dir, 1); A(g, 'aC', L.c, 3); out.line = new THREE.LineSegments(g, neuMat('line', U, op.l)); parent.add(out.line); }
+      if (P.p.length) { const g = new THREE.BufferGeometry(); A(g, 'position', P.p, 3); A(g, 'aD', P.d, 1); A(g, 'aS', P.s, 1); A(g, 'aPh', P.ph, 1); A(g, 'aDir', P.dir, 1); A(g, 'aC', P.c, 3); out.dot = new THREE.Points(g, neuMat('dot', U, op.p)); parent.add(out.dot); }
+      return out;
+    }
+  };
+}
+// Zellkörper: weiche, leicht unregelmäßige Kugel
+function somaGeo(S, rs, seed) {
+  const g = new THREE.SphereGeometry(1, 40, 28), p = g.attributes.position;
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), y = p.getY(k), z = p.getZ(k); const n = 1 + .07 * Math.sin(4.1 * x + seed) * Math.sin(3.6 * z + seed * 2) * Math.cos(3 * y + seed);
+    p.setXYZ(k, S.x + x * rs * n, S.y + y * rs * n, S.z + z * rs * n);
+  }
+  g.computeVertexNormals(); return g;
+}
+const NEU_PAL = [0xb9a8ff, 0x7fb6ff, 0x5fe8ff, 0x3ee0d2].map(h => new THREE.Color(h));
+const neuCol = f => { const x = clamp(f, 0, .999) * (NEU_PAL.length - 1), i = Math.floor(x); return NEU_PAL[i].clone().lerp(NEU_PAL[i + 1], x - i); };
+const NEU_PINK = [0xffc3dd, 0xff9cc9, 0xffe6f1, 0xff7fb8].map(h => new THREE.Color(h)), NEU_MY = new THREE.Color(0xd9ccff), NEU_SPINE = new THREE.Color(0xa99bff);
+// Dornen entlang eines Dendriten
+function neuSpines(B, R, ru, cu, n, r, d0, d1, ph) { for (let k = 0; k < n; k++) { const u = R(); B.dot(cu.getPoint(u).addScaledVector(ru(), r + .04 + R() * .05), lerp(d0, d1, u), .04 + R() * .03, ph, 1, NEU_SPINE); } }
+// Axon mit Myelinscheiden (Perlen) und Ranvier-Schnürringen dazwischen; der Impuls springt von Ring zu Ring
+function neuAxon(B, pts, r, d0, dLen, ph, nBeads) {
+  const cu = B.tube(pts, r, r * .75, d0, d0 + dLen, ph, -1, NEU_PAL[2], NEU_PAL[3], 8, Math.max(12, nBeads * 6)), L = cu.getLength(), up = V(0, 1, 0), q = new THREE.Quaternion();
+  for (let b = 0; b < nBeads; b++) {
+    const u0 = .08 + .84 * b / nBeads, u1 = .08 + .84 * (b + 1) / nBeads, um = (u0 + u1) / 2, len = (u1 - u0) * L * .78;
+    const g = new THREE.CapsuleGeometry(r * 2.3, Math.max(.05, len - r * 4.6), 4, 12); q.setFromUnitVectors(up, cu.getTangentAt(um)); g.applyQuaternion(q); const c = cu.getPointAt(um); g.translate(c.x, c.y, c.z);
+    B.geo(g, d0 + dLen * um, ph, 0, NEU_MY);
+    B.dot(cu.getPointAt(u1), d0 + dLen * u1, .2, ph, -1, NEU_PAL[2]);
+  }
+  return cu;
+}
+
+function neuCell(B, rnd, o) {
+  const { R, ru } = rnd, S = o.S, rs = o.rs;
+  B.geo(somaGeo(S, rs, R() * 6), 0, .5, 0, new THREE.Color(o.somaC || 0xc9a6ff));
+  const ax = o.target ? o.target.clone().sub(S).normalize() : V(0, -1, 0);
+  const dend = (p, dir, len, r, lv, d0, ph) => { const q = p.clone().addScaledVector(dir, len), pts = [p, p.clone().lerp(q, .33).add(ru().multiplyScalar(len * .09)), p.clone().lerp(q, .66).add(ru().multiplyScalar(len * .09)), q], u0 = d0 / o.dMax, u1 = (d0 + len) / o.dMax;
+    const cu = lv <= o.tubeLv ? B.tube(pts, r, r * .7, u0, u1, ph, 1, neuCol(u0), neuCol(u1), 8, 6) : B.line(pts, u0, u1, ph, 1, neuCol(u0), neuCol(u1), 4); if (lv <= o.tubeLv) neuSpines(B, R, ru, cu, Math.round(len * 3), r * .7, u0, u1, ph);
+    if (lv === o.depth) { B.dot(q, u1, o.bs, ph, 1, NEU_PINK[Math.floor(R() * 4)]); return q; }
+    const kids = R() < .6 ? 2 : 3; for (let k = 0; k < kids; k++) dend(q, dir.clone().add(ru().multiplyScalar(.75)).normalize(), len * (.7 + R() * .2), r * .7, lv + 1, d0 + len, ph); return q; };
+  for (let k = 0; k < o.nd; k++) { const dir = ru(); if (dir.dot(ax) > .2) dir.addScaledVector(ax, -1.3).normalize(); dend(S.clone().addScaledVector(dir, rs * .8), dir, o.len * (.85 + R() * .3), o.r0, 0, 0, R()); }
+  if (!o.target) return;
+  const a0 = S.clone().addScaledVector(ax, rs * .9), T0 = o.target, D = a0.distanceTo(T0), mid = a0.clone().lerp(T0, .5).add(V(0, D * .12, 0)).add(ru().multiplyScalar(D * .08)), ph = R();
+  const pts = [a0, a0.clone().lerp(mid, .5).add(ru().multiplyScalar(D * .04)), mid, mid.clone().lerp(T0, .5).add(ru().multiplyScalar(D * .04)), T0], dLen = D / 9;
+  if (o.myelin) neuAxon(B, pts, o.ar, 0, dLen, ph, Math.max(3, Math.round(D / 1.4))); else B.tube(pts, o.ar, o.ar * .7, 0, dLen, ph, -1, NEU_PAL[1], NEU_PAL[3], 6, 18);
+  for (let t = 0; t < 4; t++) { const tq = T0.clone().add(ru().multiplyScalar(.45 + R() * .35)); B.line([T0, T0.clone().lerp(tq, .5).add(ru().multiplyScalar(.06)), tq], dLen, dLen + .03, ph, -1, NEU_PAL[3], NEU_PAL[3], 3); B.dot(tq, dLen + .03, .24, ph, -1, NEU_PINK[t]); }
+}
+function neuNet(B, rnd) {
+  const { R, ru } = rnd, H = V(0, 5.6, 0), somas = [{ S: H, rs: .95 }], HUB = V(0, .32, 0);
+  neuCell(B, rnd, { S: H, rs: .95, nd: 9, len: 2, r0: .17, depth: 4, tubeLv: 1, dMax: 7, bs: .22, target: HUB, ar: .09, myelin: true });
+  const mids = [];
+  for (let k = 0; k < 4; k++) {
+    const az = k * Math.PI / 2 + .4, M = V(Math.cos(az) * 6.4, 4 + (k % 2) * 2.6, Math.sin(az) * 6.4); mids.push({ M, az }); somas.push({ S: M, rs: .62 });
+    const tgt = H.clone().add(M.clone().sub(H).normalize().multiplyScalar(2.3)).add(ru().multiplyScalar(.4));
+    neuCell(B, rnd, { S: M, rs: .62, nd: 7, len: 1.5, r0: .12, depth: 3, tubeLv: 1, dMax: 5, bs: .2, target: tgt, ar: .06, myelin: true });
+  }
+  const smalls = [];
+  mids.forEach(({ M, az }) => { for (let j = 0; j < 3; j++) {
+    const a = az + (j - 1) * .45, Sm = V(Math.cos(a) * (10.5 + R() * 1.5), clamp(M.y + (R() - .5) * 5, 2.2, 9.5), Math.sin(a) * (10.5 + R() * 1.5)); smalls.push(Sm); somas.push({ S: Sm, rs: .4 });
+    neuCell(B, rnd, { S: Sm, rs: .4, nd: 6, len: 1.15, r0: .08, depth: 2, tubeLv: 0, dMax: 3.2, bs: .2, target: M.clone().add(Sm.clone().sub(M).normalize().multiplyScalar(1.6)).add(ru().multiplyScalar(.3)), ar: .045, myelin: false });
+  } });
+  return { somas, tags: [['Hauptverteilung', H.clone().add(V(0, 1.7, 0)), .02], ['Unterverteilungen', mids[0].M.clone().add(V(0, 1.3, 0)), .2], ['Stromkreise & Geräte', smalls[1].clone().add(V(0, 1.1, 0)), .4]], hub: HUB };
+}
+
 function stNerven(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G); const T = new THREE.Group(); G.add(T);
-  let seed = 11; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const ru = () => { const z = R() * 2 - 1, a = R() * Math.PI * 2, r = Math.sqrt(1 - z * z); return V(r * Math.cos(a), z, r * Math.sin(a)); };
-  const CROWN = V(0, 7.2, 0), SHAPE = V(1, .38, 1), segs = [], leaves = [], inner = [];
-  // geschwungener Ast: zwei Zwischenpunkte, leicht durchhängend wie bei einem Kirschbaum
-  function bend(p, q, lv) { const L = p.distanceTo(q), b = ru().multiplyScalar(L * .1).add(V(0, -L * (.03 + .05 * lv / 7), 0)); return [p, p.clone().lerp(q, 1 / 3).addScaledVector(b, .85), p.clone().lerp(q, 2 / 3).addScaledVector(b, .85), q]; }
-  function grow(p, dir, len, lv, d0, chain, c, rr) {
-    const q = p.clone().add(dir.clone().multiplyScalar(len)); const sub = bend(p, q, lv); segs.push({ sub, d0, d1: d0 + len, lv }); const ch = chain.concat(sub.slice(1));
-    if (lv === 7) { leaves.push({ p: q, d: d0 + len, ch }); return; }
-    inner.push({ p: q, d: d0 + len, lv });
-    const kids = lv === 0 ? 5 : lv === 1 ? 3 : (R() < .5 ? 2 : 3);
-    for (let k = 0; k < kids; k++) {
-      let c2;
-      if (lv === 0) { const az = k / kids * Math.PI * 2 + R() * .6; c2 = V(Math.cos(az) * rr * .62, CROWN.y - .6 + R() * 1.2, Math.sin(az) * rr * .62); }
-      else { c2 = c.clone().add(ru().multiply(SHAPE).multiplyScalar(rr * .62)); if (c2.y < 4.2) c2.y = 4.2 + (4.2 - c2.y) * .4; }
-      const to = c2.clone().sub(q), dist = to.length(); const nd = to.normalize().multiplyScalar(.8).add(dir.clone().multiplyScalar(.2)).add(ru().multiplyScalar(.1)).normalize();
-      grow(q, nd, Math.min(len * (.8 + R() * .12), Math.max(.3, dist * .55)), lv + 1, d0 + len, ch, c2, rr * .6);
-    }
-  }
-  grow(V(0, 0, 0), V(.06, 1, .03).normalize(), 3.4, 0, 0, [V(0, 0, 0)], CROWN, 9.5);
-  const maxD = Math.max(...leaves.map(l => l.d));
-  const pal = [C.teal, C.cyan, C.lav, 0xff9cc9].map(h => new THREE.Color(h));
-  const colAt = f => { const x = clamp(f, 0, .999) * (pal.length - 1), i = Math.floor(x); return pal[i].clone().lerp(pal[i + 1], x - i); };
-  // Stamm und Hauptäste als geschwungene, leuchtende Röhren
-  const tubes = [];
-  segs.filter(sg => sg.lv <= 2).forEach(sg => {
-    const r = [.34, .17, .09][sg.lv];
-    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sg.sub), 10, r, 10, false), glowMat(colAt(sg.d0 / maxD).getHex(), 0)); T.add(m); tubes.push([m, sg]);
-  });
-  // alle Äste und Zweige als feine Linien
-  segs.sort((x, y) => x.d0 - y.d0); const dStart = segs.map(sg => sg.d0 / maxD);
-  const pos = new Float32Array(segs.length * 18), vc = new Float32Array(segs.length * 18);
-  segs.forEach((sg, i) => { for (let k = 0; k < 3; k++) { const A = sg.sub[k], B = sg.sub[k + 1], f0 = (sg.d0 + (sg.d1 - sg.d0) * k / 3) / maxD, f1 = (sg.d0 + (sg.d1 - sg.d0) * (k + 1) / 3) / maxD, c0 = colAt(f0), c1 = colAt(f1); pos.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 18 + k * 6); vc.set([c0.r, c0.g, c0.b, c1.r, c1.g, c1.b], i * 18 + k * 6); } });
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); lg.setAttribute('color', new THREE.BufferAttribute(vc, 3));
-  const lMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
-  T.add(new THREE.LineSegments(lg, lMat));
-  // Blüten = Messpunkte: an jedem Zweigende ein kleiner Blütenbüschel, dazu einzelne Blüten an den feinen Zweigen
-  const bl = [new THREE.Color(0xffc3dd), new THREE.Color(0xff9cc9), new THREE.Color(0xffe6f1), new THREE.Color(0xff7fb8)], pts = [];
-  inner.filter(n => n.lv >= 5).forEach(n => pts.push({ p: n.p.clone().add(ru().multiplyScalar(.15)), d: n.d / maxD + .02, s: .15, c: bl[Math.floor(R() * 4)] }));
-  leaves.forEach(l => { const n = 2 + Math.floor(R() * 3); for (let k = 0; k < n; k++) pts.push({ p: l.p.clone().add(ru().multiply(V(1, .7, 1)).multiplyScalar(k ? .18 + R() * .32 : 0)), d: Math.min(1, l.d / maxD + .02 + k * .01), s: k ? .14 + R() * .06 : .2, c: bl[Math.floor(R() * 4)], net: !k }); });
-  const NPt = pts.length, pa = new Float32Array(NPt * 3), aD = new Float32Array(NPt), aS = new Float32Array(NPt), aPh = new Float32Array(NPt), aC = new Float32Array(NPt * 3);
-  pts.forEach((q, i) => { pa.set([q.p.x, q.p.y, q.p.z], i * 3); aD[i] = q.d; aS[i] = q.s; aPh[i] = R(); aC.set([q.c.r, q.c.g, q.c.b], i * 3); });
-  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); pg.setAttribute('aD', new THREE.BufferAttribute(aD, 1)); pg.setAttribute('aS', new THREE.BufferAttribute(aS, 1)); pg.setAttribute('aPh', new THREE.BufferAttribute(aPh, 1)); pg.setAttribute('aC', new THREE.BufferAttribute(aC, 3));
-  const pMat = new THREE.ShaderMaterial({
-    uniforms: { uGrow: { value: 0 }, uTime: { value: 0 }, uScale: { value: 900 }, uOp: { value: .36 } },
-    vertexShader: `attribute float aD; attribute float aS; attribute float aPh; attribute vec3 aC; uniform float uGrow, uTime, uScale; varying vec3 vC; varying float vA;
-      void main() { float on = smoothstep(aD, aD + .06, uGrow); float x = fract(uTime * .12 + aPh * 13.7); float fl = smoothstep(0., .03, x) * (1. - smoothstep(.03, .2, x)) * step(.72, fract(aPh * 7.31));
-        vC = mix(aC, vec3(1.), fl * .8); vA = on * (.85 + .15 * fl); vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aS * (1. + 1.8 * fl) * on * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform float uOp; varying vec3 vC; varying float vA; void main() { vec2 q = gl_PointCoord - .5; float d = length(q); float ang = atan(q.y, q.x); float petal = .36 + .1 * cos(ang * 5.); float a = smoothstep(petal, petal - .14, d) + .5 * smoothstep(.16, .0, d); gl_FragColor = vec4(mix(vC, vec3(1.), smoothstep(.14, .0, d) * .5), clamp(a, 0., 1.) * vA * uOp);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-      }`,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-  });
-  T.add(new THREE.Points(pg, pMat));
-  // ganz feines Netz zwischen benachbarten Blüten (die Nervenzelle schimmert durch)
-  const net = pts.map((q, i) => i).filter(i => pts[i].net), cell = 1.1, H = new Map(), key = (x, y, z) => x + ',' + y + ',' + z;
-  net.forEach(i => { const p = pts[i].p, k = key(Math.floor(p.x / cell), Math.floor(p.y / cell), Math.floor(p.z / cell)); if (!H.has(k)) H.set(k, []); H.get(k).push(i); });
-  const lp = [], lc = [];
-  net.forEach(i => {
-    const p = pts[i].p, cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell), best = [];
-    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) (H.get(key(cx + x, cy + y, cz + z)) || []).forEach(j => { if (j > i) { const d = p.distanceToSquared(pts[j].p); if (d < 1.2) best.push([d, j]); } });
-    best.sort((u, v) => u[0] - v[0]).slice(0, 2).forEach(([, j]) => { const q = pts[j].p; lp.push(p.x, p.y, p.z, q.x, q.y, q.z); lc.push(1, .6, .8, 1, .6, .8); });
-  });
-  const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); ng.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
-  const nMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); T.add(new THREE.LineSegments(ng, nMat));
-  // fallende Blütenblätter
-  const FN = 220, fGeo = new THREE.BufferGeometry(), fPos = new Float32Array(FN * 3); fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
-  const fall = new THREE.Points(fGeo, pointsMat(0xffb3d4, .16, 0)); T.add(fall);
-  const fSeed = Array.from({ length: FN }, () => { const l = leaves[Math.floor(R() * leaves.length)].p; return { x: l.x, y: l.y, z: l.z, o: R(), sp: .35 + R() * .4, sw: R() * 6 }; });
-  // rosa Schimmer am Boden + Hauptverteilung an der Wurzel
-  const glowTex = canvasTex(256, 256, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,170,210,.75)'); g.addColorStop(.5, 'rgba(255,140,200,.22)'); g.addColorStop(1, 'rgba(255,140,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = .03; T.add(pool);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), glowMat(C.cyan, .95)); core.position.y = .2; T.add(core);
+  const U = { uTime: { value: 0 }, uSpeed: { value: .32 }, uGrow: { value: 0 }, uPulse: { value: new THREE.Color(0xeafffb) }, uScale: { value: 900 } };
+  const B = neuBuilder(), N = neuNet(B, mkRng(23)); B.build(T, U, { t: 1, l: .45, p: .75 });
+  // Zellkern und Kernkörperchen in jedem Zellkörper; sie leuchten kurz auf, wenn die Zelle „feuert“
+  const nuc = N.somas.map((s, i) => { const n = new THREE.Mesh(new THREE.SphereGeometry(s.rs * .42, 24, 16), glowMat(0xff9cc9, .3)), o = new THREE.Mesh(new THREE.SphereGeometry(s.rs * .12, 12, 8), glowMat(0xffffff, .9)); n.position.copy(s.S).add(V(0, -.05 * s.rs, 0)); o.position.copy(n.position).add(V(s.rs * .1, s.rs * .08, s.rs * .05)); T.add(n); T.add(o); return { n, o, ph: i * .37 }; });
+  // Knoten am Boden, in den das Axon führt (Hauptverteilung), mit ruhigem Ring
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), glowMat(C.cyan, .9)); core.position.copy(N.hub); T.add(core);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .05, 8, 64), glowMat(C.teal, .8)); ring.rotation.x = Math.PI / 2; ring.position.y = .05; T.add(ring);
-  // Lichtimpulse von der Hauptverteilung bis in die Blüten
-  const PN = 160, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  const pul = new THREE.Points(pGeo, pointsMat(0xe6fffb, .24, 0)); T.add(pul); const pulseInfo = Array.from({ length: PN }, (_, i) => ({ ch: leaves[(i * 131) % leaves.length].ch, o: R() }));
-  // Hintergrundmuster (wie Motiv C): weites, ruhiges Netz aus verbundenen Messpunkten hinter dem Baum
-  const BN = new THREE.Group(); G.add(BN); const bp = [], bc = [], bcol = [C.volt, C.violet, C.teal, C.lav].map(h => new THREE.Color(h));
-  for (let i = 0; i < 900; i++) { let d = ru(); if (d.y < -.08) d.y = -d.y * .3 - .08; const r = 36 + R() * 20; bp.push(V(d.x * r, 8 + d.y * r * .8, d.z * r)); }
-  const bH = new Map(), bcell = 7; bp.forEach((p, i) => { const k = key(Math.floor(p.x / bcell), Math.floor(p.y / bcell), Math.floor(p.z / bcell)); if (!bH.has(k)) bH.set(k, []); bH.get(k).push(i); });
-  const blp = [], blc = [], bpa = new Float32Array(bp.length * 3), bpc = new Float32Array(bp.length * 3);
-  bp.forEach((p, i) => {
-    const c = bcol[i % 4]; bpa.set([p.x, p.y, p.z], i * 3); bpc.set([c.r, c.g, c.b], i * 3);
-    const cx = Math.floor(p.x / bcell), cy = Math.floor(p.y / bcell), cz = Math.floor(p.z / bcell), best = [];
-    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) (bH.get(key(cx + x, cy + y, cz + z)) || []).forEach(j => { if (j > i) best.push([p.distanceToSquared(bp[j]), j]); });
-    best.sort((u, v) => u[0] - v[0]).slice(0, 2).forEach(([, j]) => { const q = bp[j]; blp.push(p.x, p.y, p.z, q.x, q.y, q.z); blc.push(c.r, c.g, c.b, c.r, c.g, c.b); });
-  });
-  const bpg = new THREE.BufferGeometry(); bpg.setAttribute('position', new THREE.BufferAttribute(bpa, 3)); bpg.setAttribute('color', new THREE.BufferAttribute(bpc, 3));
-  const bPts = new THREE.Points(bpg, new THREE.PointsMaterial({ size: .7, map: DOT, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); BN.add(bPts);
-  const blg = new THREE.BufferGeometry(); blg.setAttribute('position', new THREE.Float32BufferAttribute(blp, 3)); blg.setAttribute('color', new THREE.Float32BufferAttribute(blc, 3));
-  const bLines = new THREE.LineSegments(blg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); BN.add(bLines);
-  const BF = 18, bfPos = new Float32Array(BF * 3), bfGeo = new THREE.BufferGeometry(); bfGeo.setAttribute('position', new THREE.BufferAttribute(bfPos, 3));
-  const bFlash = new THREE.Points(bfGeo, pointsMat(0xffffff, 1.6, 0)); BN.add(bFlash); let bfT = -1;
-  // Beschriftung
-  const top = leaves.reduce((m, l) => (l.p.y + l.p.x * .25 > m.p.y + m.p.x * .25 ? l : m), leaves[0]);
-  const limb = inner.filter(n => n.lv === 1).reduce((m, n) => (n.p.x > m.p.x ? n : m));
-  const tags = [[label('Hauptverteilung', { size: 1 }), V(2, 1, 0), .02], [label('Unterverteilungen', { size: 1 }), limb.p.clone().add(V(0, .8, 0)), .25], [label('Stromkreise & Geräte', { size: 1 }), top.p.clone().add(V(0, 1, 0)), .85]];
-  tags.forEach(t => { t[0].position.copy(t[1]); T.add(t[0]); t.push(t[0].scale.clone()); });
-  const tmp = new THREE.Vector3();
+  const glowTex = canvasTex(256, 256, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(150,140,255,.6)'); g.addColorStop(.5, 'rgba(120,120,255,.18)'); g.addColorStop(1, 'rgba(120,120,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = .03; T.add(pool);
+  const tags = N.tags.map(([t, p, at]) => { const l = label(t, { size: 1 }); l.position.copy(p); T.add(l); return [l, at, l.scale.clone()]; });
   return {
     group: G, noPullback: true,
     update(tau, time) {
-      T.rotation.y = time * .07; // die Nervenzelle dreht sich ganz langsam
-      const g = sm(tau, .15, 3.8) * 1.16; let lo = 0, hi = dStart.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dStart[m] < g) lo = m + 1; else hi = m; } lg.setDrawRange(0, lo * 6);
-      tubes.forEach(([m, sg]) => { m.material.opacity = .35 * sm(g, sg.d0 / maxD, sg.d1 / maxD); });
-      pMat.uniforms.uGrow.value = g; pMat.uniforms.uTime.value = time; pMat.uniforms.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * (innerWidth / innerHeight < .8 ? .8 : 1.05);
-      nMat.opacity = .09 * sm(tau, 3, 4.6); pool.material.opacity = .3 * sm(tau, 2.6, 4.4);
-      core.scale.setScalar(1 + .12 * Math.sin(time * 3)); ring.scale.setScalar(1 + .25 * ((time * .6) % 1)); ring.material.opacity = .8 * (1 - (time * .6) % 1);
-      pul.material.opacity = .8 * sm(tau, 2.2, 3.2);
-      pulseInfo.forEach((p, i) => { const ch = p.ch, u = ((time * .26 + p.o) % 1) * (ch.length - 1), k = Math.floor(u); tmp.copy(ch[k]).lerp(ch[Math.min(ch.length - 1, k + 1)], u - k); pPos.set([tmp.x, tmp.y, tmp.z], i * 3); }); pGeo.attributes.position.needsUpdate = true;
-      fall.material.opacity = .85 * sm(tau, 3.4, 4.8);
-      const bOn = sm(tau, .5, 3); bPts.material.opacity = .55 * bOn; bLines.material.opacity = .16 * bOn; BN.rotation.y = time * .008;
-      const ft = Math.floor(time / 1.6); if (ft !== bfT) { bfT = ft; for (let i = 0; i < BF; i++) { const q = bp[Math.floor(R() * bp.length)]; bfPos.set([q.x, q.y, q.z], i * 3); } bfGeo.attributes.position.needsUpdate = true; }
-      bFlash.material.opacity = bOn * .7 * Math.sin(Math.PI * ((time / 1.6) % 1));
-      fSeed.forEach((f, i) => { const u = (time * .06 * f.sp + f.o) % 1, y = f.y - u * (f.y + .2); fPos.set([f.x + Math.sin(time * .9 + f.sw) * .5 + u * 2.2, Math.max(.05, y), f.z + Math.cos(time * .7 + f.sw) * .4], i * 3); }); fGeo.attributes.position.needsUpdate = true;
-      const lk = innerWidth / innerHeight < .8 ? 1.7 : 1; tags.forEach(([l, , at, s0], i) => { l.material.opacity = sm(g, at, at + .12) * sm(tau, .6 + i * .5, 1.2 + i * .5); l.scale.copy(s0).multiplyScalar(lk); });
+      T.rotation.y = time * .05; // das Netz dreht sich ganz langsam
+      const g = sm(tau, .15, 3.8) * 1.2; U.uGrow.value = g; U.uTime.value = time; U.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * (innerWidth / innerHeight < .8 ? .8 : 1.05);
+      nuc.forEach(c => { const f = Math.pow(Math.max(0, Math.sin((time * .8 + c.ph) * Math.PI)), 12); c.n.material.opacity = (.22 + .35 * f) * sm(tau, 0, .8); c.o.material.opacity = (.6 + .4 * f) * sm(tau, 0, .8); c.n.scale.setScalar(1 + .08 * f); });
+      core.scale.setScalar(1 + .12 * Math.sin(time * 3)); ring.scale.setScalar(1 + .25 * ((time * .6) % 1)); ring.material.opacity = .7 * (1 - (time * .6) % 1); pool.material.opacity = .3 * sm(tau, 2.6, 4.4);
+      const lk = innerWidth / innerHeight < .8 ? 1.7 : 1; tags.forEach(([l, at, s0], i) => { l.material.opacity = sm(g, at, at + .12) * sm(tau, 2.2 + i * .5, 2.8 + i * .5); l.scale.copy(s0).multiplyScalar(lk); });
     },
     cam(tau, time) {
-      // nah dran (am Handy noch näher), Kamera ruhig – der Baum dreht sich selbst; am Desktop rechts neben dem Text
+      // Kamera ruhig, fährt aus dem Netz heraus – das Netz dreht sich selbst; am Desktop rechts neben dem Text
       const por = innerWidth / innerHeight < .8, e = sm(tau, 0, 4.4), a = .55 + Math.sin(time * .08) * .12;
-      const r = lerp(6, por ? 21 : 26, e), o = (innerWidth / innerHeight > 1.2 ? 4.2 : 0) * e, rx = -Math.cos(a) * o, rz = Math.sin(a) * o;
-      return { p: V(Math.sin(a) * r + rx, lerp(1.8, por ? 6.6 : 7.2, e), Math.cos(a) * r + rz), l: V(rx, lerp(2.2, por ? 7 : 6.4, e), rz) };
+      const r = lerp(20, 40, e), o = innerWidth / innerHeight > 1.2 ? 7.9 : 0, rx = -Math.cos(a) * o, rz = Math.sin(a) * o;
+      return { p: V(Math.sin(a) * r + rx, lerp(2.4, por ? 8 : 7.4, e), Math.cos(a) * r + rz), l: V(rx, lerp(2.6, por ? 5.6 : 4.8, e), rz) };
     }
   };
 }
