@@ -669,8 +669,9 @@ function stNerven(scene) {
   tags.forEach(t => { t[0].position.copy(t[1]); T.add(t[0]); t.push(t[0].scale.clone()); });
   const tmp = new THREE.Vector3();
   return {
-    group: G,
+    group: G, noPullback: true,
     update(tau, time) {
+      T.rotation.y = time * .07; // die Nervenzelle dreht sich ganz langsam
       const g = sm(tau, .15, 3.8) * 1.16; let lo = 0, hi = dStart.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dStart[m] < g) lo = m + 1; else hi = m; } lg.setDrawRange(0, lo * 6);
       tubes.forEach(([m, sg]) => { m.material.opacity = .35 * sm(g, sg.d0 / maxD, sg.d1 / maxD); });
       pMat.uniforms.uGrow.value = g; pMat.uniforms.uTime.value = time; pMat.uniforms.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * (innerWidth / innerHeight < .8 ? .8 : 1.05);
@@ -686,10 +687,20 @@ function stNerven(scene) {
       const lk = innerWidth / innerHeight < .8 ? 1.7 : 1; tags.forEach(([l, , at, s0], i) => { l.material.opacity = sm(g, at, at + .12) * sm(tau, .6 + i * .5, 1.2 + i * .5); l.scale.copy(s0).multiplyScalar(lk); });
     },
     cam(tau, time) {
-      const e = sm(tau, 0, 4.4), a = .55 + time * .03, r = lerp(6, 28, e), o = (innerWidth / innerHeight > 1.2 ? 5.2 : 0) * e, rx = -Math.cos(a) * o, rz = Math.sin(a) * o; // am Desktop etwas nach rechts, weg vom Text
-      return { p: V(Math.sin(a) * r + rx, lerp(1.8, 7.5, e), Math.cos(a) * r + rz), l: V(rx, lerp(2.2, 6.2, e), rz) };
+      // nah dran (am Handy noch näher), Kamera ruhig – der Baum dreht sich selbst; am Desktop rechts neben dem Text
+      const por = innerWidth / innerHeight < .8, e = sm(tau, 0, 4.4), a = .55 + Math.sin(time * .08) * .12;
+      const r = lerp(6, por ? 21 : 26, e), o = (innerWidth / innerHeight > 1.2 ? 4.2 : 0) * e, rx = -Math.cos(a) * o, rz = Math.sin(a) * o;
+      return { p: V(Math.sin(a) * r + rx, lerp(1.8, por ? 6.6 : 7.2, e), Math.cos(a) * r + rz), l: V(rx, lerp(2.2, por ? 7 : 6.4, e), rz) };
     }
   };
+}
+
+/* ---------- Blender-Modelle (GLB) ---------- */
+// Jedes Modell wird nur einmal geladen und dann pro Szene geklont. Bis es da ist, bleibt die einfache Form sichtbar.
+const GLB = {}; let glbLoader = null;
+function loadModel(url) {
+  if (!GLB[url]) { if (!glbLoader) { glbLoader = new GLTFLoader(); glbLoader.setMeshoptDecoder(MeshoptDecoder); } GLB[url] = new Promise((res, rej) => glbLoader.load(url, g => res(g.scene), undefined, rej)); }
+  return GLB[url];
 }
 
 /* ---------- Pumpe (detailliert) + Oszilloskop ---------- */
@@ -708,8 +719,12 @@ function pumpHQ(parent) {
   const fl = (x, y, z, rx, rz) => { const f = new THREE.Mesh(new THREE.TorusGeometry(.3, .07, 10, 28), std(0x2c4c7a, .3, .7)); f.position.set(x, y, z); f.rotation.x = rx || 0; f.rotation.z = rz || 0; g.add(f); };
   const pin = solidTube([V(2.1, .95, 0), V(3, .95, 0), V(5.5, .95, 0)], .24, g, metal); fl(2.15, .95, 0, 0, Math.PI / 2); fl(2.95, .95, 0, 0, Math.PI / 2);
   const pout = solidTube([V(1.45, 1.6, 0), V(1.45, 2.2, 0), V(1.6, 2.6, -1), V(1.6, 2.6, -4)], .2, g, metal); fl(1.45, 1.55, 0, Math.PI / 2, 0);
+  const solid = new Set(g.children); solid.delete(bearing);
   const fA = flow(new THREE.CatmullRomCurve3([V(5.5, .95, 0), V(3, .95, 0), V(2.1, .95, 0)]), 18, C.cyan, .12, g); const fB = flow(pout, 16, C.cyan, .12, g);
-  return { g, bearing, bOuter, update(time, on = 1) { fA.update(time, .45, on); fB.update(time, .45, on); } };
+  // Blender-Modell der Pumpe (Motor, Kupplungsschutz, Spiralgehäuse, Rohre, Armaturen, QRS-Sensor am Kabel); das Lager bleibt eigenes Teil
+  let sensor = null;
+  loadModel('/assets/models/pumpe.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && o.name === 'QRS_Sensor') sensor = o; }); solid.forEach(o => { o.visible = false; }); g.add(m); }).catch(() => {});
+  return { g, bearing, bOuter, update(time, on = 1) { fA.update(time, .45, on); fB.update(time, .45, on); if (sensor) sensor.material.emissiveIntensity = 2.2 + 1.4 * Math.sin(time * 4); } };
 }
 function scope(parent, x, y, z, w = 5.8, h = 2.4) {
   const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
@@ -751,7 +766,10 @@ function charger(parent, x, z) {
   const b = box(.75, 1.9, .5, 0, .95, 0, g, std(0x162c4d, .4, .6), C.ice, .35); const screen = new THREE.Mesh(new THREE.PlaneGeometry(.45, .35), emissive(C.ok, 1)); screen.position.set(0, 1.45, .26); g.add(screen);
   const car = new THREE.Group(); g.add(car); car.position.set(0, 0, 1.9); box(2.3, .55, 1.15, 0, .5, 0, car, std(0x1a2f52, .3, .7), C.volt, .3); box(1.3, .45, 1.05, -.15, .98, 0, car, std(0x0f203a, .2, .8), C.volt, .3);
   for (const [wx, wz] of [[-.8, .58], [.8, .58], [-.8, -.58], [.8, -.58]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .16, 18), std(0x05090f, .9, .1)); w.rotation.x = Math.PI / 2; w.position.set(wx, .24, wz); car.add(w); }
-  return { g, screen, edge: b.children[0] };
+  const res = { g, screen, edge: b.children[0], led: null };
+  // Blender-Modell: Ladesäule mit Kabel und Elektroauto; die Status-Leiste leuchtet je nach Zustand
+  loadModel('/assets/models/ladepark.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && o.name.includes('LED_Status')) { o.material = o.material.clone(); res.led = o; } }); b.visible = false; car.visible = false; screen.position.z = .222; g.add(m); }).catch(() => {});
+  return res;
 }
 function stErkennen(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G); const P = pumpHQ(G);
@@ -785,7 +803,7 @@ function stErkennen(scene) {
       const lift = sm(tau, 3.4, 4.6); P.bearing.position.copy(bearingHome).add(V(0, 1.5 * lift, .9 * lift)); P.bearing.rotation.y = lift * 1.2 + time * .6 * lift; P.bOuter.material.emissive.setHex(C.amber); P.bOuter.material.emissiveIntensity = lift * (1 + .5 * Math.sin(time * 6));
       labB.position.copy(P.bearing.position).add(V(0, .75, 0)); labB.material.opacity = sm(tau, 4.4, 4.9);
       const fault = sm(tau, 6.2, 6.6);
-      ch.forEach((c, i) => { const bad = i === 1 ? fault : 0; c.screen.material.color.setHex(bad > .5 ? C.alarm : C.ok); if (c.edge && c.edge.material) { c.edge.material.color.setHex(bad > .5 ? C.alarm : C.ice); c.edge.material.opacity = .35 + bad * .4; } });
+      ch.forEach((c, i) => { const bad = i === 1 ? fault : 0; c.screen.material.color.setHex(bad > .5 ? C.alarm : C.ok); if (c.led) { c.led.material.emissive.setHex(bad > .5 ? C.alarm : C.ok); c.led.material.emissiveIntensity = bad > .5 ? 1.6 + 1.2 * Math.sin(time * 6) : 2.2; } if (c.edge && c.edge.material) { c.edge.material.color.setHex(bad > .5 ? C.alarm : C.ice); c.edge.material.opacity = .35 + bad * .4; } });
       feeds.forEach((f, i) => { const off = i === 1 ? fault : 0; f.tb.material.opacity = .8 * (1 - off * .9); f.fl.update(time + i, .4, 1 - off); }); mf.update(time, .15, 1);
       const pr = (time * .7) % 1; pulse.scale.setScalar(1 + pr * 2.2); pulse.material.opacity = fault * (1 - pr) * .8;
       labC.material.opacity = sm(tau, 6.6, 7.1); labR.material.opacity = sm(tau, 7.2, 7.7);
@@ -805,6 +823,13 @@ function stLeitstand(scene) {
   gens.forEach(g => link(g, nshv, 1)); uvts.forEach(u => link(nshv, u, 2)); evts.forEach((e, i) => link(uvts[Math.floor(i / 4)], e, 3));
   const labs = [label('Einspeisung', { accent: '#ffb347' }), label('Hauptverteilung (NSHV)', { accent: '#3ee0d2' }), label('Unterverteilungen', { accent: '#4d93ff' }), label('Endverteiler: jeder Stromkreis', { accent: '#9b7bff' })];
   labs[0].position.set(-9.6, 1.6, -9); labs[1].position.set(0, 1.9, -5); labs[2].position.set(-11.5, 1.6, -1); labs[3].position.set(0, 1.8, 5.4); labs.forEach(l => G.add(l));
+  // Blender-Modelle: Trafo (Einspeisung), Schrankreihe (Hauptverteilung), Unterverteiler, Endverteiler; Leuchte sitzt jeweils darüber
+  const HT = [1.95, 2.25, 1.95, 1.32], TP = ['Trafo', 'NSHV', 'UV', 'EV'];
+  loadModel('/assets/models/schaltanlage.glb').then(sc => {
+    const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; });
+    nodes.forEach(n => { const t = tpl[TP[n.lvl]]; if (!t) return; const m = t.clone(true); m.position.set(n.x, 0, n.z); m.traverse(o => { if (o.isMesh && /Status$/.test(o.name)) { o.material = o.material.clone(); n.led = o; } }); G.add(m); n.b.visible = false; n.L.position.y = HT[n.lvl] + .35; });
+    labs[1].position.y = 3.2; labs[0].position.y = 2.4; labs[2].position.y = 2.4; labs[3].position.y = 2.1; labW.position.y = 2.5; labA.position.y = 3.1;
+  }).catch(() => {});
   const warnE = evts[6], alarmE = evts[8];
   const labW = label('Vorwarnung: Überlast in Stromkreis 4', { accent: '#ffcc33', size: .85 }); labW.position.set(warnE.x, 2, warnE.z + .4); G.add(labW);
   const labA = label('Alarm: FI-Schutzschalter ausgelöst', { accent: '#ff4d5e', size: .85 }); labA.position.set(alarmE.x + 1.5, 2.6, alarmE.z + .4); G.add(labA);
@@ -815,7 +840,7 @@ function stLeitstand(scene) {
       const lit = [sm(tau, .2, .9), sm(tau, 1.3, 2), sm(tau, 2.4, 3.1), sm(tau, 3.5, 4.2)];
       const w = tau > 4.8, a = tau > 6.2;
       warnE.st = w ? 'w' : 'o'; alarmE.st = a ? 'a' : 'o'; uvts[1].st = w ? 'w' : 'o'; uvts[2].st = a ? 'a' : 'o';
-      nodes.forEach(n => { const on = lit[n.lvl]; const pul = n.st === 'a' ? .55 + .45 * Math.sin(time * 5) : n.st === 'w' ? .8 + .2 * Math.sin(time * 3) : 1; n.L.material.color.setHex(col[n.st]); n.L.material.opacity = on * pul; n.L.scale.setScalar(n.st === 'o' ? 1 : 1.35); n.b.children[0].material.opacity = .15 + .45 * on; });
+      nodes.forEach(n => { const on = lit[n.lvl]; const pul = n.st === 'a' ? .55 + .45 * Math.sin(time * 5) : n.st === 'w' ? .8 + .2 * Math.sin(time * 3) : 1; n.L.material.color.setHex(col[n.st]); n.L.material.opacity = on * pul; n.L.scale.setScalar(n.st === 'o' ? 1 : 1.35); n.b.children[0].material.opacity = .15 + .45 * on; if (n.led) { n.led.material.emissive.setHex(col[n.st]); n.led.material.emissiveIntensity = .3 + 2 * on * pul; } });
       links.forEach(l => { const on = lit[l.lvl]; l.tb.material.opacity = .55 * on; l.tb.material.color.setHex(l.b.st === 'a' ? C.alarm : l.b.st === 'w' ? C.warn : C.teal); l.fl.update(time + l.lvl, .5, on * (l.b.st === 'a' ? .2 : 1)); });
       labs.forEach((l, i) => { l.material.opacity = sm(tau, .5 + i * 1.1, 1 + i * 1.1) * (1 - .55 * sm(tau, 4.6, 5.2)); });
       labW.material.opacity = sm(tau, 5, 5.5); labA.material.opacity = sm(tau, 6.4, 6.9);
@@ -845,13 +870,12 @@ function stUeberall(scene) {
   return {
     group: G,
     update(tau, time) {
-      RING.rotation.y = time * .12; flows.forEach((f, i) => f.update(time + i * .2, .25, 1 - sm(tau, 6, 7.5)));
-      const fold = sm(tau, 6, 8.6); sites.forEach((g, i) => { g.scale.setScalar(1 - fold * .82); g.position.copy(at(i).multiplyScalar(1 - fold * .7)); g.lookAt(0, 0, 0); });
-      labs.forEach((l, i) => { l.material.opacity = sm(tau, .6 + i * .35, 1.1 + i * .35) * (1 - sm(tau, 5.6, 6.4)); });
-      pulse.geometry.instanceCount = Math.max(1, Math.floor((n - 1) * sm(tau, 7.4, 9.4))); pulse.material.opacity = sm(tau, 7.3, 7.9);
-      const bt = (time % .95) / .95; pulse.material.linewidth = 4 + 2.5 * Math.exp(-bt * 6) * sm(tau, 9.4, 9.8);
+      // Am Ende hört nichts auf: der Ring mit allen Einsatzorten dreht sich einfach immer weiter
+      RING.rotation.y = time * .12; flows.forEach((f, i) => f.update(time + i * .2, .25, 1));
+      labs.forEach((l, i) => { l.material.opacity = sm(tau, .6 + i * .35, 1.1 + i * .35); });
+      pulse.visible = false;
     },
-    cam(tau, time) { const top = sm(tau, 6.2, 9); const a = .4 + time * .05; return { p: V(Math.sin(a) * 16 * (1 - top), lerp(7.5, 3.4, top), Math.cos(a) * 16 * (1 - top) + top * 11), l: V(0, lerp(1, 3, top), 0) }; }
+    cam(tau, time) { const a = .4 + time * .05; return { p: V(Math.sin(a) * 16, 7.5, Math.cos(a) * 16), l: V(0, 1, 0) }; }
   };
 }
 

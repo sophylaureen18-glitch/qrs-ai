@@ -26,3 +26,9 @@ npx gltf-transform meshopt fabrik_raw.glb assets/models/fabrik.glb
 
 Die Webseite lädt `/assets/models/fabrik.glb` (meshopt-komprimiert, ca. 260 KB). Fenster `Fenster_Halle_*`,
 Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, deshalb diese Namen beibehalten.
+
+### Weitere Modelle (Station 04–06)
+- `pumpe.py` → `assets/models/pumpe.glb` (Station 04/05: Kreiselpumpe mit Motor, Kupplungsschutz, Spiralgehäuse, Armaturen, QRS-Sensor)
+- `ladepark.py` → `assets/models/ladepark.glb` (Station 05: Ladesäule mit Kabel und Elektroauto)
+- `schaltanlage.py` → `assets/models/schaltanlage.glb` (Station 06: Trafo, NSHV-Schrankreihe, Unterverteiler, Endverteiler)
+- Gemeinsame Bausteine: `qrs_lib.py`. Bauen und exportieren: `python build.py <skript> <Sammlung> <ziel.glb>` (mit dem Python-Modul `bpy`), danach `gltf-transform meshopt`.
