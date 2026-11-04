@@ -565,42 +565,97 @@ function stQuelle(scene) {
   };
 }
 
-/* ---------- 03 Das Nervensystem ---------- */
+/* ---------- 03 Das Nervensystem: riesiger Nervenbaum, dessen Enden zu einem Netz aus Tausenden Messpunkten werden ---------- */
 function stNerven(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G); const T = new THREE.Group(); G.add(T);
-  const shell = edges(new THREE.BoxGeometry(18, 10, 12), C.volt, .14); shell.position.y = 5; G.add(shell);
   let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const segs = []; const leaves = [];
-  function grow(p, dir, len, depth, d0, chain) {
-    const q = p.clone().add(dir.clone().multiplyScalar(len)); const seg = [p, q, d0 + len]; segs.push(seg); const ch = chain.concat([q]);
-    if (depth === 0) { leaves.push(ch); return; }
-    const kids = depth > 4 ? 2 : (R() < .6 ? 2 : 3);
-    for (let k = 0; k < kids; k++) { const nd = dir.clone().add(V((R() - .5) * 1.7, (R() - .3) * .8, (R() - .5) * 1.7)).normalize(); grow(q, nd, len * (.62 + R() * .25), depth - 1, d0 + len, ch); }
+  const ru = () => { const z = R() * 2 - 1, a = R() * Math.PI * 2, r = Math.sqrt(1 - z * z); return V(r * Math.cos(a), z, r * Math.sin(a)); };
+  const CROWN = V(0, 8, 0), segs = [], leaves = [], inner = [];
+  // Jeder Ast bekommt einen Zielbereich in der Krone; Kinder teilen ihn weiter auf → die Krone füllt sich gleichmäßig
+  function grow(p, dir, len, lv, d0, chain, c, rr) {
+    const q = p.clone().add(dir.clone().multiplyScalar(len)); segs.push({ a: p, b: q, d0, d1: d0 + len, lv }); const ch = chain.concat([q]);
+    if (lv === 8) { leaves.push({ p: q, d: d0 + len, ch }); return; }
+    inner.push({ p: q, d: d0 + len, lv });
+    const kids = lv < 2 ? 3 : (R() < .55 ? 2 : 3);
+    for (let k = 0; k < kids; k++) {
+      const c2 = c.clone().add(ru().multiply(V(1, .55, 1)).multiplyScalar(rr * .62)); if (c2.y < 3.4) c2.y = 3.4 + (3.4 - c2.y) * .5;
+      const to = c2.clone().sub(q), dist = to.length(); const nd = to.normalize().multiplyScalar(.8).add(dir.clone().multiplyScalar(.2)).add(ru().multiplyScalar(.12)).normalize();
+      grow(q, nd, Math.min(len * (.78 + R() * .12), Math.max(.35, dist * .55)), lv + 1, d0 + len, ch, c2, rr * .62);
+    }
   }
-  grow(V(0, 0, 0), V(0, 1, 0), 2.2, 7, 0, [V(0, 0, 0)]);
-  const maxD = Math.max(...segs.map(s => s[2])); segs.sort((a, b) => a[2] - b[2]);
-  const pal = [C.teal, C.cyan, C.volt, C.violet, C.magenta].map(h => new THREE.Color(h));
+  grow(V(0, 0, 0), V(0, 1, 0), 3.4, 0, 0, [V(0, 0, 0)], CROWN, 9);
+  const maxD = Math.max(...leaves.map(l => l.d));
+  const pal = [C.teal, C.cyan, C.volt, C.violet, C.lav].map(h => new THREE.Color(h));
   const colAt = f => { const x = clamp(f, 0, .999) * (pal.length - 1), i = Math.floor(x); return pal[i].clone().lerp(pal[i + 1], x - i); };
+  // Dicke Hauptstränge (Hauptverteilung → Unterverteilungen) als leuchtende Röhren
+  const tubes = [];
+  segs.filter(sg => sg.lv <= 2).forEach(sg => {
+    const dir = sg.b.clone().sub(sg.a), L = dir.length(), r = [.16, .1, .065][sg.lv];
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r * .75, r, L, 12, 1, true), glowMat(colAt(sg.d0 / maxD).getHex(), 0));
+    m.position.copy(sg.a).addScaledVector(dir, .5); m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize()); T.add(m); tubes.push([m, sg]);
+  });
+  // Alle Äste als feine Linien (wachsen von der Wurzel nach außen)
+  segs.sort((x, y) => x.d0 - y.d0); const dStart = segs.map(sg => sg.d0 / maxD);
   const pos = new Float32Array(segs.length * 6), vc = new Float32Array(segs.length * 6);
-  segs.forEach((s, i) => { pos.set([s[0].x, s[0].y, s[0].z, s[1].x, s[1].y, s[1].z], i * 6); const a = colAt((s[2] - s[0].distanceTo(s[1])) / maxD), b = colAt(s[2] / maxD); vc.set([a.r, a.g, a.b, b.r, b.g, b.b], i * 6); });
+  segs.forEach((sg, i) => { pos.set([sg.a.x, sg.a.y, sg.a.z, sg.b.x, sg.b.y, sg.b.z], i * 6); const c0 = colAt(sg.d0 / maxD), c1 = colAt(sg.d1 / maxD); vc.set([c0.r, c0.g, c0.b, c1.r, c1.g, c1.b], i * 6); });
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); lg.setAttribute('color', new THREE.BufferAttribute(vc, 3));
-  T.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .95 })));
-  const nGeo = new THREE.SphereGeometry(.085, 10, 8); const nodes = segs.map(s => [s[1], s[2]]);
-  const nodeMeshes = nodes.filter((_, i) => i % 2 === 0).map(([p, d]) => { const m = new THREE.Mesh(nGeo, glowMat(colAt(d / maxD).getHex(), 0)); m.position.copy(p); T.add(m); return [m, d]; });
-  // Lichtimpulse, die von der Wurzel zu den Enden laufen
-  const PN = 60, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  const pul = new THREE.Points(pGeo, pointsMat(0xffffff, .15, 0)); T.add(pul); const pulseInfo = Array.from({ length: PN }, (_, i) => ({ ch: leaves[(i * 37) % leaves.length], o: Math.random() }));
+  const lMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false });
+  T.add(new THREE.LineSegments(lg, lMat));
+  // Messpunkte: jedes Ende + ein Nachbarpunkt daneben → rund 5.000 Punkte, die sich zu einem Netz verbinden
+  const pts = [];
+  inner.forEach(n => pts.push({ p: n.p, d: n.d / maxD, s: .13, c: colAt(n.d / maxD) }));
+  leaves.forEach(l => { pts.push({ p: l.p, d: l.d / maxD, s: .17, c: colAt(l.d / maxD), net: 1 }); pts.push({ p: l.p.clone().add(ru().multiplyScalar(.35 + R() * .5)), d: Math.min(1, l.d / maxD + .03), s: .11, c: colAt(.75 + R() * .25), net: 1 }); });
+  const NPt = pts.length, pa = new Float32Array(NPt * 3), aD = new Float32Array(NPt), aS = new Float32Array(NPt), aPh = new Float32Array(NPt), aC = new Float32Array(NPt * 3);
+  pts.forEach((q, i) => { pa.set([q.p.x, q.p.y, q.p.z], i * 3); aD[i] = q.d; aS[i] = q.s; aPh[i] = R(); aC.set([q.c.r, q.c.g, q.c.b], i * 3); });
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); pg.setAttribute('aD', new THREE.BufferAttribute(aD, 1)); pg.setAttribute('aS', new THREE.BufferAttribute(aS, 1)); pg.setAttribute('aPh', new THREE.BufferAttribute(aPh, 1)); pg.setAttribute('aC', new THREE.BufferAttribute(aC, 3));
+  const pMat = new THREE.ShaderMaterial({
+    uniforms: { uGrow: { value: 0 }, uTime: { value: 0 }, uScale: { value: 900 }, uOp: { value: .45 } },
+    vertexShader: `attribute float aD; attribute float aS; attribute float aPh; attribute vec3 aC; uniform float uGrow, uTime, uScale; varying vec3 vC; varying float vA;
+      void main() { float on = smoothstep(aD, aD + .05, uGrow); float x = fract(uTime * .14 + aPh * 13.7); float fl = smoothstep(0., .03, x) * (1. - smoothstep(.03, .2, x)) * step(.6, fract(aPh * 7.31));
+        vC = mix(aC, vec3(1.), fl * .85); vA = on * (.8 + .2 * fl); vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aS * (1. + 2.4 * fl) * on * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uOp; varying vec3 vC; varying float vA; void main() { float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .0, d); gl_FragColor = vec4(vC, a * a * vA * uOp);
+      #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  T.add(new THREE.Points(pg, pMat));
+  // Netz-Verbindungen zwischen benachbarten Messpunkten (Raster-Suche, damit es schnell bleibt)
+  const net = pts.map((q, i) => i).filter(i => pts[i].net), cell = 1.1, H = new Map(), key = (x, y, z) => x + ',' + y + ',' + z;
+  net.forEach(i => { const p = pts[i].p, k = key(Math.floor(p.x / cell), Math.floor(p.y / cell), Math.floor(p.z / cell)); if (!H.has(k)) H.set(k, []); H.get(k).push(i); });
+  const lp = [], lc = [];
+  net.forEach(i => {
+    const p = pts[i].p, cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell), best = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) (H.get(key(cx + x, cy + y, cz + z)) || []).forEach(j => { if (j > i) { const d = p.distanceToSquared(pts[j].p); if (d < 1.3) best.push([d, j]); } });
+    best.sort((u, v) => u[0] - v[0]).slice(0, 2).forEach(([, j]) => { const q = pts[j].p; lp.push(p.x, p.y, p.z, q.x, q.y, q.z); const c = pts[i].c; lc.push(c.r, c.g, c.b, c.r, c.g, c.b); });
+  });
+  const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); ng.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
+  const nMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); T.add(new THREE.LineSegments(ng, nMat));
+  // Hauptverteilung an der Wurzel
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), glowMat(C.cyan, .95)); core.position.y = .2; T.add(core);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.9, .04, 8, 64), glowMat(C.teal, .8)); ring.rotation.x = Math.PI / 2; ring.position.y = .05; T.add(ring);
+  // Lichtimpulse von der Hauptverteilung bis zu den einzelnen Stromkreisen
+  const PN = 160, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pul = new THREE.Points(pGeo, pointsMat(0xffffff, .26, 0)); T.add(pul); const pulseInfo = Array.from({ length: PN }, (_, i) => ({ ch: leaves[(i * 131) % leaves.length].ch, o: R() }));
+  // Beschriftung, damit man versteht, was man sieht
+  const top = leaves.reduce((m, l) => (l.p.y + l.p.x * .4 > m.p.y + m.p.x * .4 ? l : m), leaves[0]);
+  const sub = inner.find(n => n.lv === 1);
+  const tags = [[label('Hauptverteilung', { size: .9 }), V(1.6, 1.1, 0), .02], [label('Unterverteilungen', { size: .9 }), sub.p.clone().add(V(0, .7, 0)), .3], [label('Stromkreise & Geräte', { size: .9 }), top.p.clone().add(V(0, .8, 0)), .85]];
+  tags.forEach(t => { t[0].position.copy(t[1]); T.add(t[0]); t.push(t[0].scale.clone()); });
   const tmp = new THREE.Vector3();
   return {
     group: G,
     update(tau, time) {
-      const f = sm(tau, .1, 3.2), cnt = Math.floor(segs.length * f); lg.setDrawRange(0, cnt * 2);
-      const nn = nodeMeshes.length * f; nodeMeshes.forEach(([m, d], i) => { const on = clamp(nn - i, 0, 1); m.material.opacity = on * (.35 + .25 * Math.sin(time * 5 + d * 3)); m.scale.setScalar(.5 + on * .45); });
-      T.rotation.y = tau * .18;
-      pul.material.opacity = sm(tau, 2.6, 3.4);
-      pulseInfo.forEach((p, i) => { const ch = p.ch, u = ((time * .35 + p.o) % 1) * (ch.length - 1), k = Math.floor(u); tmp.copy(ch[k]).lerp(ch[Math.min(ch.length - 1, k + 1)], u - k); pPos.set([tmp.x, tmp.y, tmp.z], i * 3); }); pGeo.attributes.position.needsUpdate = true;
+      const g = sm(tau, .15, 3.6) * 1.06; let lo = 0, hi = dStart.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dStart[m] < g) lo = m + 1; else hi = m; } lg.setDrawRange(0, lo * 2);
+      tubes.forEach(([m, sg]) => { m.material.opacity = .85 * sm(g, sg.d0 / maxD, sg.d1 / maxD); });
+      pMat.uniforms.uGrow.value = g; pMat.uniforms.uTime.value = time; pMat.uniforms.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * (innerWidth / innerHeight < .8 ? .8 : 1.05);
+      nMat.opacity = .2 * sm(tau, 2.8, 4.4);
+      core.scale.setScalar(1 + .12 * Math.sin(time * 3)); ring.scale.setScalar(1 + .25 * ((time * .6) % 1)); ring.material.opacity = .8 * (1 - (time * .6) % 1);
+      pul.material.opacity = sm(tau, 2.2, 3.2);
+      pulseInfo.forEach((p, i) => { const ch = p.ch, u = ((time * .28 + p.o) % 1) * (ch.length - 1), k = Math.floor(u); tmp.copy(ch[k]).lerp(ch[Math.min(ch.length - 1, k + 1)], u - k); pPos.set([tmp.x, tmp.y, tmp.z], i * 3); }); pGeo.attributes.position.needsUpdate = true;
+      const lk = innerWidth / innerHeight < .8 ? 1.7 : 1; tags.forEach(([l, , at, s0], i) => { l.material.opacity = sm(g, at, at + .12) * sm(tau, .6 + i * .5, 1.2 + i * .5); l.scale.copy(s0).multiplyScalar(lk); });
     },
-    cam(tau, time) { const a = .6 + time * .04; return { p: V(Math.sin(a) * 11, lerp(3, 7.5, sm(tau, 0, 3.5)), Math.cos(a) * 11), l: V(0, lerp(2.5, 5, sm(tau, 0, 3.5)), 0) }; }
+    cam(tau, time) { const e = sm(tau, 0, 4.2), a = .55 + time * .035, r = lerp(5.5, 17.5, e), o = (innerWidth / innerHeight > 1.2 ? 3.4 : 0) * e, rx = -Math.cos(a) * o, rz = Math.sin(a) * o; // am Desktop etwas nach rechts, weg vom Text
+      return { p: V(Math.sin(a) * r + rx, lerp(1.8, 8.5, e), Math.cos(a) * r + rz), l: V(rx, lerp(2, 7.4, e), rz) }; }
   };
 }
 
