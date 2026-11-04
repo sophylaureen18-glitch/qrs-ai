@@ -117,7 +117,7 @@ function init() {
     const fresh = now - lastW > 200 || mag > lastMag * 1.6 + 4; lastW = now; lastMag = mag;
     if (!armed) { if (now > lock && fresh) { armed = true; acc = 0; } else return; }
     acc += dy; if (Math.abs(acc) < 30) return;
-    const d = acc > 0 ? 1 : -1; acc = 0; armed = false; lock = now + (idx === -1 && d > 0 ? 3300 : 950);
+    const d = acc > 0 ? 1 : -1; acc = 0; armed = false; lock = now + (idx === -1 && d > 0 ? 4300 : 950);
     if (idx + d < -1 || idx + d > LAST) return; step(d);
   }, { passive: false });
   let ty = null, tx = 0;
@@ -126,7 +126,7 @@ function init() {
   window.addEventListener('touchend', e => {
     if (ty === null) return; const t = e.changedTouches[0], dy = ty - t.clientY, dx = tx - t.clientX; ty = null;
     if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx)) return;
-    const now = performance.now(); if (now < lock - 350) return; lock = now + (idx === -1 && dy > 0 ? 3300 : 950); step(dy > 0 ? 1 : -1);
+    const now = performance.now(); if (now < lock - 350) return; lock = now + (idx === -1 && dy > 0 ? 4300 : 950); step(dy > 0 ? 1 : -1);
   }, { passive: true });
   window.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || blocked(e)) return;
@@ -140,7 +140,7 @@ function init() {
   rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-home')) { go(-1); return; } if (b.hasAttribute('data-skip')) { go(LAST, 'jump'); return; } go(+b.dataset.i, 'jump'); });
   // Logo: auf der Startseite ohne Neuladen zurück zu den Kabeln
   const brand = $('.top .brand'); if (brand) brand.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(-1); });
-  const startLink = $('.reise-start'); if (startLink) startLink.addEventListener('click', e => { e.preventDefault(); lock = performance.now() + 3300; go(0, 'step'); });
+  const startLink = $('.reise-start'); if (startLink) startLink.addEventListener('click', e => { e.preventDefault(); lock = performance.now() + 4300; go(0, 'step'); });
 
   /* ---------- 3D laden (sofort: die Startseite ist schon 3D) ---------- */
   function fallback2d() { document.documentElement.classList.remove('hero3d'); sec.classList.add('reise-static'); if (P2().resume) P2().resume(); }

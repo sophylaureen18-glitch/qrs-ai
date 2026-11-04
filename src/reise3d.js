@@ -73,7 +73,7 @@ function ground(parent, size = 140) {
 }
 
 /* ---------- Startseite: drei 3D-Stromkabel, ruhig atmend; beim Start wird man in ein Kabelende gezogen ---------- */
-const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m4 = new THREE.Matrix4();
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _fp = new THREE.Vector3(), _m4 = new THREE.Matrix4();
 function makeFrames(n) { const a = () => Array.from({ length: n + 1 }, () => new THREE.Vector3()); return { n, P: a(), T: a(), N: a(), B: a() }; }
 function computeFrames(curve, F) {
   for (let i = 0; i <= F.n; i++) { const u = i / F.n; curve.getPointAt(u, F.P[i]); curve.getTangentAt(u, F.T[i]); }
@@ -103,7 +103,7 @@ function fillTube(tb, F, R, cx = 0, cy = 0, u0 = 0) {
 function orientAt(obj, F, f) { _m4.makeBasis(F.N[f], F.B[f], F.T[f]); obj.quaternion.setFromRotationMatrix(_m4); obj.position.copy(F.P[f]); }
 function stHome(scene, env) {
   const G = new THREE.Group(); scene.add(G);
-  const R = .36, NF = 180, PH = [C.teal, C.volt, C.lav];
+  const R = .36, NF = 220, NC = 44, P0 = .26, PH = [C.teal, C.volt, C.lav];
   const key = new THREE.PointLight(0x9fd8ff, 17, 30, 1.6); key.position.set(-4, 5, 6); G.add(key);
   const rim = new THREE.PointLight(C.teal, 20, 26, 1.6); rim.position.set(3, 2.5, -6); G.add(rim);
   const warm = new THREE.PointLight(0x7f6bff, 14, 20, 1.6); warm.position.set(5, -1, 3); G.add(warm);
@@ -112,8 +112,9 @@ function stHome(scene, env) {
   pool.rotation.x = -Math.PI / 2; pool.position.set(0, -1.45, -1); G.add(pool);
   const gridF = new THREE.GridHelper(80, 40, C.volt, C.volt); gridF.material.transparent = true; gridF.material.opacity = .06; gridF.position.y = -1.46; G.add(gridF);
   const cables = PH.map((col, i) => {
-    const jacket = new THREE.MeshPhysicalMaterial({ color: 0x15233b, roughness: .4, metalness: .12, clearcoat: .8, clearcoatRoughness: .28, envMap: env, envMapIntensity: .32, side: THREE.DoubleSide });
-    const ctrl = Array.from({ length: 7 }, () => new THREE.Vector3()), curve = new THREE.CatmullRomCurve3(ctrl, false, 'centripetal');
+    const jacket = new THREE.MeshPhysicalMaterial({ color: [0x0e3436, 0x13285a, 0x2a2152][i], roughness: .4, metalness: .12, clearcoat: .8, clearcoatRoughness: .28, envMap: env, envMapIntensity: .32, side: THREE.DoubleSide });
+    const ctrl = Array.from({ length: NC }, () => new THREE.Vector3()), curve = new THREE.CatmullRomCurve3(ctrl, false, 'catmullrom', .5);
+    const fctrl = Array.from({ length: 7 }, () => new THREE.Vector3()), fcurve = new THREE.CatmullRomCurve3(fctrl, false, 'centripetal');
     const F = makeFrames(NF), body = tubeMesh(G, 220, 32, jacket);
     const stripe = tubeMesh(G, 220, 6, new THREE.MeshBasicMaterial({ color: col }));
     // Schnittfläche: Mantel, Isolierung, sechs Kupferlitzen, in der Mitte das Licht
@@ -131,66 +132,81 @@ function stHome(scene, env) {
     const strands = strandOff.map(() => tubeMesh(G, 70, 10, inner));
     // Pulse: Lichtringe, die zum Kabelende wandern
     const pulses = [0, 1].map(k => { const r = new THREE.Mesh(new THREE.TorusGeometry(R * 1.03, R * .07, 10, 64), glowMat(col, 0)); G.add(r); return r; });
-    return { col, ctrl, curve, F, body, stripe, cap, core, coreMat, glow, strands, strandOff, pulses, flash: 0, warnK: 0 };
+    return { col, ctrl, curve, fctrl, fcurve, F, body, stripe, cap, core, coreMat, glow, strands, strandOff, pulses, flash: 0, warnK: 0 };
   });
   const amberC = new THREE.Color(C.amber), tmpC = new THREE.Color();
   const anomRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.12, R * .1, 10, 64), glowMat(C.amber, 0)); G.add(anomRing);
   let anomT = -1, nextAnom = 4.5, evt = null;
   const self = {
     group: G, pull: 0, noPullback: true, anchor: new THREE.Vector3(),
+    // Ablauf beim Start (pull 0..1): Wellen drehen sich zu den Kabelenden (bis P0), dann wie gehabt (q 0..1)
+    q() { return clamp((this.pull - P0) / (1 - P0), 0, 1); },
     takeEvent() { const e = evt; evt = null; return e; },
     update(tau, time, dt = .016) {
-      const p = this.pull, k = sm(p, 0, .36);
+      const pw = this.pull, kW = sm(pw, 0, P0 + .02), p = this.q(), k = sm(p, 0, .36);
+      const por = CAMA < .8, lam = por ? 5 : 7.6, A = por ? .85 : 1.05, KX = 2 * Math.PI / lam;
       cables.forEach((cb, i) => {
         const s = i - 1, as = Math.abs(s);
-        // Endpunkt: ruhig, beim Start schwenkt das mittlere Kabel genau auf uns, die anderen biegen sich weg
-        let ex = s * 2.75, ey = -.72 + as * .12, ez = 2.2 - as * .7;
-        if (s === 0) { ey = lerp(ey, -.05, k); ez = lerp(ez, 3.3, k); } else { ex = s * lerp(2.75, 8.5, k); ey = lerp(ey, -2.2, k); ez = lerp(ez, -4.5, k); }
-        const zs = [-74, -44, -24, -12, -5, ez - 2.6, ez];
-        for (let j = 0; j < 7; j++) {
-          const z = zs[j], q = j / 6, amp = (j < 6 ? .38 : .14) * (j === 0 ? .2 : 1) * (1 - k * (s === 0 ? 1 : .3));
-          const x = lerp(s * .55, ex, Math.pow(q, 1.15)) + Math.sin(time * .3 + i * 2.1 + z * .09) * amp;
-          const y = lerp(CAMA < .8 ? .15 : .5, ey + (j === 5 ? .22 * (1 - k) : 0), Math.pow(q, .9)) + Math.cos(time * .24 + i * 1.3 + z * .07) * amp * .55;
-          cb.ctrl[j].set(j === 6 ? ex : x, j === 6 ? ey : y, z);
-          if (j === 5) { cb.ctrl[j].x = lerp(x, ex, .7 + .3 * k); if (s === 0) cb.ctrl[j].y = lerp(cb.ctrl[j].y, ey, k); }
+        // Bild 1: Endpunkte zeigen auf uns; beim Start schwenkt das mittlere Kabel genau auf uns, die anderen biegen sich weg
+        if (kW > 0) {
+          let ex = s * 2.75, ey = -.72 + as * .12, ez = 2.2 - as * .7;
+          if (s === 0) { ey = lerp(ey, -.05, k); ez = lerp(ez, 3.3, k); } else { ex = s * lerp(2.75, 8.5, k); ey = lerp(ey, -2.2, k); ez = lerp(ez, -4.5, k); }
+          const zs = [-74, -44, -24, -12, -5, ez - 2.6, ez];
+          for (let j = 0; j < 7; j++) {
+            const z = zs[j], qq = j / 6, amp = (j < 6 ? .38 : .14) * (j === 0 ? .2 : 1) * (1 - k * (s === 0 ? 1 : .3));
+            const x = lerp(s * .55, ex, Math.pow(qq, 1.15)) + Math.sin(time * .3 + i * 2.1 + z * .09) * amp;
+            const y = lerp(por ? .15 : .5, ey + (j === 5 ? .22 * (1 - k) : 0), Math.pow(qq, .9)) + Math.cos(time * .24 + i * 1.3 + z * .07) * amp * .55;
+            cb.fctrl[j].set(j === 6 ? ex : x, j === 6 ? ey : y, z);
+            if (j === 5) { cb.fctrl[j].x = lerp(x, ex, .7 + .3 * k); if (s === 0) cb.fctrl[j].y = lerp(cb.fctrl[j].y, ey, k); }
+          }
+          cb.fcurve.updateArcLengths();
+        }
+        // Standard: drei Phasen als ruhige, versetzte Kosinuswellen, seitlich gesehen
+        for (let j = 0; j < NC; j++) {
+          const u = j / (NC - 1), x = lerp(-19, 19, u);
+          const y = A * Math.cos(KX * x - time * .45 + i * 2 * Math.PI / 3) + .06 * Math.sin(time * .5 + u * 5);
+          cb.ctrl[j].set(x, y, s * .8 + .1 * Math.sin(time * .27 + u * 7 + i));
+          if (kW > 0) { cb.fcurve.getPointAt(u, _fp); cb.ctrl[j].lerp(_fp, kW); }
         }
         cb.curve.updateArcLengths(); computeFrames(cb.curve, cb.F);
         fillTube(cb.body, cb.F, R); fillTube(cb.stripe, cb.F, R * .085, 0, R * .97);
         orientAt(cb.cap, cb.F, NF);
         const inside = s === 0 && p > .3 && p < .78; if (s === 0) cb.strands[0].m.material.opacity = 1 - sm(p, .58, .76); cb.strands.forEach((st, k2) => { st.m.visible = inside; if (inside) fillTube(st, cb.F, R * .075, cb.strandOff[k2][0] * 1.25, cb.strandOff[k2][1] * 1.25, .55); });
-        // Herzschlag: Lichtring läuft ruhig zum Ende, dort leuchtet der Kern auf
+        // Herzschlag: Lichtring läuft ruhig durch das Kabel, am Ende leuchtet der Kern auf
         cb.pulses.forEach((r, k2) => {
-          const u = ((time * .16 + i * .29 + k2 * .5) % 1), f = Math.round(u * NF); orientAt(r, cb.F, f);
-          r.material.opacity = sm(u, .2, .45) * (1 - sm(u, .93, 1)) * .9 * (1 - k);
+          const u = ((time * .11 + i * .29 + k2 * .5) % 1), f = Math.round(u * NF); orientAt(r, cb.F, f);
+          r.material.opacity = sm(u, .12, .3) * (1 - sm(u, .93, 1)) * .9 * (1 - k);
           if (u > .985 && cb.lastU <= .985) cb.flash = 1; cb.lastU = u;
         });
         cb.flash = Math.max(0, cb.flash - dt * 2.2);
         const warn = cb.warnK; tmpC.setHex(cb.col).lerp(amberC, warn); cb.coreMat.color.copy(tmpC); cb.glow.material.color.copy(tmpC);
         cb.coreMat.opacity = .75 + .25 * cb.flash; cb.glow.material.opacity = .35 + .55 * cb.flash + .4 * k * (s === 0 ? 1 : 0) + .25 * warn * (.6 + .4 * Math.sin(time * 9));
         const gs = R * (4 + 3 * cb.flash + (s === 0 ? 3 * sm(p, .2, .4) + 7 * sm(p, .4, .5) : 0)); cb.glow.scale.set(gs, gs, 1); if (s === 0) cb.coreMat.opacity = Math.min(1, cb.coreMat.opacity + sm(p, .38, .48));
-        cb.cap.visible = !(s === 0 && p > .5); cb.stripe.m.visible = !(s === 0 && p > .4);
+        cb.cap.visible = kW > .05 && !(s === 0 && p > .5); cb.stripe.m.visible = !(s === 0 && p > .4);
       });
-      // Beispiel-Auffälligkeit (rechtes Kabel): ein bernsteinfarbener Ring läuft nach vorn und bleibt stehen
+      // Beispiel-Auffälligkeit: ein bernsteinfarbener Ring läuft durch das obere Kabel und bleibt stehen
       const cb = cables[2];
-      if (p > 0) { anomT = -1; anomRing.material.opacity = 0; cb.warnK = 0; }
+      if (pw > 0) { anomT = -1; anomRing.material.opacity = 0; cb.warnK = 0; if (this._sent) { this._sent = false; evt = { type: 'anomaly', on: false }; } }
       else {
         if (anomT < 0 && time > nextAnom) anomT = 0;
         if (anomT >= 0) {
-          anomT += dt; const u = lerp(.45, .9, sm(anomT, 0, 2.2)); const f = Math.round(u * NF); orientAt(anomRing, cb.F, f);
+          anomT += dt; const u = lerp(por ? .38 : .3, por ? .58 : .62, sm(anomT, 0, 2.4)); const f = Math.round(u * NF); orientAt(anomRing, cb.F, f);
           anomRing.material.opacity = sm(anomT, 0, .4) * (1 - sm(anomT, 8.2, 9)) * (.75 + .25 * Math.sin(time * 10));
           cb.warnK = sm(anomT, 2, 2.6) * (1 - sm(anomT, 8.2, 9));
-          if (anomT > 2.2 && !this._sent) { this._sent = true; this.anchor.copy(cb.F.P[f]).addScaledVector(cb.F.B[f], R * 1.4); evt = { type: 'anomaly', on: true }; }
+          if (anomT > 2.4 && !this._sent) { this._sent = true; this.anchor.copy(cb.F.P[f]).addScaledVector(cb.F.B[f], R * 1.6); evt = { type: 'anomaly', on: true }; }
           if (anomT > 8.4 && this._sent) { this._sent = false; evt = { type: 'anomaly', on: false }; }
           if (anomT > 9) { anomT = -1; nextAnom = time + 7; }
         }
       }
-      pool.material.opacity = .5 * (1 - k);
+      pool.material.opacity = .5 * (1 - k) * kW + .22 * (1 - kW);
     },
     cam(tau, time) {
-      const p = this.pull, A = CAMA;
-      const por = A < .8;
-      const home = por ? V(Math.sin(time * .1) * .25, 1.7, 12.6) : V(Math.sin(time * .11) * .45, 1.4 + Math.sin(time * .09) * .1, 9.8);
-      const hl = por ? V(0, -.1, -2) : V(0, -.42, -4);
+      const kW = sm(this.pull, 0, P0 + .02), p = this.q(), por = CAMA < .8;
+      // Standard: seitlicher Blick auf die Wellen; Bild 1: Blick auf die Kabelenden
+      const wv = por ? V(Math.sin(time * .1) * .2, 2.9, 15.5) : V(Math.sin(time * .1) * .35, .85 + Math.sin(time * .09) * .08, 11.4);
+      const wl = por ? V(0, 2.5, 0) : V(0, .45, 0);
+      const home = (por ? V(Math.sin(time * .1) * .25, 1.7, 12.6) : V(Math.sin(time * .11) * .45, 1.4 + Math.sin(time * .09) * .1, 9.8)).lerp(wv, 1 - kW);
+      const hl = (por ? V(0, -.1, -2) : V(0, -.42, -4)).lerp(wl, 1 - kW);
       if (p <= 0) return { p: home, l: hl };
       const F = cables[1].F, n = F.n, E = F.P[n], T = F.T[n];
       const front = _w.copy(E).addScaledVector(T, por ? 3.2 : 2.3);
@@ -607,10 +623,10 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
       if (!tr.switched && s >= SW) { tr.switched = true; show(tr.to); }
       mFrom = MD(tr.from); mTo = MD(tr.to);
       if (tr.kind === 'dive') {
-        if (!tr.switched) { home.pull = s / SW; w = sm(home.pull, .52, .74); fovX = 30 * w; }
+        if (!tr.switched) { home.pull = s / SW; w = sm(home.q(), .52, .74); fovX = 30 * w; }
         else { const v = (s - SW) / (1 - SW), e = 1 - v; w = e * e; off = -w * 11; fovX = 30 * w; fogX = .12 * w; }
         mk = sm(s, .6, .95); veil = clamp(1 - Math.abs(s - SW) / .05, 0, 1) * .75;
-        if (!tr.switched) { const pe = home.pull; veil = Math.max(veil, Math.pow(clamp(1 - Math.abs(pe - .47) / .07, 0, 1), 1.5) * .8); }
+        if (!tr.switched) { const pe = home.q(); veil = Math.max(veil, Math.pow(clamp(1 - Math.abs(pe - .47) / .07, 0, 1), 1.5) * .8); }
       } else {
         const b = s < SW ? sm(s / SW, 0, 1) : 1 - sm((s - SW) / (1 - SW), 0, 1);
         off = (s < SW ? 1 : -1) * b * 3.5 * tr.dir; fovX = 9 * b; fogX = .2 * Math.pow(b, 1.5); mk = sm(s, .25, .75);
@@ -635,7 +651,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   function begin(idx, mode) {
     if (mode === 'init' || mode === 'cut' || !cur) { show(idx); cut = mode === 'cut' ? 1 : 0; return; }
     if (idx === curIdx) return;
-    if (mode === 'dive') { tr = { kind: 'dive', from: -1, to: idx, t: 0, dur: 3.9, sw: .8, dir: 1, switched: false }; return; }
+    if (mode === 'dive') { tr = { kind: 'dive', from: -1, to: idx, t: 0, dur: 5, sw: .82, dir: 1, switched: false }; return; }
     tr = { kind: 'glide', from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .8 : 1.25, sw: .5, dir: idx > curIdx ? 1 : -1, switched: false };
   }
   let TS = 1; try { TS = +(new URLSearchParams(location.search).get('zeitlupe')) || 1; } catch (e) {}
