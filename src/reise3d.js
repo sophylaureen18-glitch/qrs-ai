@@ -740,6 +740,8 @@ const worn = (u, ph, k) => healthy(u, ph) * (1 + .26 * k * Math.sin(u * Math.PI 
 function sig(n, w, f) { const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = i / (n - 1); a[i * 3] = -w / 2 + .15 + u * (w - .3); a[i * 3 + 1] = f(u); a[i * 3 + 2] = .05; } return a; }
 
 /* ---------- 04 Footprint ---------- */
+// 04 und 05 zeigen dieselbe Pumpe: gemeinsame Phase der Messkurve, damit der Wechsel nahtlos ist
+let SIG_PH = 0;
 function stFootprint(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G); const P = pumpHQ(G);
   const S = scope(G, .2, 3.5, -.6), n = 220;
@@ -749,10 +751,10 @@ function stFootprint(scene) {
   const pl = new THREE.PointLight(C.cyan, 6, 10, 2); pl.position.set(.2, 3.5, 1.2); G.add(pl);
   return {
     group: G,
-    update(tau, time) {
+    update(tau, time, dt = .016) {
       P.update(time);
       const draw = sm(tau, .2, 1.9); live.geometry.instanceCount = Math.max(1, Math.floor((n - 1) * draw));
-      const ph = tau > 3.4 ? (tau - 3.4) * 1.2 : 0; if (tau > 3.4) live.geometry.setPositions(sig(n, S.w, u => healthy(u, ph)));
+      if (tau < 3.4) SIG_PH = 0; else { SIG_PH += dt * 1.2; const a = sig(n, S.w, u => healthy(u, SIG_PH)); live.geometry.setPositions(a); ghost.geometry.setPositions(a); ghost.computeLineDistances(); }
       const imp = sm(tau, 1.9, 3.1); ghost.material.opacity = imp * .95; ghost.position.z = .02 + (1 - imp) * 1.2; ghost.scale.setScalar(1 + (1 - imp) * .1);
       lab.material.opacity = sm(tau, 3, 3.5); S.scan.position.x = -S.w / 2 + ((time * .35) % 1) * S.w;
     },
@@ -782,6 +784,8 @@ function stErkennen(scene) {
   const tri = new THREE.Group(); tri.position.set(.55, 2.2, 0); G.add(tri); const shape = new THREE.Shape(); shape.moveTo(0, .5); shape.lineTo(.46, -.3); shape.lineTo(-.46, -.3); shape.closePath();
   const triM = new THREE.Mesh(new THREE.ShapeGeometry(shape), glowMat(C.amber, 0)); tri.add(triM); const triE = new THREE.Mesh(new THREE.PlaneGeometry(.06, .3), new THREE.MeshBasicMaterial({ color: 0x1a1000, transparent: true, opacity: 0 })); triE.position.set(0, .07, .01); tri.add(triE);
   const labB = label('Lager tauschen', { accent: '#ffb347' }); G.add(labB);
+  const labF = label('Footprint gespeichert', { accent: '#b9a8ff' }); labF.position.set(.2, 5.1, -.6); G.add(labF);
+  const pl = new THREE.PointLight(C.cyan, 6, 10, 2); pl.position.set(.2, 3.5, 1.2); G.add(pl);
   const bearingHome = P.bearing.position.clone();
   // Ladepark
   const ch = [charger(G, 8.5, -1.2), charger(G, 11, -1.2), charger(G, 13.5, -1.2)];
@@ -793,9 +797,10 @@ function stErkennen(scene) {
   const tealC = new THREE.Color(C.teal), ambC = new THREE.Color(C.amber);
   return {
     group: G,
-    update(tau, time) {
+    update(tau, time, dt = .016) {
       P.update(time);
-      const k = sm(tau, .5, 3), ph = time * .8; const a = sig(n, S.w, u => worn(u, ph, k)); live.geometry.setPositions(a); live.material.color.copy(tealC).lerp(ambC, k);
+      const k = sm(tau, .5, 3); SIG_PH += dt * .8; const ph = SIG_PH;
+      labF.material.opacity = this.cont ? 1 - sm(tau, .3, 1.3) : 0; S.scan.position.x = -S.w / 2 + ((time * .35) % 1) * S.w; const a = sig(n, S.w, u => worn(u, ph, k)); live.geometry.setPositions(a); live.material.color.copy(tealC).lerp(ambC, k);
       const ga = sig(n, S.w, u => healthy(u, ph)); ghost.geometry.setPositions(ga); ghost.computeLineDistances();
       for (let i = 0; i < n - 1; i++) { const o = i * 18; gpos.set([a[i * 3], ga[i * 3 + 1], 0, a[(i + 1) * 3], ga[(i + 1) * 3 + 1], 0, a[i * 3], a[i * 3 + 1], 0, a[(i + 1) * 3], ga[(i + 1) * 3 + 1], 0, a[(i + 1) * 3], a[(i + 1) * 3 + 1], 0, a[i * 3], a[i * 3 + 1], 0], o); }
       gap.geometry.attributes.position.needsUpdate = true; gap.material.opacity = .3 * k;
@@ -808,7 +813,7 @@ function stErkennen(scene) {
       const pr = (time * .7) % 1; pulse.scale.setScalar(1 + pr * 2.2); pulse.material.opacity = fault * (1 - pr) * .8;
       labC.material.opacity = sm(tau, 6.6, 7.1); labR.material.opacity = sm(tau, 7.2, 7.7);
     },
-    cam(tau, time) { const e = sm(tau, 5.2, 6.4), z0 = sm(tau, 0, 2); return { p: V(lerp(lerp(-6, -1.4, z0), 8.4, e), lerp(lerp(4.4, 3.6, z0), 5.4, e), lerp(lerp(10, 7.4, z0), 10.5, e)), l: V(lerp(.4, 11, e), lerp(2.6, .8, e), lerp(0, -1.2, e)) }; }
+    cam(tau, time) { const e = sm(tau, 5.2, 6.4), z0 = this.cont ? 1 : sm(tau, 0, 2); return { p: V(lerp(lerp(-6, -1.4, z0), 8.4, e), lerp(lerp(4.4, 3.6, z0), 5.4, e), lerp(lerp(10, 7.4, z0), 10.5, e)), l: V(lerp(.4, 11, e), lerp(2.6, .8, e), lerp(0, -1.2, e)) }; }
   };
 }
 
@@ -929,7 +934,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   let W = 1, H = 1, baseFov = 50, time = 0, last = 0, raf = 0, running = false;
   let cur = null, curIdx = -9, tau = 0, tr = null, queued = null, cut = 0;
   function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); CAMA = W / H; const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
-  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (onStation) onStation(idx); }
+  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.cont = false; cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (onStation) onStation(idx); }
   const look = new THREE.Vector3(), fwd = new THREE.Vector3(), prj = new THREE.Vector3();
   // Zeiger (Maus/Finger) für die Startseite: Wellen biegen sich hin, Antippen schickt einen Herzschlag
   const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), wall = new THREE.Plane(new THREE.Vector3(0, 0, 1), 26), hitP = new THREE.Vector3();
@@ -948,7 +953,8 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
       tr.t += dt; const s = clamp(tr.t / tr.dur, 0, 1), SW = tr.sw;
       if (!tr.switched && s >= SW) { tr.switched = true; show(tr.to); }
       mFrom = MD(tr.from); mTo = MD(tr.to);
-      if (tr.kind === 'dive') {
+      if (tr.kind === 'same') { mk = sm(s, 0, 1); }
+      else if (tr.kind === 'dive') {
         if (!tr.switched) { home.pull = s / SW; w = sm(home.q(), .52, .74); fovX = 30 * w; }
         else { const v = (s - SW) / (1 - SW), e = 1 - v; w = e * e; off = -w * 11; fovX = 30 * w; fogX = .12 * w; }
         mk = sm(s, .6, .95); veil = clamp(1 - Math.abs(s - SW) / .05, 0, 1) * .75;
@@ -973,6 +979,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     cam.position.copy(c.p); look.copy(c.l);
     if (W / H < .8 && !cur.noPullback) { fwd.copy(look).sub(cam.position); const d = fwd.length(); fwd.normalize(); cam.position.addScaledVector(fwd, -Math.min(d * .42, 9)); }
     if (off !== 0) { fwd.copy(look).sub(cam.position).normalize(); cam.position.addScaledVector(fwd, off); look.addScaledVector(fwd, off); }
+    if (tr && tr.kind === 'same') { const e = sm(clamp(tr.t / tr.dur, 0, 1), 0, 1); cam.position.lerpVectors(tr.p0, cam.position, e); look.lerpVectors(tr.l0, look, e); }
     cam.lookAt(look);
     const fov = baseFov + fovX; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     scene.fog.density = FOG * (1 - .45 * lift) + fogX;
@@ -991,6 +998,8 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     if (mode === 'init' || mode === 'cut' || !cur) { show(idx); cut = mode === 'cut' ? 1 : 0; return; }
     if (idx === curIdx) return;
     if (mode === 'dive') { tr = { kind: 'dive', from: -1, to: idx, t: 0, dur: 3.9, sw: .8, dir: 1, switched: false }; return; }
+    // 04 Footprint ↔ 05 Erkennen: dieselbe Pumpe – kein Stationswechsel, die Kamera gleitet einfach weiter
+    if ((curIdx === 4 && idx === 5) || (curIdx === 5 && idx === 4)) { const p0 = cam.position.clone(), l0 = look.clone(), from = curIdx; show(idx); cur.cont = true; if (idx === 4) tau = 3.6; tr = { kind: 'same', from, to: idx, t: 0, dur: 1.8, sw: 0, dir: 1, switched: true, p0, l0 }; return; }
     tr = { kind: 'glide', from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .8 : 1.25, sw: .5, dir: idx > curIdx ? 1 : -1, switched: false };
   }
   function frame(now) { raf = 0; if (!running) return; const dt = (last ? Math.min(.1, (now - last) / 1000) : .016); last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
