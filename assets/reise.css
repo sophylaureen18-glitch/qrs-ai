@@ -33,6 +33,9 @@ body.reise-active .reise-stage{opacity:1;visibility:visible;transition:opacity .
 
 /* Text der Station: steht fest, blendet über */
 .rs-panel{position:fixed;z-index:30;left:var(--gutter);top:calc(var(--hh) + 6vh);max-width:31rem;pointer-events:none;visibility:hidden}
+/* sanfter dunkler Schatten hinter dem Text, damit er vor hellen Szenen immer lesbar bleibt */
+.rs-panel::before{content:"";position:absolute;z-index:-1;inset:-70px -110px -70px -90px;background:radial-gradient(closest-side,rgba(4,9,22,.78),rgba(4,9,22,.5) 55%,rgba(4,9,22,0));pointer-events:none;opacity:0;transition:opacity .5s}
+body.reise-active .rs-panel.in::before{opacity:1}
 body.reise-active .rs-panel{visibility:visible}
 body.reise-active .rs-panel.in{pointer-events:auto}
 /* Text fliegt Zeile für Zeile herein und weicht beim Weiterfahren nach oben aus */

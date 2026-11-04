@@ -70,7 +70,7 @@ function steamSystem(parent, x, y, z, n = 40, color = 0x9fb3d1) {
   return (time) => { for (let i = 0; i < n; i++) { const s = seed[i], u = (s[0] + time * .08) % 1; pos[i * 3] = x + s[1] * .3 + u * 2.2; pos[i * 3 + 1] = y + u * 6; pos[i * 3 + 2] = z + s[2] * .3 + u * .6; } geo.attributes.position.needsUpdate = true; };
 }
 function ground(parent, size = 140) {
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(size, size), std(0x050b16, .38, .55, 0x000000)); g.rotation.x = -Math.PI / 2; parent.add(g);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(size, size), std(0x050b16, .85, .15, 0x000000)); // matt, damit der Boden nicht milchig-grau wirkt g.rotation.x = -Math.PI / 2; parent.add(g);
   const gh = new THREE.GridHelper(size, size / 2, C.volt, C.volt); gh.material.transparent = true; gh.material.opacity = .05; gh.position.y = .01; parent.add(gh); return g;
 }
 
@@ -565,97 +565,130 @@ function stQuelle(scene) {
   };
 }
 
-/* ---------- 03 Das Nervensystem: riesiger Nervenbaum, dessen Enden zu einem Netz aus Tausenden Messpunkten werden ---------- */
+/* ---------- 03 Das Nervensystem: ein leuchtender Kirschblütenbaum – Äste wie Nervenbahnen, rund 5.000 Blüten als Messpunkte ---------- */
 function stNerven(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G); const T = new THREE.Group(); G.add(T);
-  let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let seed = 11; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const ru = () => { const z = R() * 2 - 1, a = R() * Math.PI * 2, r = Math.sqrt(1 - z * z); return V(r * Math.cos(a), z, r * Math.sin(a)); };
-  const CROWN = V(0, 8, 0), segs = [], leaves = [], inner = [];
-  // Jeder Ast bekommt einen Zielbereich in der Krone; Kinder teilen ihn weiter auf → die Krone füllt sich gleichmäßig
+  const CROWN = V(0, 7.2, 0), SHAPE = V(1, .38, 1), segs = [], leaves = [], inner = [];
+  // geschwungener Ast: zwei Zwischenpunkte, leicht durchhängend wie bei einem Kirschbaum
+  function bend(p, q, lv) { const L = p.distanceTo(q), b = ru().multiplyScalar(L * .1).add(V(0, -L * (.03 + .05 * lv / 7), 0)); return [p, p.clone().lerp(q, 1 / 3).addScaledVector(b, .85), p.clone().lerp(q, 2 / 3).addScaledVector(b, .85), q]; }
   function grow(p, dir, len, lv, d0, chain, c, rr) {
-    const q = p.clone().add(dir.clone().multiplyScalar(len)); segs.push({ a: p, b: q, d0, d1: d0 + len, lv }); const ch = chain.concat([q]);
-    if (lv === 8) { leaves.push({ p: q, d: d0 + len, ch }); return; }
+    const q = p.clone().add(dir.clone().multiplyScalar(len)); const sub = bend(p, q, lv); segs.push({ sub, d0, d1: d0 + len, lv }); const ch = chain.concat(sub.slice(1));
+    if (lv === 7) { leaves.push({ p: q, d: d0 + len, ch }); return; }
     inner.push({ p: q, d: d0 + len, lv });
-    const kids = lv < 2 ? 3 : (R() < .55 ? 2 : 3);
+    const kids = lv === 0 ? 5 : lv === 1 ? 3 : (R() < .5 ? 2 : 3);
     for (let k = 0; k < kids; k++) {
-      const c2 = c.clone().add(ru().multiply(V(1, .55, 1)).multiplyScalar(rr * .62)); if (c2.y < 3.4) c2.y = 3.4 + (3.4 - c2.y) * .5;
-      const to = c2.clone().sub(q), dist = to.length(); const nd = to.normalize().multiplyScalar(.8).add(dir.clone().multiplyScalar(.2)).add(ru().multiplyScalar(.12)).normalize();
-      grow(q, nd, Math.min(len * (.78 + R() * .12), Math.max(.35, dist * .55)), lv + 1, d0 + len, ch, c2, rr * .62);
+      let c2;
+      if (lv === 0) { const az = k / kids * Math.PI * 2 + R() * .6; c2 = V(Math.cos(az) * rr * .62, CROWN.y - .6 + R() * 1.2, Math.sin(az) * rr * .62); }
+      else { c2 = c.clone().add(ru().multiply(SHAPE).multiplyScalar(rr * .62)); if (c2.y < 4.2) c2.y = 4.2 + (4.2 - c2.y) * .4; }
+      const to = c2.clone().sub(q), dist = to.length(); const nd = to.normalize().multiplyScalar(.8).add(dir.clone().multiplyScalar(.2)).add(ru().multiplyScalar(.1)).normalize();
+      grow(q, nd, Math.min(len * (.8 + R() * .12), Math.max(.3, dist * .55)), lv + 1, d0 + len, ch, c2, rr * .6);
     }
   }
-  grow(V(0, 0, 0), V(0, 1, 0), 3.4, 0, 0, [V(0, 0, 0)], CROWN, 9);
+  grow(V(0, 0, 0), V(.06, 1, .03).normalize(), 3.4, 0, 0, [V(0, 0, 0)], CROWN, 9.5);
   const maxD = Math.max(...leaves.map(l => l.d));
-  const pal = [C.teal, C.cyan, C.volt, C.violet, C.lav].map(h => new THREE.Color(h));
+  const pal = [C.teal, C.cyan, C.lav, 0xff9cc9].map(h => new THREE.Color(h));
   const colAt = f => { const x = clamp(f, 0, .999) * (pal.length - 1), i = Math.floor(x); return pal[i].clone().lerp(pal[i + 1], x - i); };
-  // Dicke Hauptstränge (Hauptverteilung → Unterverteilungen) als leuchtende Röhren
+  // Stamm und Hauptäste als geschwungene, leuchtende Röhren
   const tubes = [];
   segs.filter(sg => sg.lv <= 2).forEach(sg => {
-    const dir = sg.b.clone().sub(sg.a), L = dir.length(), r = [.16, .1, .065][sg.lv];
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(r * .75, r, L, 12, 1, true), glowMat(colAt(sg.d0 / maxD).getHex(), 0));
-    m.position.copy(sg.a).addScaledVector(dir, .5); m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize()); T.add(m); tubes.push([m, sg]);
+    const r = [.34, .17, .09][sg.lv];
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sg.sub), 10, r, 10, false), glowMat(colAt(sg.d0 / maxD).getHex(), 0)); T.add(m); tubes.push([m, sg]);
   });
-  // Alle Äste als feine Linien (wachsen von der Wurzel nach außen)
+  // alle Äste und Zweige als feine Linien
   segs.sort((x, y) => x.d0 - y.d0); const dStart = segs.map(sg => sg.d0 / maxD);
-  const pos = new Float32Array(segs.length * 6), vc = new Float32Array(segs.length * 6);
-  segs.forEach((sg, i) => { pos.set([sg.a.x, sg.a.y, sg.a.z, sg.b.x, sg.b.y, sg.b.z], i * 6); const c0 = colAt(sg.d0 / maxD), c1 = colAt(sg.d1 / maxD); vc.set([c0.r, c0.g, c0.b, c1.r, c1.g, c1.b], i * 6); });
+  const pos = new Float32Array(segs.length * 18), vc = new Float32Array(segs.length * 18);
+  segs.forEach((sg, i) => { for (let k = 0; k < 3; k++) { const A = sg.sub[k], B = sg.sub[k + 1], f0 = (sg.d0 + (sg.d1 - sg.d0) * k / 3) / maxD, f1 = (sg.d0 + (sg.d1 - sg.d0) * (k + 1) / 3) / maxD, c0 = colAt(f0), c1 = colAt(f1); pos.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 18 + k * 6); vc.set([c0.r, c0.g, c0.b, c1.r, c1.g, c1.b], i * 18 + k * 6); } });
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); lg.setAttribute('color', new THREE.BufferAttribute(vc, 3));
-  const lMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false });
+  const lMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
   T.add(new THREE.LineSegments(lg, lMat));
-  // Messpunkte: jedes Ende + ein Nachbarpunkt daneben → rund 5.000 Punkte, die sich zu einem Netz verbinden
-  const pts = [];
-  inner.forEach(n => pts.push({ p: n.p, d: n.d / maxD, s: .13, c: colAt(n.d / maxD) }));
-  leaves.forEach(l => { pts.push({ p: l.p, d: l.d / maxD, s: .17, c: colAt(l.d / maxD), net: 1 }); pts.push({ p: l.p.clone().add(ru().multiplyScalar(.35 + R() * .5)), d: Math.min(1, l.d / maxD + .03), s: .11, c: colAt(.75 + R() * .25), net: 1 }); });
+  // Blüten = Messpunkte: an jedem Zweigende ein kleiner Blütenbüschel, dazu einzelne Blüten an den feinen Zweigen
+  const bl = [new THREE.Color(0xffc3dd), new THREE.Color(0xff9cc9), new THREE.Color(0xffe6f1), new THREE.Color(0xff7fb8)], pts = [];
+  inner.filter(n => n.lv >= 5).forEach(n => pts.push({ p: n.p.clone().add(ru().multiplyScalar(.15)), d: n.d / maxD + .02, s: .15, c: bl[Math.floor(R() * 4)] }));
+  leaves.forEach(l => { const n = 2 + Math.floor(R() * 3); for (let k = 0; k < n; k++) pts.push({ p: l.p.clone().add(ru().multiply(V(1, .7, 1)).multiplyScalar(k ? .18 + R() * .32 : 0)), d: Math.min(1, l.d / maxD + .02 + k * .01), s: k ? .14 + R() * .06 : .2, c: bl[Math.floor(R() * 4)], net: !k }); });
   const NPt = pts.length, pa = new Float32Array(NPt * 3), aD = new Float32Array(NPt), aS = new Float32Array(NPt), aPh = new Float32Array(NPt), aC = new Float32Array(NPt * 3);
   pts.forEach((q, i) => { pa.set([q.p.x, q.p.y, q.p.z], i * 3); aD[i] = q.d; aS[i] = q.s; aPh[i] = R(); aC.set([q.c.r, q.c.g, q.c.b], i * 3); });
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pa, 3)); pg.setAttribute('aD', new THREE.BufferAttribute(aD, 1)); pg.setAttribute('aS', new THREE.BufferAttribute(aS, 1)); pg.setAttribute('aPh', new THREE.BufferAttribute(aPh, 1)); pg.setAttribute('aC', new THREE.BufferAttribute(aC, 3));
   const pMat = new THREE.ShaderMaterial({
-    uniforms: { uGrow: { value: 0 }, uTime: { value: 0 }, uScale: { value: 900 }, uOp: { value: .45 } },
+    uniforms: { uGrow: { value: 0 }, uTime: { value: 0 }, uScale: { value: 900 }, uOp: { value: .36 } },
     vertexShader: `attribute float aD; attribute float aS; attribute float aPh; attribute vec3 aC; uniform float uGrow, uTime, uScale; varying vec3 vC; varying float vA;
-      void main() { float on = smoothstep(aD, aD + .05, uGrow); float x = fract(uTime * .14 + aPh * 13.7); float fl = smoothstep(0., .03, x) * (1. - smoothstep(.03, .2, x)) * step(.6, fract(aPh * 7.31));
-        vC = mix(aC, vec3(1.), fl * .85); vA = on * (.8 + .2 * fl); vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aS * (1. + 2.4 * fl) * on * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform float uOp; varying vec3 vC; varying float vA; void main() { float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .0, d); gl_FragColor = vec4(vC, a * a * vA * uOp);
+      void main() { float on = smoothstep(aD, aD + .06, uGrow); float x = fract(uTime * .12 + aPh * 13.7); float fl = smoothstep(0., .03, x) * (1. - smoothstep(.03, .2, x)) * step(.72, fract(aPh * 7.31));
+        vC = mix(aC, vec3(1.), fl * .8); vA = on * (.85 + .15 * fl); vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aS * (1. + 1.8 * fl) * on * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uOp; varying vec3 vC; varying float vA; void main() { vec2 q = gl_PointCoord - .5; float d = length(q); float ang = atan(q.y, q.x); float petal = .36 + .1 * cos(ang * 5.); float a = smoothstep(petal, petal - .14, d) + .5 * smoothstep(.16, .0, d); gl_FragColor = vec4(mix(vC, vec3(1.), smoothstep(.14, .0, d) * .5), clamp(a, 0., 1.) * vA * uOp);
+      #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   });
   T.add(new THREE.Points(pg, pMat));
-  // Netz-Verbindungen zwischen benachbarten Messpunkten (Raster-Suche, damit es schnell bleibt)
+  // ganz feines Netz zwischen benachbarten Blüten (die Nervenzelle schimmert durch)
   const net = pts.map((q, i) => i).filter(i => pts[i].net), cell = 1.1, H = new Map(), key = (x, y, z) => x + ',' + y + ',' + z;
   net.forEach(i => { const p = pts[i].p, k = key(Math.floor(p.x / cell), Math.floor(p.y / cell), Math.floor(p.z / cell)); if (!H.has(k)) H.set(k, []); H.get(k).push(i); });
   const lp = [], lc = [];
   net.forEach(i => {
     const p = pts[i].p, cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell), best = [];
-    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) (H.get(key(cx + x, cy + y, cz + z)) || []).forEach(j => { if (j > i) { const d = p.distanceToSquared(pts[j].p); if (d < 1.3) best.push([d, j]); } });
-    best.sort((u, v) => u[0] - v[0]).slice(0, 2).forEach(([, j]) => { const q = pts[j].p; lp.push(p.x, p.y, p.z, q.x, q.y, q.z); const c = pts[i].c; lc.push(c.r, c.g, c.b, c.r, c.g, c.b); });
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) (H.get(key(cx + x, cy + y, cz + z)) || []).forEach(j => { if (j > i) { const d = p.distanceToSquared(pts[j].p); if (d < 1.2) best.push([d, j]); } });
+    best.sort((u, v) => u[0] - v[0]).slice(0, 2).forEach(([, j]) => { const q = pts[j].p; lp.push(p.x, p.y, p.z, q.x, q.y, q.z); lc.push(1, .6, .8, 1, .6, .8); });
   });
   const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); ng.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
   const nMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); T.add(new THREE.LineSegments(ng, nMat));
-  // Hauptverteilung an der Wurzel
-  const core = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), glowMat(C.cyan, .95)); core.position.y = .2; T.add(core);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.9, .04, 8, 64), glowMat(C.teal, .8)); ring.rotation.x = Math.PI / 2; ring.position.y = .05; T.add(ring);
-  // Lichtimpulse von der Hauptverteilung bis zu den einzelnen Stromkreisen
+  // fallende Blütenblätter
+  const FN = 220, fGeo = new THREE.BufferGeometry(), fPos = new Float32Array(FN * 3); fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+  const fall = new THREE.Points(fGeo, pointsMat(0xffb3d4, .16, 0)); T.add(fall);
+  const fSeed = Array.from({ length: FN }, () => { const l = leaves[Math.floor(R() * leaves.length)].p; return { x: l.x, y: l.y, z: l.z, o: R(), sp: .35 + R() * .4, sw: R() * 6 }; });
+  // rosa Schimmer am Boden + Hauptverteilung an der Wurzel
+  const glowTex = canvasTex(256, 256, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,170,210,.75)'); g.addColorStop(.5, 'rgba(255,140,200,.22)'); g.addColorStop(1, 'rgba(255,140,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = .03; T.add(pool);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), glowMat(C.cyan, .95)); core.position.y = .2; T.add(core);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .05, 8, 64), glowMat(C.teal, .8)); ring.rotation.x = Math.PI / 2; ring.position.y = .05; T.add(ring);
+  // Lichtimpulse von der Hauptverteilung bis in die Blüten
   const PN = 160, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  const pul = new THREE.Points(pGeo, pointsMat(0xffffff, .26, 0)); T.add(pul); const pulseInfo = Array.from({ length: PN }, (_, i) => ({ ch: leaves[(i * 131) % leaves.length].ch, o: R() }));
-  // Beschriftung, damit man versteht, was man sieht
-  const top = leaves.reduce((m, l) => (l.p.y + l.p.x * .4 > m.p.y + m.p.x * .4 ? l : m), leaves[0]);
-  const sub = inner.find(n => n.lv === 1);
-  const tags = [[label('Hauptverteilung', { size: .9 }), V(1.6, 1.1, 0), .02], [label('Unterverteilungen', { size: .9 }), sub.p.clone().add(V(0, .7, 0)), .3], [label('Stromkreise & Geräte', { size: .9 }), top.p.clone().add(V(0, .8, 0)), .85]];
+  const pul = new THREE.Points(pGeo, pointsMat(0xe6fffb, .24, 0)); T.add(pul); const pulseInfo = Array.from({ length: PN }, (_, i) => ({ ch: leaves[(i * 131) % leaves.length].ch, o: R() }));
+  // Hintergrundmuster (wie Motiv C): weites, ruhiges Netz aus verbundenen Messpunkten hinter dem Baum
+  const BN = new THREE.Group(); G.add(BN); const bp = [], bc = [], bcol = [C.volt, C.violet, C.teal, C.lav].map(h => new THREE.Color(h));
+  for (let i = 0; i < 900; i++) { let d = ru(); if (d.y < -.08) d.y = -d.y * .3 - .08; const r = 36 + R() * 20; bp.push(V(d.x * r, 8 + d.y * r * .8, d.z * r)); }
+  const bH = new Map(), bcell = 7; bp.forEach((p, i) => { const k = key(Math.floor(p.x / bcell), Math.floor(p.y / bcell), Math.floor(p.z / bcell)); if (!bH.has(k)) bH.set(k, []); bH.get(k).push(i); });
+  const blp = [], blc = [], bpa = new Float32Array(bp.length * 3), bpc = new Float32Array(bp.length * 3);
+  bp.forEach((p, i) => {
+    const c = bcol[i % 4]; bpa.set([p.x, p.y, p.z], i * 3); bpc.set([c.r, c.g, c.b], i * 3);
+    const cx = Math.floor(p.x / bcell), cy = Math.floor(p.y / bcell), cz = Math.floor(p.z / bcell), best = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) (bH.get(key(cx + x, cy + y, cz + z)) || []).forEach(j => { if (j > i) best.push([p.distanceToSquared(bp[j]), j]); });
+    best.sort((u, v) => u[0] - v[0]).slice(0, 2).forEach(([, j]) => { const q = bp[j]; blp.push(p.x, p.y, p.z, q.x, q.y, q.z); blc.push(c.r, c.g, c.b, c.r, c.g, c.b); });
+  });
+  const bpg = new THREE.BufferGeometry(); bpg.setAttribute('position', new THREE.BufferAttribute(bpa, 3)); bpg.setAttribute('color', new THREE.BufferAttribute(bpc, 3));
+  const bPts = new THREE.Points(bpg, new THREE.PointsMaterial({ size: .7, map: DOT, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); BN.add(bPts);
+  const blg = new THREE.BufferGeometry(); blg.setAttribute('position', new THREE.Float32BufferAttribute(blp, 3)); blg.setAttribute('color', new THREE.Float32BufferAttribute(blc, 3));
+  const bLines = new THREE.LineSegments(blg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); BN.add(bLines);
+  const BF = 18, bfPos = new Float32Array(BF * 3), bfGeo = new THREE.BufferGeometry(); bfGeo.setAttribute('position', new THREE.BufferAttribute(bfPos, 3));
+  const bFlash = new THREE.Points(bfGeo, pointsMat(0xffffff, 1.6, 0)); BN.add(bFlash); let bfT = -1;
+  // Beschriftung
+  const top = leaves.reduce((m, l) => (l.p.y + l.p.x * .25 > m.p.y + m.p.x * .25 ? l : m), leaves[0]);
+  const limb = inner.filter(n => n.lv === 1).reduce((m, n) => (n.p.x > m.p.x ? n : m));
+  const tags = [[label('Hauptverteilung', { size: 1 }), V(2, 1, 0), .02], [label('Unterverteilungen', { size: 1 }), limb.p.clone().add(V(0, .8, 0)), .25], [label('Stromkreise & Geräte', { size: 1 }), top.p.clone().add(V(0, 1, 0)), .85]];
   tags.forEach(t => { t[0].position.copy(t[1]); T.add(t[0]); t.push(t[0].scale.clone()); });
   const tmp = new THREE.Vector3();
   return {
     group: G,
     update(tau, time) {
-      const g = sm(tau, .15, 3.6) * 1.06; let lo = 0, hi = dStart.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dStart[m] < g) lo = m + 1; else hi = m; } lg.setDrawRange(0, lo * 2);
-      tubes.forEach(([m, sg]) => { m.material.opacity = .85 * sm(g, sg.d0 / maxD, sg.d1 / maxD); });
+      const g = sm(tau, .15, 3.8) * 1.16; let lo = 0, hi = dStart.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dStart[m] < g) lo = m + 1; else hi = m; } lg.setDrawRange(0, lo * 6);
+      tubes.forEach(([m, sg]) => { m.material.opacity = .35 * sm(g, sg.d0 / maxD, sg.d1 / maxD); });
       pMat.uniforms.uGrow.value = g; pMat.uniforms.uTime.value = time; pMat.uniforms.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * (innerWidth / innerHeight < .8 ? .8 : 1.05);
-      nMat.opacity = .2 * sm(tau, 2.8, 4.4);
+      nMat.opacity = .09 * sm(tau, 3, 4.6); pool.material.opacity = .3 * sm(tau, 2.6, 4.4);
       core.scale.setScalar(1 + .12 * Math.sin(time * 3)); ring.scale.setScalar(1 + .25 * ((time * .6) % 1)); ring.material.opacity = .8 * (1 - (time * .6) % 1);
-      pul.material.opacity = sm(tau, 2.2, 3.2);
-      pulseInfo.forEach((p, i) => { const ch = p.ch, u = ((time * .28 + p.o) % 1) * (ch.length - 1), k = Math.floor(u); tmp.copy(ch[k]).lerp(ch[Math.min(ch.length - 1, k + 1)], u - k); pPos.set([tmp.x, tmp.y, tmp.z], i * 3); }); pGeo.attributes.position.needsUpdate = true;
+      pul.material.opacity = .8 * sm(tau, 2.2, 3.2);
+      pulseInfo.forEach((p, i) => { const ch = p.ch, u = ((time * .26 + p.o) % 1) * (ch.length - 1), k = Math.floor(u); tmp.copy(ch[k]).lerp(ch[Math.min(ch.length - 1, k + 1)], u - k); pPos.set([tmp.x, tmp.y, tmp.z], i * 3); }); pGeo.attributes.position.needsUpdate = true;
+      fall.material.opacity = .85 * sm(tau, 3.4, 4.8);
+      const bOn = sm(tau, .5, 3); bPts.material.opacity = .55 * bOn; bLines.material.opacity = .16 * bOn; BN.rotation.y = time * .008;
+      const ft = Math.floor(time / 1.6); if (ft !== bfT) { bfT = ft; for (let i = 0; i < BF; i++) { const q = bp[Math.floor(R() * bp.length)]; bfPos.set([q.x, q.y, q.z], i * 3); } bfGeo.attributes.position.needsUpdate = true; }
+      bFlash.material.opacity = bOn * .7 * Math.sin(Math.PI * ((time / 1.6) % 1));
+      fSeed.forEach((f, i) => { const u = (time * .06 * f.sp + f.o) % 1, y = f.y - u * (f.y + .2); fPos.set([f.x + Math.sin(time * .9 + f.sw) * .5 + u * 2.2, Math.max(.05, y), f.z + Math.cos(time * .7 + f.sw) * .4], i * 3); }); fGeo.attributes.position.needsUpdate = true;
       const lk = innerWidth / innerHeight < .8 ? 1.7 : 1; tags.forEach(([l, , at, s0], i) => { l.material.opacity = sm(g, at, at + .12) * sm(tau, .6 + i * .5, 1.2 + i * .5); l.scale.copy(s0).multiplyScalar(lk); });
     },
-    cam(tau, time) { const e = sm(tau, 0, 4.2), a = .55 + time * .035, r = lerp(5.5, 17.5, e), o = (innerWidth / innerHeight > 1.2 ? 3.4 : 0) * e, rx = -Math.cos(a) * o, rz = Math.sin(a) * o; // am Desktop etwas nach rechts, weg vom Text
-      return { p: V(Math.sin(a) * r + rx, lerp(1.8, 8.5, e), Math.cos(a) * r + rz), l: V(rx, lerp(2, 7.4, e), rz) }; }
+    cam(tau, time) {
+      const e = sm(tau, 0, 4.4), a = .55 + time * .03, r = lerp(6, 28, e), o = (innerWidth / innerHeight > 1.2 ? 5.2 : 0) * e, rx = -Math.cos(a) * o, rz = Math.sin(a) * o; // am Desktop etwas nach rechts, weg vom Text
+      return { p: V(Math.sin(a) * r + rx, lerp(1.8, 7.5, e), Math.cos(a) * r + rz), l: V(rx, lerp(2.2, 6.2, e), rz) };
+    }
   };
 }
 
@@ -864,8 +897,11 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     wGeo.attributes.position.needsUpdate = true;
   }
   const mobile = Math.min(window.innerWidth, window.innerHeight) < 600;
-  let composer = null;
-  if (!mobile) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .45, .3)); composer.addPass(new OutputPass()); }
+  let composer = null, bloom = null;
+  if (!mobile) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .45, .3); composer.addPass(bloom); composer.addPass(new OutputPass()); }
+  // Stationen 01–07: insgesamt heller (mehr Licht, weniger Nebel, hellerer Grund), dafür weniger Überstrahlen der Lichter
+  let lift = 0; const LIFT_BG = new THREE.Color(0x24406e);
+  const head = new THREE.DirectionalLight(0xdfe9ff, 0); head.position.set(.3, .5, 1); cam.add(head); head.target.position.set(0, 0, -1); cam.add(head.target); // Licht von vorne, damit Maschinen und Gebäude sichtbar sind
   let W = 1, H = 1, baseFov = 50, time = 0, last = 0, raf = 0, running = false;
   let cur = null, curIdx = -9, tau = 0, tr = null, queued = null, cut = 0;
   function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); CAMA = W / H; const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
@@ -902,13 +938,20 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     }
     if (cut > 0) { cut = Math.max(0, cut - dt / .55); veil = Math.max(veil, cut); }
     mood(mFrom, mTo, mk, time);
+    lift += ((curIdx >= 1 ? 1 : 0) - lift) * Math.min(1, dt * 3);
+    scene.background.lerp(LIFT_BG, .12 * lift); scene.fog.color.copy(scene.background);
+    hemi.intensity = .5 + .9 * lift; amb.intensity = .15 + .35 * lift; moon.intensity = .8 + .8 * lift; head.intensity = 1.1 * lift;
+    const envOn = curIdx >= 1 ? env : null; if (scene.environment !== envOn) scene.environment = envOn; scene.environmentIntensity = .45 * lift;
+    // Weiche Bildabstimmung (wie bei Fotos): dunkle Bereiche heller, grelle Lichter sanft abgefangen – Laptop und Handy
+    const tm = curIdx >= 1 ? THREE.NeutralToneMapping : THREE.NoToneMapping; if (renderer.toneMapping !== tm) renderer.toneMapping = tm; renderer.toneMappingExposure = 1 + .55 * lift;
+    if (bloom) { bloom.strength = .75 - .37 * lift; bloom.threshold = .3 + .35 * lift; }
     cur.update(tau, time, dt); const c = cur.cam(tau, time);
     cam.position.copy(c.p); look.copy(c.l);
     if (W / H < .8 && !cur.noPullback) { fwd.copy(look).sub(cam.position); const d = fwd.length(); fwd.normalize(); cam.position.addScaledVector(fwd, -Math.min(d * .42, 9)); }
     if (off !== 0) { fwd.copy(look).sub(cam.position).normalize(); cam.position.addScaledVector(fwd, off); look.addScaledVector(fwd, off); }
     cam.lookAt(look);
     const fov = baseFov + fovX; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
-    scene.fog.density = FOG + fogX;
+    scene.fog.density = FOG * (1 - .45 * lift) + fogX;
     warpUpdate(w, dt);
     if (composer) composer.render(); else renderer.render(scene, cam);
     if (onFade) onFade(veil);
