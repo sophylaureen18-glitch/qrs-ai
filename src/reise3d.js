@@ -536,32 +536,131 @@ function stFabrik(scene, env) {
 }
 
 /* ---------- 02 Die Quelle ---------- */
+
+/* ---------- 02 Die Quelle (Blender-Modelle: Mast, Kabel, Sensor) ---------- */
+// Gemeinsam: der QRS-Sensor (Klappwandler) fliegt heran, klappt zu, Lichtblitz + Druckwelle, LED an, Messkurve erscheint.
+function qrsSensor(parent, scale) {
+  const root = new THREE.Group(); parent.add(root); root.scale.setScalar(scale);
+  const pf = new THREE.Group(), pb = new THREE.Group(); pf.position.set(0, 1.32, 0); pb.position.set(0, 1.32, 0); root.add(pf, pb);
+  const st = { root, led: null, glows: [] };
+  loadModel('/assets/models/sensor.glb').then(sc => {
+    const m = sc.clone(true);
+    m.children.slice().forEach(c => { if (c.name === 'Sensor_Vorne') { c.position.set(0, -1.32, 0); pf.add(c); } else if (c.name === 'Sensor_Hinten') { c.position.set(0, -1.32, 0); pb.add(c); } else root.add(c); });
+    root.traverse(o => { if (!o.isMesh) return; if (/LED$/.test(o.name)) { o.material = o.material.clone(); st.led = o; } if (/Glow$/.test(o.name)) { o.material = o.material.clone(); st.glows.push(o); } });
+  }).catch(() => {});
+  st.set = (open, on, time) => { pf.rotation.x = -open * 1.15; pb.rotation.x = open * 1.15; const b = on * (.75 + .25 * Math.sin(time * 6)); if (st.led) st.led.material.emissiveIntensity = .15 + 4.5 * b; st.glows.forEach(g => { g.material.emissiveIntensity = .05 + 2.4 * b; }); };
+  return st;
+}
+function snapFx(parent, color = C.teal) {
+  // Lichtblitz + Druckwelle beim Zuschnappen
+  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0xe6fffb, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); parent.add(flash);
+  const wave = new THREE.Mesh(new THREE.TorusGeometry(1, .03, 8, 96), glowMat(color, 0)); wave.rotation.x = Math.PI / 2; parent.add(wave);
+  const wave2 = new THREE.Mesh(new THREE.TorusGeometry(1, .015, 8, 96), glowMat(0xffffff, 0)); wave2.rotation.x = Math.PI / 2; parent.add(wave2);
+  return (p, k, size = 1) => { // k: Zeit seit dem Klick in s
+    flash.position.copy(p); wave.position.copy(p); wave2.position.copy(p);
+    const f = k > 0 ? Math.exp(-k * 7) : 0; flash.material.opacity = f; flash.scale.setScalar(size * (1.5 + 5 * (1 - f)));
+    const w = clamp(k / 1.6, 0, 1); wave.scale.setScalar(size * (.4 + 9 * w)); wave.material.opacity = k > 0 && k < 1.6 ? .9 * (1 - w) : 0;
+    const w2 = clamp((k - .15) / 1.9, 0, 1); wave2.scale.setScalar(size * (.4 + 12 * w2)); wave2.material.opacity = k > .15 && k < 2.05 ? .6 * (1 - w2) : 0;
+  };
+}
+function holo(parent, pos, w = 2.4, h = 1.1, scale = 1) {
+  // kleines Hologramm mit Messkurve und Werten
+  const g = new THREE.Group(); g.position.copy(pos); g.scale.setScalar(scale); parent.add(g);
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x031022, transparent: true, opacity: 0, depthWrite: false })); g.add(bg);
+  const fr = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .01), V(w / 2, -h / 2, .01), V(w / 2, h / 2, .01), V(-w / 2, h / 2, .01)]), new THREE.LineBasicMaterial({ color: C.teal, transparent: true, opacity: 0 })); g.add(fr);
+  const N = 120, arr = []; for (let i = 0; i < N; i++) { const u = i / (N - 1); arr.push(-w / 2 + .1 + u * (w - .2), .26 * h * Math.sin(u * Math.PI * 6) - .08, .02); }
+  const wave = fatLine(arr, C.cyan, 3, 0); g.add(wave);
+  const chips = ['230 V', '50,0 Hz', 'QRS hört mit'].map((t, i) => { const l = label(t, { size: .45, accent: i === 2 ? '#3ee0d2' : '#5fe8ff' }); g.add(l); return l; });
+  { const gap = .06, tot = chips.reduce((a, l) => a + l.scale.x, 0) + gap * 2; let x = -tot / 2; chips.forEach(l => { l.position.set(x + l.scale.x / 2, h / 2 + .16, .02); x += l.scale.x + gap; }); }
+  return { g, update(k, time, cam) {
+    g.visible = k > .001; if (cam) g.quaternion.copy(cam.quaternion);
+    bg.material.opacity = .55 * k; fr.material.opacity = .9 * k; wave.material.opacity = k;
+    wave.geometry.instanceCount = Math.max(1, Math.floor((N - 1) * clamp(k * 1.4, 0, 1)));
+    const pts = []; for (let i = 0; i < N; i++) { const u = i / (N - 1); pts.push(-w / 2 + .1 + u * (w - .2), .26 * h * Math.sin(u * Math.PI * 6 - time * 4) - .08, .02); } wave.geometry.setPositions(pts);
+    chips.forEach((l, i) => { l.material.opacity = clamp(k * 2 - .4 - i * .25, 0, 1); });
+  } };
+}
+function riser(parent, n = 60, color = C.teal) {
+  // aufsteigende Messdaten-Punkte
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, pointsMat(color, .09, 0)); parent.add(pts); const seed = Array.from({ length: n }, () => [Math.random(), Math.random() * 2 - 1, Math.random() * 2 - 1]);
+  return (p, on, time, spread = .4, height = 3) => { pts.material.opacity = on; for (let i = 0; i < n; i++) { const s = seed[i], u = (s[0] + time * .35) % 1; pos.set([p.x + s[1] * spread * (1 - u * .5) + Math.sin(time * 2 + i) * .05, p.y + .3 + u * height, p.z + s[2] * spread * (1 - u * .5)], i * 3); } geo.attributes.position.needsUpdate = true; };
+}
+function stars(parent, n = 700, R = 140) {
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, e = .08 + Math.pow(Math.random(), .7) * 1.35; pos.set([Math.cos(a) * Math.cos(e) * R, Math.sin(e) * R, Math.sin(a) * Math.cos(e) * R], i * 3); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const m = new THREE.PointsMaterial({ color: 0xcfe0ff, size: .7, map: DOT, transparent: true, opacity: .8, depthWrite: false, fog: false }); const p = new THREE.Points(geo, m); parent.add(p); return p;
+}
+function catenary(a, b, sag, n = 40) { const pts = []; for (let i = 0; i <= n; i++) { const u = i / n; const p = a.clone().lerp(b, u); p.y -= sag * 4 * u * (1 - u); pts.push(p); } return pts; }
+
+/* ----- 02 Die Quelle: Hochspannung bei Nacht → Kamera taucht ins Kabel → Makro: der Sensor klappt um die Leitung ----- */
 function stQuelle(scene) {
-  const G = new THREE.Group(); scene.add(G); ground(G);
-  const tr = new THREE.Group(); G.add(tr); box(2.8, 2.6, 2, 0, 1.3, 0, tr, std(0x152a49, .45, .6), C.ice, .25);
-  for (let i = 0; i < 9; i++) box(.06, 2, .5, -1.25 + i * .31, 1.3, 1.25, tr, std(0x1b3256, .4, .7), C.ice, .12);
-  for (let i = 0; i < 3; i++) { const x = -.8 + i * .8; for (let k = 0; k < 5; k++) mesh(new THREE.CylinderGeometry(.16, .16, .06, 16), std(0x2c4c7a, .3, .5), x, 2.75 + k * .12, 0, tr, C.ice, .2); }
-  for (let i = 0; i < 14; i++) box(.05, 1.4, .05, -4 + i * .62, .7, 3.2, G, std(0x1b3256), C.ice, .15);
-  const gens = [];
-  for (const z of [-4.2, 4.2]) { const g = new THREE.Group(); G.add(g); const body = new THREE.CylinderGeometry(.9, .9, 3.2, 28); const m = mesh(body, std(0x14284a, .4, .6), 0, 0, 0, g, C.ice, .18); m.rotation.z = Math.PI / 2; box(1.2, .9, 1.4, 2, -.3, 0, g, std(), C.ice, .15); g.position.set(-4.8, 1, z);
-    const heat = new THREE.Mesh(new THREE.TorusGeometry(.95, .03, 8, 48), glowMat(C.amber, .8)); heat.rotation.y = Math.PI / 2; heat.position.set(1.62, 0, 0); g.add(heat); gens.push(heat);
-    const fe = tube([V(-3.2, 1, z), V(-2, 1, z * .6), V(-1.4, 1.1, z * .3)], .05, C.amber, .7); G.add(fe); }
-  const cols = [C.teal, C.volt, C.violet], flows = [];
-  for (let i = 0; i < 3; i++) { const o = (i - 1) * .32; const tb = tube([V(.7, 2.6, o), V(1.9, 3.2, o), V(4, 2.6, o), V(8, 2.5, o), V(18, 2.5, o)], .055, cols[i], .95); G.add(tb); flows.push(flow(tb.userData.curve, 46, C.core, .09, G)); }
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.66, .1, 16, 64), new THREE.MeshStandardMaterial({ color: 0x14304f, emissive: C.teal, emissiveIntensity: 0, roughness: .35, metalness: .7 })); ring.rotation.y = Math.PI / 2; G.add(ring);
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(.66, .02, 8, 64), glowMat(C.teal, 0)); halo.rotation.y = Math.PI / 2; G.add(halo);
-  const lab = label('Sensor hört mit', { accent: '#3ee0d2' }); G.add(lab);
-  const start = V(9.5, 5.4, 2.6), end = V(5.6, 2.55, 0), tmp = new THREE.Vector3();
+  const G = new THREE.Group(); scene.add(G);
+  const WA = new THREE.Group(), WB = new THREE.Group(); G.add(WA, WB); WB.visible = false;
+  // ===== Teil 1: Hochspannung bei Nacht =====
+  ground(WA, 320); stars(WA);
+  const BETA = .21, PZ = -14, toW = (k, x, y) => V(-k * 40 * Math.sin(BETA) + Math.cos(BETA) * x, y, PZ - k * 40 * Math.cos(BETA) - Math.sin(BETA) * x);
+  const KS = [-1, 0, 1, 2, 3], holders = KS.map(k => { const h = new THREE.Group(); h.position.copy(toW(k, 0, 0)); h.rotation.y = BETA; WA.add(h); return h; });
+  const ATT = [[-6, 9.15], [-3.6, 9.15], [3.6, 9.15], [6, 9.15], [-4.4, 12.15], [4.4, 12.15], [0, 19.4]];
+  const lines = [], pulses = [];
+  for (let j = 0; j < ATT.length; j++) for (let i = 0; i < KS.length - 1; i++) {
+    const a = toW(KS[i + 1], ATT[j][0], ATT[j][1]), b = toW(KS[i], ATT[j][0], ATT[j][1]); const curve = new THREE.CatmullRomCurve3(catenary(a, b, j === 6 ? 1.2 : 2.4));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, j === 6 ? .03 : .05, 6, false), glowMat(j === 6 ? 0x6f86b5 : C.volt, .4)); WA.add(m); lines.push(m);
+    if (j < 6) pulses.push(flow(curve, 4, C.core, .35, WA));
+  }
+  const EX = 6, EZ = -10.5, downs = [[3.6, 9.15, EX - 1], [6, 9.15, EX], [4.4, 12.15, EX + 1]].map(([x, y, ex]) => { const c = new THREE.CatmullRomCurve3(catenary(toW(0, x, y), V(ex, 6.3, EZ), .6)); WA.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .045, 6, false), glowMat(C.cyan, .55))); return flow(c, 5, C.core, .3, WA); });
+  const MAIN = new THREE.CatmullRomCurve3([V(EX, .32, EZ + 1.2), V(5.6, .32, -6), V(4.2, .34, -2), V(2.4, .34, 1.4), V(0, .34, 3.6), V(-3, .34, 5), V(-8, .34, 6.2), V(-11.2, .34, 6.5)]);
+  const mainFlow = flow(MAIN, 16, C.core, .26, WA);
+  loadModel('/assets/models/mast.glb').then(sc => { const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; }); holders.forEach(h => h.add(tpl.Mast.clone(true))); WA.add(tpl.Anlage.clone(true)); }).catch(() => {});
+  const arcN = 12, arcGeo = new THREE.BufferGeometry(), arcPos = new Float32Array(arcN * 3); arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
+  const arc = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); WA.add(arc);
+  const arcL = new THREE.PointLight(0x9fe9ff, 0, 16, 2); WA.add(arcL); let arcK = -1;
+  const DP = MAIN.getPointAt(.2), DT = MAIN.getTangentAt(.2); // hier taucht die Kamera ins Kabel
+  // ===== Teil 2: Makro am Kabel =====
+  ground(WB);
+  const Y = 1.2; let copper = null;
+  loadModel('/assets/models/kabel.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && /Kupfer$/.test(o.name)) { o.material = o.material.clone(); copper = o; } }); WB.add(m); }).catch(() => {});
+  const RN = 9, rings = Array.from({ length: RN }, () => { const r = new THREE.Mesh(new THREE.TorusGeometry(.8, .022, 8, 80), glowMat(C.teal, 0)); r.rotation.y = Math.PI / 2; WB.add(r); return r; });
+  const SX = 3.4, SP = V(SX, Y, 0), sens = qrsSensor(WB, .64), fx = snapFx(WB), hol = holo(WB, V(SX + .9, Y + 2.15, .4), 2.4, 1.1, .85), rise = riser(WB, 70);
+  const data = flow(new THREE.CatmullRomCurve3([V(SX, Y + 1.25, 0), V(SX + 3, Y + 1.0, 0), V(SX + 10, Y + .9, 0), V(SX + 26, Y + .9, 0)]), 26, C.cyan, .12, WB);
+  const pl = new THREE.PointLight(0xff9a4d, 3, 6, 2); pl.position.set(-1.6, Y + .6, 1.2); WB.add(pl);
+  const tl = new THREE.PointLight(C.teal, 0, 7, 2); tl.position.set(SX, Y + 1.4, 1); WB.add(tl);
+  const DIVE = 4.1, CLICK = DIVE + 3.1, tmp = new THREE.Vector3(); let camRef = null;
+  const out = { warp: 0, veil: 0, fov: 0 };
   return {
-    group: G,
+    group: G, fx: out,
     update(tau, time) {
-      flows.forEach((f, i) => f.update(time + i * .3, .14, 1)); gens.forEach((h, i) => { h.material.opacity = .55 + .3 * Math.sin(time * 3 + i); });
-      const k = sm(tau, .5, 2.6), hop = Math.sin(k * Math.PI) * 1.2; tmp.copy(start).lerp(end, k); tmp.y += hop; ring.position.copy(tmp); ring.rotation.z = (1 - k) * 2.4; ring.rotation.x = (1 - k) * .8;
-      const on = sm(tau, 2.6, 3.1); ring.material.emissiveIntensity = on * (1.3 + .5 * Math.sin(time * 6.8));
-      halo.position.copy(ring.position); const hs = 1 + ((time * .9) % 1) * .9; halo.scale.setScalar(hs); halo.material.opacity = on * (1 - (hs - 1) / .9) * .8;
-      lab.position.set(end.x, end.y + 1.3, end.z); lab.material.opacity = sm(tau, 3, 3.6);
+      const inB = tau >= DIVE; WA.visible = !inB; WB.visible = inB;
+      // Licht-Rausch beim Eintauchen ins Kabel (Streifen + heller Schleier verdecken den Wechsel)
+      const w = sm(tau, DIVE - 1.1, DIVE - .05) * (1 - sm(tau, DIVE, DIVE + .7)); out.warp = w * .75; out.fov = 16 * w; out.veil = Math.max(0, 1 - Math.abs(tau - DIVE) / .28) * .95;
+      if (!inB) {
+        pulses.forEach((p, i) => p.update(time + i * .37, .1, 1)); downs.forEach((d, i) => d.update(time + i * .5, .22, 1)); mainFlow.update(time, .08, sm(tau, 1, 2));
+        lines.forEach((m, i) => { m.material.opacity = .33 + .12 * Math.sin(time * 2 + i); });
+        const ak = Math.floor(time / 1.8), af = (time / 1.8) % 1;
+        if (ak !== arcK) { arcK = ak; const j = ak % 6, a = toW(0, ATT[j][0], ATT[j][1] + .3), b = toW(0, ATT[j][0] + (ak % 2 ? .6 : -.6), ATT[j][1] + 1.7); for (let i = 0; i < arcN; i++) { const u = i / (arcN - 1); tmp.copy(a).lerp(b, u); if (i && i < arcN - 1) tmp.add(V((Math.random() - .5) * .35, (Math.random() - .5) * .25, (Math.random() - .5) * .35)); arcPos.set([tmp.x, tmp.y, tmp.z], i * 3); } arcGeo.attributes.position.needsUpdate = true; arcL.position.copy(a); }
+        const fl = af < .12 ? (Math.random() > .3 ? 1 : .3) * (1 - af / .12) : 0; arc.material.opacity = fl; arcL.intensity = 40 * fl;
+        return;
+      }
+      const tb = tau - DIVE, on = sm(tau, CLICK, CLICK + .15);
+      if (copper) copper.material.emissiveIntensity = .12 + .1 * Math.abs(Math.sin(time * Math.PI));
+      rings.forEach((r, i) => { const u = ((time * .09 + i / RN) % 1), x = .4 + u * 14; r.position.set(x, Y, 0); const near = Math.exp(-((x - SX) ** 2) / .12) * on; r.scale.setScalar(1 + u * .25 - near * .15); r.material.opacity = (.55 * Math.sin(Math.PI * u) + 1.2 * near) * sm(tb, .1, .9); r.material.color.setHex(near > .3 ? 0xe6fffb : C.teal); });
+      const d = sm(tau, CLICK - 1.6, CLICK - .25), open = 1 - sm(tau, CLICK - .3, CLICK);
+      sens.root.position.copy(SP).add(V(0, (1 - d) * 3.2, (1 - d) * 1.4)); sens.root.rotation.z = (1 - d) * .6; sens.root.rotation.x = (1 - d) * -.4; sens.set(open, on, time);
+      fx(SP, tau - CLICK, .9); tl.intensity = on * (3 + 1.5 * Math.sin(time * 6)) + (tau > CLICK ? 40 * Math.exp(-(tau - CLICK) * 6) : 0);
+      hol.update(sm(tau, CLICK + .3, CLICK + 1.5), time, camRef); rise(V(SX, Y + .9, 0), .8 * sm(tau, CLICK + .2, CLICK + 1), time, .35, 2.2); data.update(time, .1, sm(tau, CLICK + .5, CLICK + 1.5));
     },
-    cam(tau, time) { const e = sm(tau, 0, 3.4); const a = time * .05; return { p: V(lerp(-4, 2.4, e) + Math.sin(a) * .5, lerp(6, 3.6, e), lerp(13, 7, e)), l: V(lerp(1, 5, e), lerp(1.8, 2.5, e), 0) }; }
+    cam(tau, time) {
+      if (tau < DIVE) {
+        // nachts unten am Mast nach oben schauen, dann dem Strom nach unten folgen und aufs Kabel zurasen
+        const t1 = sm(tau, .3, 2.9), rush = Math.pow(sm(tau, 2.7, DIVE), 2.2), s = Math.sin(time * .13) * .25;
+        const p = V(-3.8 + s, 1.3, 9.5), l = V(lerp(1.4, 5.2, t1), lerp(11.5, 3.2, t1), lerp(-14, -9.5, t1));
+        const pe = DP.clone().add(V(-.9, .45, 1.1)), le = DP.clone().addScaledVector(DT, 2);
+        return { p: p.lerp(pe, rush), l: l.lerp(le, rush) };
+      }
+      const e = sm(tau - DIVE, 0, 2.9), s = Math.sin(time * .2) * .12;
+      return { p: V(lerp(-2.6, .3, e) + s, lerp(1.8, 2.55, e), lerp(2.3, 5.7, e)), l: V(lerp(-.5, 3.7, e), lerp(1.2, 1.75, e), 0) };
+    },
+    setCam(c) { camRef = c; }
   };
 }
 
@@ -898,6 +997,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   const home = stHome(scene, env);
   const scenes = [home, ...[stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene, env))];
+  scenes.forEach(s => { if (s.setCam) s.setCam(cam); });
   scenes.forEach(s => { s.group.visible = false; });
   const SC = i => scenes[i + 1];
   const MOOD = [{ bg: 0x030814, a: 0x1b4fd0, b: 0x4a2fb0 }, { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
@@ -967,6 +1067,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
       if (s >= 1) { tr = null; if (queued !== null) { const q = queued; queued = null; begin(q.idx, q.mode); } }
     }
     if (cut > 0) { cut = Math.max(0, cut - dt / .55); veil = Math.max(veil, cut); }
+    if (!tr && cur.fx) { w = Math.max(w, cur.fx.warp); veil = Math.max(veil, cur.fx.veil); fovX += cur.fx.fov; }
     mood(mFrom, mTo, mk, time);
     lift += ((curIdx >= 1 ? 1 : 0) - lift) * Math.min(1, dt * 3);
     scene.background.lerp(LIFT_BG, .12 * lift); scene.fog.color.copy(scene.background);
@@ -1003,6 +1104,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     tr = { kind: 'glide', from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .8 : 1.25, sw: .5, dir: idx > curIdx ? 1 : -1, switched: false };
   }
   function frame(now) { raf = 0; if (!running) return; const dt = (last ? Math.min(.1, (now - last) / 1000) : .016); last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
+  if (typeof QRS_PREVIEW !== 'undefined') window.__qrsDbg = { step: dt => { time += dt; render(dt); }, restart: () => { tau = cur ? (cur.startTau || 0) : 0; tr = null; }, stop: () => { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; } };
   return {
     count: scenes.length - 1, resize,
     // mode: 'init' (Start ohne Schleier), 'dive' (Startseite → Einleitung), 'glide' (ein Wisch), 'jump' (Leiste), 'cut' (direkt)
@@ -1013,6 +1115,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     busy() { return !!tr; },
     start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); },
     stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+    step(dt) { time += dt; render(dt); }, restartStation() { tau = cur ? (cur.startTau || 0) : 0; tr = null; },
     current() { return curIdx; }
   };
 }

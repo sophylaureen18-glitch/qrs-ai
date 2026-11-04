@@ -132,6 +132,32 @@ class Batch:
         for i in range(n):
             j = (i + 1) % n
             self.bm.faces.new([a[i], b[i], b[j], a[j]])
+    def beam(self, a, b, t, t2=None):
+        """Vierkant-Stab von Punkt a nach b (three.js), Querschnitt t × t2."""
+        A, Bv = B(*a), B(*b); d = Bv - A; L = d.length
+        if L < 1e-6: return
+        q = d.normalized().to_track_quat('Z', 'Y')
+        M = Matrix.Translation((A + Bv) / 2) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((t, t2 or t, L, 1))
+        bmesh.ops.create_cube(self.bm, size=1.0, matrix=M)
+    def arcbox(self, c, r_in, r_out, w, a0, a1, seg=24):
+        """Bogen mit rechteckigem Querschnitt um die X-Achse (Winkel 0 = oben, in der YZ-Ebene)."""
+        cx, cy, cz = c; rows = []
+        for i in range(seg + 1):
+            a = a0 + (a1 - a0) * i / seg; cy_, sz = math.cos(a), math.sin(a)
+            rows.append([self.bm.verts.new(B(cx + dx, cy + rr * cy_, cz + rr * sz)) for rr, dx in ((r_in, -w / 2), (r_out, -w / 2), (r_out, w / 2), (r_in, w / 2))])
+        for i in range(seg):
+            A_, Bn = rows[i], rows[i + 1]
+            for j in range(4):
+                self.bm.faces.new([A_[j], A_[(j + 1) % 4], Bn[(j + 1) % 4], Bn[j]])
+        self.bm.faces.new(list(reversed(rows[0]))); self.bm.faces.new(rows[-1])
+    def lathe(self, c, prof, seg=40):
+        """Drehkörper um die senkrechte Achse: prof = [(radius, höhe), ...]."""
+        cx, cy, cz = c; rings = []
+        for r, h in prof:
+            rings.append([self.bm.verts.new(B(cx + r * math.cos(2 * math.pi * j / seg), cy + h, cz + r * math.sin(2 * math.pi * j / seg))) for j in range(seg)])
+        for i in range(len(rings) - 1):
+            for j in range(seg):
+                self.bm.faces.new([rings[i][j], rings[i][(j + 1) % seg], rings[i + 1][(j + 1) % seg], rings[i + 1][j]])
     def done(self):
         if not len(self.bm.verts):
             self.bm.free(); return None
