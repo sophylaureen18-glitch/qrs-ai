@@ -8,6 +8,8 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
@@ -282,8 +284,8 @@ function sawRoof(parent, x0, y, z, w, d, n, glassMat) {
     const g = new THREE.Mesh(new THREE.PlaneGeometry(d * .94, h * .8), glassMat.clone()); g.position.set(x0 + i * tw - .03, y + h * .45, z); g.rotation.y = -Math.PI / 2; parent.add(g); glass.push(g); }
   return glass;
 }
-function stFabrik(scene) {
-  const G = new THREE.Group(); scene.add(G); ground(G);
+function stFabrik(scene, env) {
+  const G = new THREE.Group(); scene.add(G); ground(G); const keep = new Set(G.children);
   const wall = std(0x0f203a, .65, .3), dark = std(0x0a162a, .8, .2);
   // Straße + Markierung
   const road = new THREE.Mesh(new THREE.PlaneGeometry(90, 4.2), std(0x0a1220, .5, .4, 0)); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, 5.5); G.add(road);
@@ -305,16 +307,32 @@ function stFabrik(scene) {
   // Schornstein mit Warnlicht und Dampf
   mesh(new THREE.CylinderGeometry(.45, .6, 13, 20), std(0x182a45, .6, .4), 7.5, 6.5, -13, G, C.ice, .14);
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 10), glowMat(C.alarm, 1)); beacon.position.set(7.5, 13.1, -13); G.add(beacon);
-  const steam = steamSystem(G, 7.5, 13.2, -13);
+  const nS = G.children.length; const steam = steamSystem(G, 7.5, 13.2, -13); keep.add(G.children[nS]); keep.add(beacon);
   // Rohrbrücke mit fließendem Licht
-  const pc = solidTube([V(6.5, 4.6, -4), V(8.5, 5.6, -6), V(10.2, 5.8, -8.6)], .16, G); const pf = flow(pc, 18, C.cyan, .14, G);
+  const pc = solidTube([V(6.5, 4.6, -4), V(8.5, 5.6, -6), V(10.2, 5.8, -8.6)], .16, G); const pf = flow(pc, 18, C.cyan, .14, G); keep.add(pf.p);
   for (const x of [7.5, 9.2]) box(.15, 5.4, .15, x, 2.7, -6.6 + (x - 7.5), G, dark, C.ice, .12);
   // Laternen
-  const lamps = []; for (let i = 0; i < 6; i++) { const x = -15 + i * 6.5; box(.08, 3.4, .08, x, 1.7, 7.9, G, dark, C.ice, .15); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: C.lamp, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .9 })); s.scale.set(1.4, 1.4, 1); s.position.set(x, 3.45, 7.9); G.add(s); lamps.push(s); }
+  const lamps = []; for (let i = 0; i < 6; i++) { const x = -15 + i * 6.5; box(.08, 3.4, .08, x, 1.7, 7.9, G, dark, C.ice, .15); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: C.lamp, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .9 })); s.scale.set(1.4, 1.4, 1); s.position.set(x, 3.45, 7.9); G.add(s); lamps.push(s); keep.add(s); }
   const pl1 = new THREE.PointLight(C.lamp, 8, 14, 2); pl1.position.set(-3, 3, 3); G.add(pl1); const pl2 = new THREE.PointLight(0x7fb0ff, 5, 16, 2); pl2.position.set(6, 6, 2); G.add(pl2);
   // Verteilerschrank + Hologramm-Welle
   const cab = box(1, 2, .6, -3.2, 1, 3.2, G, std(0x13294a, .5, .5), C.teal, .6); const led = new THREE.Mesh(new THREE.CircleGeometry(.06, 12), emissive(C.ok, 1)); led.position.set(-2.9, 1.7, 3.51); G.add(led);
-  const n = 140, wp = new Float32Array(n * 3); const wave = fatLine(Array.from(wp), C.teal, 3); G.add(wave);
+  const n = 140, wp = new Float32Array(n * 3); const wave = fatLine(Array.from(wp), C.teal, 3); G.add(wave); keep.add(wave);
+  G.children.forEach(c => { if (c.isLight) keep.add(c); });
+  // Hochwertiges Modell aus Blender (/assets/models/fabrik.glb). Bis es geladen ist, steht die einfache Version.
+  const glb = { ready: false, win: [], sky: [], led: null };
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.load('/assets/models/fabrik.glb', g => {
+    g.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const m = o.material; m.envMap = env || null; m.envMapIntensity = m.metalness > .4 ? .3 : .12; m.emissiveIntensity *= .55;
+      const k = o.name.match(/^Fenster_Halle_(\d+)/), q = o.name.match(/^Oberlicht_(\d+)/);
+      if (k || q || o.name === 'LED_Status') { o.material = m.clone(); o.userData.e0 = o.material.emissiveIntensity; }
+      if (k) glb.win[+k[1]] = o; else if (q) glb.sky[+q[1]] = o; else if (o.name === 'LED_Status') glb.led = o;
+    });
+    G.children.forEach(c => { if (!keep.has(c)) c.visible = false; });
+    lamps.forEach(s => { s.position.y = 3.28; s.position.z = 7.32; s.scale.set(1.2, 1.2, 1); });
+    G.add(g.scene); glb.ready = true;
+  }, undefined, () => {});
   const cA = new THREE.Color(C.teal), cB = new THREE.Color(C.amber), cTmp = new THREE.Color();
   return {
     group: G,
@@ -323,9 +341,16 @@ function stFabrik(scene) {
       for (let i = 0; i < n; i++) { const u = i / (n - 1), x = -4.6 + u * 2.8; let y = Math.sin(u * Math.PI * 4 - time * 3) * .3; y += dist * (.15 * Math.sin(u * Math.PI * 26 - time * 7) + .1 * Math.sin(u * Math.PI * 13 + time * 5)); wp.set([x, 2.9 + clamp(y, -.5, .5), 3.2], i * 3); }
       wave.geometry.setPositions(wp); wave.material.color.copy(cTmp.copy(cA).lerp(cB, dist));
       const flick = dist * (1 - out);
-      winHall.forEach((w, i) => { const off = sm(ph, 6 + i * .07, 6.25 + i * .07) * (1 - sm(ph, 9.6, 10.6)); w.material.opacity = (.9 - .4 * flick * (.5 + .5 * Math.sin(time * 6 + i * 1.7))) * (1 - off * .95); w.material.color.setHex(flick > .3 && i % 3 === 0 ? C.coral : C.lamp); });
-      skylights.forEach((g, i) => { g.material.opacity = .55 * (1 - sm(ph, 6.1 + i * .08, 6.35 + i * .08) * (1 - sm(ph, 9.6, 10.6))); });
-      led.material.color.setHex(out > .5 ? C.alarm : dist > .4 ? C.warn : C.ok);
+      const ledHex = out > .5 ? C.alarm : dist > .4 ? C.warn : C.ok;
+      if (glb.ready) {
+        glb.win.forEach((w, i) => { const off = sm(ph, 6 + i * .07, 6.25 + i * .07) * (1 - sm(ph, 9.6, 10.6)), m = w.material; m.emissiveIntensity = w.userData.e0 * (1 - .55 * flick * (.5 + .5 * Math.sin(time * 6 + i * 1.7))) * (1 - off * .97); m.emissive.setHex(flick > .3 && i % 3 === 0 ? C.coral : C.lamp); });
+        glb.sky.forEach((g, i) => { g.material.emissiveIntensity = g.userData.e0 * (1 - sm(ph, 6.1 + i * .08, 6.35 + i * .08) * (1 - sm(ph, 9.6, 10.6)) * .95); });
+        if (glb.led) glb.led.material.emissive.setHex(ledHex);
+      } else {
+        winHall.forEach((w, i) => { const off = sm(ph, 6 + i * .07, 6.25 + i * .07) * (1 - sm(ph, 9.6, 10.6)); w.material.opacity = (.9 - .4 * flick * (.5 + .5 * Math.sin(time * 6 + i * 1.7))) * (1 - off * .95); w.material.color.setHex(flick > .3 && i % 3 === 0 ? C.coral : C.lamp); });
+        skylights.forEach((g, i) => { g.material.opacity = .55 * (1 - sm(ph, 6.1 + i * .08, 6.35 + i * .08) * (1 - sm(ph, 9.6, 10.6))); });
+        led.material.color.setHex(ledHex);
+      }
       beacon.material.opacity = .4 + .6 * (.5 + .5 * Math.sin(time * 2.4)); steam(time); pf.update(time, .18, 1 - out * .8);
       lamps.forEach((s, i) => { s.material.opacity = .85 + .1 * Math.sin(time * 1.3 + i); });
     },
@@ -578,7 +603,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const cam = new THREE.PerspectiveCamera(50, 1, .02, 260); scene.add(cam);
   const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   const home = stHome(scene, env);
-  const scenes = [home, ...[stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene))];
+  const scenes = [home, ...[stIntro, stFabrik, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene, env))];
   scenes.forEach(s => { s.group.visible = false; });
   const SC = i => scenes[i + 1];
   const MOOD = [{ bg: 0x050d1a, a: 0x3ee0d2, b: 0x4d6bff }, { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];

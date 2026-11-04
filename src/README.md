@@ -13,3 +13,16 @@ NODE_PATH=/tmp/build3d/node_modules npx esbuild <repo>/src/reise3d.js --bundle -
 
 three.js steht unter der MIT-Lizenz. Der Lizenzhinweis steht am Ende von `assets/reise-3d.js`.
 Es werden keine externen Server und keine CDN genutzt.
+
+## Blender-Modelle (`src/blender/`)
+
+`fabrik.py` baut die Fabrik für Station 01 in Blender (läuft auch per MCP im Blender der Kundin/des Teams).
+`export_fabrik.py` baut sie im Hintergrund nach und exportiert `fabrik_raw.glb`; danach komprimieren:
+
+```bash
+/pfad/zu/blender-python export_fabrik.py          # oder: python mit pip-Paket bpy
+npx gltf-transform meshopt fabrik_raw.glb assets/models/fabrik.glb
+```
+
+Die Webseite lädt `/assets/models/fabrik.glb` (meshopt-komprimiert, ca. 260 KB). Fenster `Fenster_Halle_*`,
+Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, deshalb diese Namen beibehalten.
