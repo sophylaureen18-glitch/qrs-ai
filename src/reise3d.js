@@ -808,7 +808,7 @@ function loadModel(url) {
   return GLB[url];
 }
 
-/* ---------- Pumpe (detailliert) + Oszilloskop ---------- */
+/* ---------- Pumpe (detailliert) ---------- */
 function pumpHQ(parent) {
   const g = new THREE.Group(); parent.add(g); const metal = std(0x1a3152, .35, .75), dark = std(0x0d1a2e, .6, .4);
   box(4.6, .25, 1.6, .2, .125, 0, g, dark, C.ice, .18);
@@ -831,43 +831,94 @@ function pumpHQ(parent) {
   loadModel('/assets/models/pumpe.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && o.name === 'QRS_Sensor') sensor = o; }); solid.forEach(o => { o.visible = false; }); g.add(m); }).catch(() => {});
   return { g, bearing, bOuter, update(time, on = 1) { fA.update(time, .45, on); fB.update(time, .45, on); if (sensor) sensor.material.emissiveIntensity = 2.2 + 1.4 * Math.sin(time * 4); } };
 }
-function scope(parent, x, y, z, w = 5.8, h = 2.4) {
-  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
-  g.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x0a2244, transparent: true, opacity: .55, depthWrite: false })));
-  const grid = []; for (let i = 1; i < 12; i++) grid.push(-w / 2 + i * w / 12, -h / 2, .01, -w / 2 + i * w / 12, h / 2, .01); for (let j = 1; j < 6; j++) grid.push(-w / 2, -h / 2 + j * h / 6, .01, w / 2, -h / 2 + j * h / 6, .01);
-  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(grid, 3)); g.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: C.volt, transparent: true, opacity: .16 })));
-  const frame = fatLine([-w / 2, -h / 2, .02, w / 2, -h / 2, .02, w / 2, h / 2, .02, -w / 2, h / 2, .02, -w / 2, -h / 2, .02], C.volt, 2, .8); g.add(frame);
-  const scan = new THREE.Mesh(new THREE.PlaneGeometry(.06, h), glowMat(C.cyan, .35)); scan.position.z = .03; g.add(scan);
-  return { g, w, h, scan };
-}
-const healthy = (u, ph) => Math.sin(u * Math.PI * 4 + ph) * .62 + .08 * Math.sin(u * Math.PI * 12 + ph * 3);
-const worn = (u, ph, k) => healthy(u, ph) * (1 + .26 * k * Math.sin(u * Math.PI * 1.5)) + k * .17 * Math.sin(u * Math.PI * 22 + ph * 2);
-function sig(n, w, f) { const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = i / (n - 1); a[i * 3] = -w / 2 + .15 + u * (w - .3); a[i * 3 + 1] = f(u); a[i * 3 + 2] = .05; } return a; }
 
-/* ---------- 04 Footprint ---------- */
-// 04 und 05 zeigen dieselbe Pumpe: gemeinsame Phase der Messkurve, damit der Wechsel nahtlos ist
-let SIG_PH = 0;
-function stFootprint(scene) {
-  const G = new THREE.Group(); scene.add(G); ground(G); const P = pumpHQ(G);
-  const S = scope(G, .2, 3.5, -.6), n = 220;
-  const live = fatLine(Array.from(sig(n, S.w, u => healthy(u, 0))), C.teal, 3.2); S.g.add(live);
-  const ghost = fatLine(Array.from(sig(n, S.w, u => healthy(u, 0))), C.lav, 2.4, 0, true); ghost.position.z = .02; S.g.add(ghost);
-  const lab = label('Footprint gespeichert', { accent: '#b9a8ff' }); lab.position.set(.2, 5.1, -.6); G.add(lab);
-  const pl = new THREE.PointLight(C.cyan, 6, 10, 2); pl.position.set(.2, 3.5, 1.2); G.add(pl);
-  return {
-    group: G,
-    update(tau, time, dt = .016) {
-      P.update(time);
-      const draw = sm(tau, .2, 1.9); live.geometry.instanceCount = Math.max(1, Math.floor((n - 1) * draw));
-      if (tau < 3.4) SIG_PH = 0; else { SIG_PH += dt * 1.2; const a = sig(n, S.w, u => healthy(u, SIG_PH)); live.geometry.setPositions(a); ghost.geometry.setPositions(a); ghost.computeLineDistances(); }
-      const imp = sm(tau, 1.9, 3.1); ghost.material.opacity = imp * .95; ghost.position.z = .02 + (1 - imp) * 1.2; ghost.scale.setScalar(1 + (1 - imp) * .1);
-      lab.material.opacity = sm(tau, 3, 3.5); S.scan.position.x = -S.w / 2 + ((time * .35) % 1) * S.w;
+/* ---------- 04 Footprint + 05 Erkennen: eine gemeinsame Maschinenreihe, jede Maschine mit eigenem Herzschlag (QRS-Komplex) ---------- */
+// 04 und 05 sind dieselbe Szene: beim Wechsel fährt nur die Kamera weiter, nichts wird neu aufgebaut.
+function fwWorld(scene) {
+  const G = new THREE.Group(); scene.add(G); ground(G);
+  const P = pumpHQ(G);
+  const holders = {}, rotorH = new THREE.Group(); rotorH.position.set(-10.4, 1.1, -.8 + .62); G.add(rotorH);
+  const MP = { Kompressor: V(-6.4, 0, -.6), Luefter: V(-10.4, 0, -.8) };
+  loadModel('/assets/models/maschinen.glb').then(sc => { const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; }); ['Kompressor', 'Luefter'].forEach(n => { const m = tpl[n].clone(true); m.position.copy(MP[n]); holders[n] = m; G.add(m); }); rotorH.add(tpl.Luefter_Rotor.clone(true)); }).catch(() => {});
+  const ch = [charger(G, 8.5, -1.2), charger(G, 11, -1.2), charger(G, 13.5, -1.2)];
+  const main = tube([V(4, .25, -3.2), V(8.5, .25, -3.2), V(13.5, .25, -3.2)], .05, C.teal, .8); G.add(main); const mf = flow(main.userData.curve, 30, C.core, .12, G);
+  const feeds = ch.map((c, i) => { const x = 8.5 + i * 2.5; const tb = tube([V(x, .25, -3.2), V(x, .25, -2), V(x, .5, -1.5)], .04, C.teal, .8); G.add(tb); return { tb, fl: flow(tb.userData.curve, 8, C.core, .1, G) }; });
+  const pl = new THREE.PointLight(C.cyan, 5, 12, 2); pl.position.set(.2, 3.5, 1.6); G.add(pl);
+  // Geräte mit Ankerpunkt für die Überlagerung (Fingerabdruck, Herzschlag …)
+  const DEV = [{ n: 'Lüftung', p: V(-10.4, 2.9, -.8) }, { n: 'Kompressor', p: V(-6.4, 2.75, -.6) }, { n: 'Pumpe 3', p: V(.6, 3.15, 0) }, { n: 'Ladesäule 1', p: V(8.5, 2.75, -1.2) }, { n: 'Ladesäule 2', p: V(11, 2.75, -1.2) }, { n: 'Ladesäule 3', p: V(13.5, 2.75, -1.2) }];
+  const bearingHome = P.bearing.position.clone();
+  const W = {
+    G, P, ch, feeds, DEV, holders, bearingHome, PUMP: 2, CH2: 4,
+    update(time, fault) {
+      P.update(time); rotorH.rotation.z = -time * 7; mf.update(time, .15, 1);
+      feeds.forEach((f, i) => { const off = i === 1 ? fault : 0; f.tb.material.opacity = .8 * (1 - off * .9); f.fl.update(time + i, .4, 1 - off); });
+      ch.forEach((c, i) => { const bad = i === 1 ? fault : 0; c.screen.material.color.setHex(bad > .5 ? C.alarm : C.ok); if (c.led) { c.led.material.emissive.setHex(bad > .5 ? C.alarm : C.ok); c.led.material.emissiveIntensity = bad > .5 ? 1.6 + 1.2 * Math.sin(time * 6) : 2.2; } });
     },
-    cam(tau, time) { const e = sm(tau, 0, 3.2); return { p: V(lerp(-7, -1.6, e) + Math.sin(time * .15) * .3, lerp(4.6, 3.6, e), lerp(11, 7.6, e)), l: V(.2, lerp(2, 2.9, e), 0) }; }
+    bearing(lift, time) { P.bearing.position.copy(bearingHome).add(V(0, 1.5 * lift, .9 * lift)); P.bearing.rotation.y = lift * 1.2 + time * .6 * lift; P.bOuter.material.emissive.setHex(C.amber); P.bOuter.material.emissiveIntensity = lift * (1 + .5 * Math.sin(time * 6)); }
   };
+  return W;
+}
+const CAM4 = (tau, time) => { const e = sm(tau, 0, 4), s = Math.sin(time * .1) * .3; return { p: V(lerp(-2.4, -.8, e) + s, lerp(6.2, 5.4, e), lerp(15.5, 13.2, e)), l: V(lerp(1.2, 1.5, e), lerp(2.2, 2.2, e), -1) }; };
+const CAM5 = (tau, time, cont) => { const z0 = cont ? 1 : sm(tau, 0, 2), e = sm(tau, 5.2, 6.4); const a = V(lerp(-.8, -1.4, z0), lerp(5.4, 3.8, z0), lerp(13.2, 8.2, z0)), la = V(lerp(1.5, .5, z0), lerp(2.2, 2.5, z0), lerp(-1, 0, z0)); return { p: a.lerp(V(8.4, 5.6, 11), e), l: la.lerp(V(11, 1.2, -1.2), e) }; };
+function fwPair(W, ov) {
+  const s4 = { group: W.G, update(tau, time, dt = .016) { W.update(time, 0); W.bearing(0, time); ov.u4(tau, time, dt); }, cam: CAM4, setCam(c) { ov.cam = c; } };
+  const s5 = { group: W.G, update(tau, time, dt = .016) { const fault = sm(tau, 6.2, 6.6); W.update(time, fault); W.bearing(sm(tau, 3.4, 4.6), time); ov.u5(tau, time, dt, fault); }, cam(tau, time) { return CAM5(tau, time, this.cont); }, setCam(c) { ov.cam = c; } };
+  return [s4, s5];
+}
+function fwLabels(W) {
+  const lb = label('Lager tauschen', { accent: '#ffb347' }); W.G.add(lb);
+  const lc = label('Ladepunkt 2 gesperrt', { accent: '#ff4d5e' }); lc.position.set(11, 4.15, -1.2); W.G.add(lc);
+  const lr = label('Rest läuft weiter', { accent: '#34e07a', size: .8 }); lr.position.set(13.5, 4.05, -1.2); W.G.add(lr);
+  return (tau) => { lb.position.copy(W.P.bearing.position).add(V(0, .75, 0)); lb.material.opacity = sm(tau, 4.4, 4.9); lc.material.opacity = sm(tau, 6.6, 7.1); lr.material.opacity = sm(tau, 7.2, 7.7); };
 }
 
-/* ---------- 05 Erkennen ---------- */
+/* --- Schrift bleibt lesbar: was gerade hinter dem Textfeld liegt, wird fast ganz ausgeblendet --- */
+// gemessen werden die echten Textzeilen (nicht der ganze Kasten), damit nur wirklich Verdecktes verschwindet
+const _pa = new THREE.Vector3(), _pb = new THREE.Vector3(); let _lines = [], _linesT = -1;
+function textLines(time) {
+  if (time === _linesT) return _lines; _linesT = time; _lines = [];
+  const card = document.querySelector('.rs-panel.in .rs-card'); if (!card) return _lines;
+  const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT), rg = document.createRange();
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.nodeValue.trim()) continue; rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width) _lines.push(r); }
+  return _lines;
+}
+function behindText(h, cam, time, hw, hh) {
+  if (!cam) return false; const L = textLines(time); if (!L.length) return false;
+  _pa.set(-hw, -hh, 0); h.localToWorld(_pa).project(cam); _pb.set(hw, hh, 0); h.localToWorld(_pb).project(cam);
+  const W = innerWidth, H = innerHeight, m = 14, x0 = (Math.min(_pa.x, _pb.x) + 1) / 2 * W, x1 = (Math.max(_pa.x, _pb.x) + 1) / 2 * W, y0 = (1 - Math.max(_pa.y, _pb.y)) / 2 * H, y1 = (1 - Math.min(_pa.y, _pb.y)) / 2 * H;
+  return L.some(r => x1 > r.left - m && x0 < r.right + m && y1 > r.top - m && y0 < r.bottom + m);
+}
+
+/* --- Herzschlag der Maschinen (QRS-Komplex wie im EKG) --- */
+function ovHeart(W) {
+  const G = W.G, gq = (u, s) => Math.exp(-(u * u) / (2 * s * s)), NB = 160;
+  const beat = (x, kind, irr, flat) => { if (flat > .99) return 0; const ph = ((x % 1) + 1) % 1, k = 1 - flat; let y = (.12 * gq(ph - .18, .03) - .18 * gq(ph - .36, .012) + 1.0 * gq(ph - .4, .014) - .28 * gq(ph - .44, .014) + .26 * gq(ph - .66, .05)) * k; if (irr > 0) y += irr * (.7 * gq(ph - .58, .012) - .3 * gq(ph - .62, .012) + .15 * Math.sin(ph * 60)); return y * (kind === 0 ? 1 : .8); };
+  const strips = W.DEV.map((d, i) => { const h = new THREE.Group(); h.position.copy(d.p).add(V(0, .3, 0)); G.add(h); const fr = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.2), new THREE.MeshBasicMaterial({ color: 0x031022, transparent: true, opacity: 0, depthWrite: false })); h.add(fr);
+    const live = fatLine(new Array(NB * 3).fill(0), C.teal, 2.6, 0), tpl = fatLine(new Array(NB * 3).fill(0), C.lav, 1.6, 0, true); live.position.z = .02; tpl.position.z = .01; h.add(tpl); h.add(live); const l = label(d.n, { size: .5 }); l.position.set(0, -.8, .02); h.add(l); return { h, fr, live, tpl, l, ph: i * .37, vis: 1 }; });
+  const fade = (s, time, dt) => (s.vis += ((behindText(s.h, ov.cam, time, 1.3, .95) ? .06 : 1) - s.vis) * Math.min(1, dt * 5));
+  const arr = new Float32Array(NB * 3);
+  const draw = (line, off, irr, flat, amp = .45) => { for (let k = 0; k < NB; k++) { const u = k / (NB - 1); arr.set([-1.2 + u * 2.4, beat(u * 2.2 + off, 0, irr, flat) * amp - .1, 0], k * 3); } line.geometry.setPositions(arr); };
+  const lbl = fwLabels(W), labS = label('Herzschlag gespeichert = Footprint', { accent: '#b9a8ff', size: .9 }); labS.position.set(1.5, 5.6, -1); G.add(labS);
+  const ov = {
+    cam: null,
+    u4(tau, time, dt) {
+      strips.forEach((s, i) => { if (ov.cam) s.h.quaternion.copy(ov.cam.quaternion); const a = sm(tau, .3 + i * .2, 1 + i * .2) * fade(s, time, dt), rec = sm(tau, 2.8 + i * .15, 3.4 + i * .15) * s.vis;
+        s.fr.material.opacity = .5 * a; draw(s.live, time * .9 + s.ph, 0, 0); s.live.material.opacity = a; draw(s.tpl, 3.4 * .9 + s.ph, 0, 0); s.tpl.computeLineDistances(); s.tpl.material.opacity = .8 * rec; s.l.material.opacity = a; });
+      labS.material.opacity = sm(tau, 3.6, 4.2);
+    },
+    u5(tau, time, dt, fault) {
+      labS.material.opacity = 1 - sm(tau, .2, .8);
+      strips.forEach((s, i) => { if (ov.cam) s.h.quaternion.copy(ov.cam.quaternion); const irr = i === W.PUMP ? sm(tau, .8, 2.6) : 0, flat = i === W.CH2 ? sm(tau, 6.4, 7) : 0;
+        const v = fade(s, time, dt); s.fr.material.opacity = .5 * v; draw(s.live, time * .9 + s.ph, irr, flat); draw(s.tpl, time * .9 + s.ph, 0, 0); s.tpl.computeLineDistances(); s.tpl.material.opacity = .6 * v; s.live.material.opacity = v; s.l.material.opacity = v;
+        s.live.material.color.setHex(i === W.CH2 && fault > .5 ? C.alarm : irr > .3 ? C.amber : C.teal); });
+      lbl(tau);
+    }
+  };
+  return ov;
+}
+function stFootprintPair(scene, env) { const W = fwWorld(scene, env); return fwPair(W, ovHeart(W)); }
+
+/* ---------- Ladesäule mit Auto (für 04/05) ---------- */
 function charger(parent, x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
   const b = box(.75, 1.9, .5, 0, .95, 0, g, std(0x162c4d, .4, .6), C.ice, .35); const screen = new THREE.Mesh(new THREE.PlaneGeometry(.45, .35), emissive(C.ok, 1)); screen.position.set(0, 1.45, .26); g.add(screen);
@@ -878,50 +929,6 @@ function charger(parent, x, z) {
   loadModel('/assets/models/ladepark.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && o.name.includes('LED_Status')) { o.material = o.material.clone(); res.led = o; } }); b.visible = false; car.visible = false; screen.position.z = .222; g.add(m); }).catch(() => {});
   return res;
 }
-function stErkennen(scene) {
-  const G = new THREE.Group(); scene.add(G); ground(G); const P = pumpHQ(G);
-  const S = scope(G, .2, 3.5, -.6), n = 220;
-  const ghost = fatLine(Array.from(sig(n, S.w, u => healthy(u, 0))), C.lav, 2.4, .95, true); ghost.position.z = .02; S.g.add(ghost);
-  const live = fatLine(Array.from(sig(n, S.w, u => healthy(u, 0))), C.teal, 3.2); S.g.add(live);
-  const gap = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: C.amber, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); gap.position.z = .03; S.g.add(gap);
-  const gpos = new Float32Array((n - 1) * 18); gap.geometry.setAttribute('position', new THREE.BufferAttribute(gpos, 3));
-  // Warn-Hologramm
-  const tri = new THREE.Group(); tri.position.set(.55, 2.2, 0); G.add(tri); const shape = new THREE.Shape(); shape.moveTo(0, .5); shape.lineTo(.46, -.3); shape.lineTo(-.46, -.3); shape.closePath();
-  const triM = new THREE.Mesh(new THREE.ShapeGeometry(shape), glowMat(C.amber, 0)); tri.add(triM); const triE = new THREE.Mesh(new THREE.PlaneGeometry(.06, .3), new THREE.MeshBasicMaterial({ color: 0x1a1000, transparent: true, opacity: 0 })); triE.position.set(0, .07, .01); tri.add(triE);
-  const labB = label('Lager tauschen', { accent: '#ffb347' }); G.add(labB);
-  const labF = label('Footprint gespeichert', { accent: '#b9a8ff' }); labF.position.set(.2, 5.1, -.6); G.add(labF);
-  const pl = new THREE.PointLight(C.cyan, 6, 10, 2); pl.position.set(.2, 3.5, 1.2); G.add(pl);
-  const bearingHome = P.bearing.position.clone();
-  // Ladepark
-  const ch = [charger(G, 8.5, -1.2), charger(G, 11, -1.2), charger(G, 13.5, -1.2)];
-  const main = tube([V(4, .25, -3.2), V(8.5, .25, -3.2), V(13.5, .25, -3.2)], .05, C.teal, .8); G.add(main); const mf = flow(main.userData.curve, 30, C.core, .12, G);
-  const feeds = ch.map((c, i) => { const x = 8.5 + i * 2.5; const tb = tube([V(x, .25, -3.2), V(x, .25, -2), V(x, .5, -1.5)], .04, C.teal, .8); G.add(tb); return { tb, fl: flow(tb.userData.curve, 8, C.core, .1, G) }; });
-  const pulse = new THREE.Mesh(new THREE.RingGeometry(.6, .66, 48), glowMat(C.alarm, 0)); pulse.rotation.x = -Math.PI / 2; pulse.position.set(11, .05, -1.2); G.add(pulse);
-  const labC = label('Ladepunkt 2 gesperrt', { accent: '#ff4d5e' }); labC.position.set(11, 2.7, -1.2); G.add(labC);
-  const labR = label('Rest läuft weiter', { accent: '#34e07a', size: .8 }); labR.position.set(13.5, 2.4, -1.2); G.add(labR);
-  const tealC = new THREE.Color(C.teal), ambC = new THREE.Color(C.amber);
-  return {
-    group: G,
-    update(tau, time, dt = .016) {
-      P.update(time);
-      const k = sm(tau, .5, 3); SIG_PH += dt * .8; const ph = SIG_PH;
-      labF.material.opacity = this.cont ? 1 - sm(tau, .3, 1.3) : 0; S.scan.position.x = -S.w / 2 + ((time * .35) % 1) * S.w; const a = sig(n, S.w, u => worn(u, ph, k)); live.geometry.setPositions(a); live.material.color.copy(tealC).lerp(ambC, k);
-      const ga = sig(n, S.w, u => healthy(u, ph)); ghost.geometry.setPositions(ga); ghost.computeLineDistances();
-      for (let i = 0; i < n - 1; i++) { const o = i * 18; gpos.set([a[i * 3], ga[i * 3 + 1], 0, a[(i + 1) * 3], ga[(i + 1) * 3 + 1], 0, a[i * 3], a[i * 3 + 1], 0, a[(i + 1) * 3], ga[(i + 1) * 3 + 1], 0, a[(i + 1) * 3], a[(i + 1) * 3 + 1], 0, a[i * 3], a[i * 3 + 1], 0], o); }
-      gap.geometry.attributes.position.needsUpdate = true; gap.material.opacity = .3 * k;
-      const w = sm(tau, 2.8, 3.4); triM.material.opacity = w * (.6 + .3 * Math.sin(time * 5)); triE.material.opacity = w; tri.rotation.y = time * .8;
-      const lift = sm(tau, 3.4, 4.6); P.bearing.position.copy(bearingHome).add(V(0, 1.5 * lift, .9 * lift)); P.bearing.rotation.y = lift * 1.2 + time * .6 * lift; P.bOuter.material.emissive.setHex(C.amber); P.bOuter.material.emissiveIntensity = lift * (1 + .5 * Math.sin(time * 6));
-      labB.position.copy(P.bearing.position).add(V(0, .75, 0)); labB.material.opacity = sm(tau, 4.4, 4.9);
-      const fault = sm(tau, 6.2, 6.6);
-      ch.forEach((c, i) => { const bad = i === 1 ? fault : 0; c.screen.material.color.setHex(bad > .5 ? C.alarm : C.ok); if (c.led) { c.led.material.emissive.setHex(bad > .5 ? C.alarm : C.ok); c.led.material.emissiveIntensity = bad > .5 ? 1.6 + 1.2 * Math.sin(time * 6) : 2.2; } if (c.edge && c.edge.material) { c.edge.material.color.setHex(bad > .5 ? C.alarm : C.ice); c.edge.material.opacity = .35 + bad * .4; } });
-      feeds.forEach((f, i) => { const off = i === 1 ? fault : 0; f.tb.material.opacity = .8 * (1 - off * .9); f.fl.update(time + i, .4, 1 - off); }); mf.update(time, .15, 1);
-      const pr = (time * .7) % 1; pulse.scale.setScalar(1 + pr * 2.2); pulse.material.opacity = fault * (1 - pr) * .8;
-      labC.material.opacity = sm(tau, 6.6, 7.1); labR.material.opacity = sm(tau, 7.2, 7.7);
-    },
-    cam(tau, time) { const e = sm(tau, 5.2, 6.4), z0 = this.cont ? 1 : sm(tau, 0, 2); return { p: V(lerp(lerp(-6, -1.4, z0), 8.4, e), lerp(lerp(4.4, 3.6, z0), 5.4, e), lerp(lerp(10, 7.4, z0), 10.5, e)), l: V(lerp(.4, 11, e), lerp(2.6, .8, e), lerp(0, -1.2, e)) }; }
-  };
-}
-
 /* ---------- 06 Der Leitstand ---------- */
 function stLeitstand(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G);
@@ -1003,7 +1010,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const cam = new THREE.PerspectiveCamera(50, 1, .02, 260); scene.add(cam);
   const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   const home = stHome(scene, env);
-  const scenes = [home, ...[stIntro, stUnsichtbar, stQuelle, stNerven, stFootprint, stErkennen, stLeitstand, stUeberall].map(f => f(scene, env))];
+  const scenes = [home, ...[stIntro, stUnsichtbar, stQuelle, stNerven].map(f => f(scene, env)), ...stFootprintPair(scene, env), ...[stLeitstand, stUeberall].map(f => f(scene, env))];
   scenes.forEach(s => { if (s.setCam) s.setCam(cam); });
   scenes.forEach(s => { s.group.visible = false; });
   const SC = i => scenes[i + 1];
