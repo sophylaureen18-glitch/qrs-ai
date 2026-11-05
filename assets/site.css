@@ -44,8 +44,6 @@ p{margin:0}
 .ph-l{display:inline-block;font-size:.75rem;line-height:1.3;color:var(--ice);opacity:.85}
 span.ph,a.ph,p.ph{display:inline-block;padding:.1em .5em}
 /* Logo-Platzhalter: dezente gestrichelte Umrandung um die Wortmarke */
-.brand.ph-logo{outline:1px dashed rgba(207,230,255,.45);outline-offset:5px;border-radius:6px}
-.brand.ph-logo:focus-visible{outline:2px solid var(--teal);outline-offset:5px}
 /* Platzhalter im Fließtext: noch nicht bestätigte Aussagen */
 .ph-t{border-bottom:1px dashed rgba(207,230,255,.6);background:repeating-linear-gradient(135deg,rgba(207,230,255,.07) 0 8px,rgba(207,230,255,0) 8px 16px);color:var(--ice);border-radius:3px;padding:0 .15em}
 .ph-t::after{content:" (" attr(data-ph) ")";font-size:.75em;opacity:.85}
@@ -64,6 +62,9 @@ figure.ph-photo svg{width:34px;height:26px;max-width:none;fill:none;stroke:var(-
 .top.scrolled{background:rgba(5,13,26,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(207,230,255,.08)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.3125rem;font-stretch:88%;letter-spacing:.01em;flex:none}
 .brand svg{width:34px;height:22px}
+.brand .logo{display:block;height:52px;width:auto}
+.brand:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:6px}
+@media (max-width:700px){.brand .logo{height:44px}}
 /* Hauptmenü: mittig, Schrift in Marineblau (passend zur Überschrift), kein Hintergrund */
 .nav{display:flex;align-items:center;gap:clamp(16px,1.9vw,30px)}
 .nav a{text-decoration:none;color:#6f95dd;font-size:clamp(.875rem,.75vw,.9375rem);font-weight:500;white-space:nowrap;padding:.35em 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
