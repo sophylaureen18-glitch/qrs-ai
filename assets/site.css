@@ -62,9 +62,12 @@ figure.ph-photo svg{width:34px;height:26px;max-width:none;fill:none;stroke:var(-
 .top.scrolled{background:rgba(5,13,26,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(207,230,255,.08)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.3125rem;font-stretch:88%;letter-spacing:.01em;flex:none}
 .brand svg{width:34px;height:22px}
-.brand .logo{display:block;height:52px;width:auto}
+/* Logo: Sechseck mit Schriftzug, hängt etwas unter die Kopfleiste; beim Scrollen kleiner */
+.brand .logo{display:block;height:96px;width:auto;margin-top:26px;transition:height .3s,margin .3s}
+.top.scrolled .brand .logo{height:72px;margin-top:14px}
 .brand:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:6px}
-@media (max-width:700px){.brand .logo{height:44px}}
+@media (max-width:700px){.brand .logo{height:74px;margin-top:18px}.top.scrolled .brand .logo{height:60px;margin-top:10px}}
+@media (prefers-reduced-motion:reduce){.brand .logo{transition:none}}
 /* Hauptmenü: mittig, Schrift in Marineblau (passend zur Überschrift), kein Hintergrund */
 .nav{display:flex;align-items:center;gap:clamp(16px,1.9vw,30px)}
 .nav a{text-decoration:none;color:#6f95dd;font-size:clamp(.875rem,.75vw,.9375rem);font-weight:500;white-space:nowrap;padding:.35em 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
