@@ -10,6 +10,10 @@
 <meta name="theme-color" content="#050d1a">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add('js');</script>
+<!-- Sprache: gespeicherte Wahl, sonst nach Browsersprache (Deutsch oder Englisch); Englisch wird beim Laden übersetzt -->
+<script>try{var q=localStorage.getItem('qrs-lang');if(!q){var n=navigator.languages||[navigator.language||'de'];q=n.some(function(x){return /^de/i.test(x)})?'de':'en'}if(q==='en'){document.documentElement.lang='en';document.documentElement.classList.add('i18n-wait');setTimeout(function(){document.documentElement.classList.remove('i18n-wait')},3000)}}catch(e){}</script>
+<script src="/assets/i18n-en.js" defer></script>
+<script src="/assets/i18n.js" defer></script>
 <!--
   SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
   Vor dem Go-live bitte lokal hosten (DSGVO, vgl. Urteil LG München I vom 20.01.2022 zu Google Fonts):
@@ -35,7 +39,12 @@
     <a href="/einsatzgebiete">Einsatzgebiete</a>
     <a href="/kontakt" aria-current="page">Kontakt</a>
   </nav>
-  <a class="btn small top-cta" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+  <div class="top-end">
+    <div class="lang">
+      <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="Sprache: Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg><span class="lang-code">DE</span></button>
+    </div>
+    <a class="btn small top-cta" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+  </div>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">Menü</button>
 </header>
 

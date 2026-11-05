@@ -20,6 +20,8 @@ const sm = (t, a, b) => { const x = clamp((t - a) / (b - a), 0, 1); return x * x
 const lerp = (a, b, t) => a + (b - a) * t;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LINEMATS = [];
+// Übersetzung (Sprachknopf): Beschriftungen und Bildschirmtexte der 3D-Szene laufen über T()
+const T = s => (typeof window !== 'undefined' && window.QRS_I18N ? window.QRS_I18N.t(s) : s);
 
 /* ---------- Hilfen ---------- */
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -52,6 +54,7 @@ function fatLine(points, color, width = 3, opacity = 1, dashed = false) {
   const l = new Line2(g, m); l.computeLineDistances(); return l;
 }
 function label(text, { color = '#e8f1fb', accent = '#3ee0d2', size = 1 } = {}) {
+  text = T(text);
   const pad = 22, fs = 40; const c = document.createElement('canvas'); const x = c.getContext('2d'); x.font = `600 ${fs}px "Hanken Grotesk", system-ui, sans-serif`;
   const w = Math.ceil(x.measureText(text).width) + pad * 2 + 22, h = fs + pad * 1.4; c.width = w; c.height = h;
   x.font = `600 ${fs}px "Hanken Grotesk", system-ui, sans-serif`;
@@ -984,7 +987,7 @@ function lvWarte(G) {
   function draw(tau, time) {
     const lit = lvLit(tau), w = tau > LV_T.warn, a = tau > LV_T.alarm, st = (lv, i) => (lv === 3 && i === 9 && a) || (lv === 2 && i === 2 && a) ? 'a' : (lv === 3 && i === 3 && w) || (lv === 2 && i === 0 && w) ? 'w' : 'o';
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#071425'); g.addColorStop(1, '#0a1c33'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText('QRS.AI  ·  Leitstand  ·  Werk Nord', 36, 33);
+    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText(T('QRS.AI  ·  Leitstand  ·  Werk Nord'), 36, 33);
     x.fillStyle = '#3ee0d2'; x.beginPath(); x.arc(W - 150, 33, 9 * (.75 + .25 * Math.sin(time * 4)), 0, 7); x.fill(); x.fillStyle = '#cfe6ff'; x.fillText('LIVE', W - 128, 33);
     // Verbindungen
     for (let lv = 1; lv < 4; lv++) L0[lv].forEach((_, i) => parent(lv, i).forEach(p => { const on = lit[lv], s = st(lv, i), x0 = nodeX(lv - 1, p), y0 = ROWY[lv - 1] + 26, x1 = nodeX(lv, i), y1 = ROWY[lv] - 26;
@@ -994,23 +997,23 @@ function lvWarte(G) {
     for (let lv = 0; lv < 4; lv++) L0[lv].forEach((_, i) => { const on = lit[lv], s = st(lv, i), cx = nodeX(lv, i), cy = ROWY[lv], wd = lv === 3 ? 62 : lv === 2 ? 230 : 290, ht = lv === 3 ? 50 : 66;
       x.globalAlpha = .25 + .75 * on; rr(cx, cy, wd, ht, 10); x.fillStyle = '#10284a'; x.fill(); x.lineWidth = s === 'o' ? 2 : 4; x.strokeStyle = s === 'a' ? '#ff4d5e' : s === 'w' ? '#ffcc33' : '#2a5a8a'; x.stroke();
       const pul = s === 'a' ? .6 + .4 * Math.sin(time * 6) : 1; x.fillStyle = hex(LV_COL[s]); x.globalAlpha = on * pul; x.beginPath(); x.arc(lv === 3 ? cx : cx - wd / 2 + 26, cy, lv === 3 ? 11 : 12, 0, 7); x.fill();
-      if (lv < 3) { x.globalAlpha = .3 + .7 * on; x.fillStyle = '#e8f1fb'; x.font = '700 38px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(lv === 2 ? `UV ${i + 1}` : lv === 0 ? `Trafo ${i + 1}` : 'NSHV', cx - wd / 2 + 52, cy + 2); }
+      if (lv < 3) { x.globalAlpha = .3 + .7 * on; x.fillStyle = '#e8f1fb'; x.font = '700 38px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(lv === 2 ? `${T('UV')} ${i + 1}` : lv === 0 ? `${T('Trafo')} ${i + 1}` : T('NSHV'), cx - wd / 2 + 52, cy + 2); }
       x.globalAlpha = 1; });
-    x.font = '600 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#7f95b3'; ROWY.forEach((y, i) => x.fillText(NAMES[i], 20, y - 46));
+    x.font = '600 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#7f95b3'; ROWY.forEach((y, i) => x.fillText(T(NAMES[i]), 20, y - 46));
     // rechte Spalte: Zähler und Ereignisse
     const P0 = 1430; x.fillStyle = '#0c2039'; rr(P0 + 290, 360, 580, 560, 18); x.fill();
     const nW = w ? 2 : 0, nA = a ? 2 : 0, total = 23, nG = Math.round(total * lit[3] * .3 + total * .7 * lit[1]) - nW - nA;
-    [['Grün', Math.max(0, nG), '#34e07a'], ['Gelb', nW, '#ffcc33'], ['Rot', nA, '#ff4d5e']].forEach(([n, v, c], i) => { const bx = P0 + 40 + i * 180; x.fillStyle = c; x.globalAlpha = v ? 1 : .35; x.beginPath(); x.arc(bx + 18, 148, 15, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = '#e8f1fb'; x.font = '700 76px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(String(v), bx + 44, 152); x.font = '600 26px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#93a8c0'; x.fillText(n, bx + 4, 210); });
-    x.fillStyle = '#93a8c0'; x.font = '600 28px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('Ereignisse', P0 + 40, 262);
+    [['Grün', Math.max(0, nG), '#34e07a'], ['Gelb', nW, '#ffcc33'], ['Rot', nA, '#ff4d5e']].forEach(([n, v, c], i) => { const bx = P0 + 40 + i * 180; x.fillStyle = c; x.globalAlpha = v ? 1 : .35; x.beginPath(); x.arc(bx + 18, 148, 15, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = '#e8f1fb'; x.font = '700 76px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(String(v), bx + 44, 152); x.font = '600 26px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#93a8c0'; x.fillText(T(n), bx + 4, 210); });
+    x.fillStyle = '#93a8c0'; x.font = '600 28px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T('Ereignisse'), P0 + 40, 262);
     const ev = [[LV_T.warn, '#ffcc33', 'Vorwarnung: Überlast', 'UV 1 · Stromkreis 4'], [LV_T.alarm, '#ff4d5e', 'Alarm: FI ausgelöst', 'UV 3 · Stromkreis 10']];
-    ev.forEach(([t0, c, a1, a2], i) => { const k = sm(tau, t0, t0 + .4); if (!k) return; const y = 310 + i * 96; x.globalAlpha = k; x.fillStyle = '#10284a'; rr(P0 + 290, y + 22, 520, 80, 12); x.fill(); x.fillStyle = c; x.fillRect(P0 + 32, y - 14, 6, 72); x.fillStyle = '#e8f1fb'; x.font = '700 34px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(a1, P0 + 56, y + 4); x.fillStyle = '#93a8c0'; x.font = '500 26px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(a2, P0 + 56, y + 42); x.globalAlpha = 1; });
+    ev.forEach(([t0, c, a1, a2], i) => { const k = sm(tau, t0, t0 + .4); if (!k) return; const y = 310 + i * 96; x.globalAlpha = k; x.fillStyle = '#10284a'; rr(P0 + 290, y + 22, 520, 80, 12); x.fill(); x.fillStyle = c; x.fillRect(P0 + 32, y - 14, 6, 72); x.fillStyle = '#e8f1fb'; x.font = '700 34px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T(a1), P0 + 56, y + 4); x.fillStyle = '#93a8c0'; x.font = '500 26px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T(a2), P0 + 56, y + 42); x.globalAlpha = 1; });
     // Pulslinie unten
     x.strokeStyle = '#3ee0d2'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 200; i++) { const u = i / 200, ph = (u * 6 - time * .8) % 1, p = ((ph % 1) + 1) % 1, y = 640 - (p > .4 && p < .46 ? (p - .4) * 1200 : p > .46 && p < .5 ? (.5 - p) * 1500 - 15 : 0) * .5; if (i) x.lineTo(40 + u * 1300, y); else x.moveTo(40, y); } x.globalAlpha = .7; x.stroke(); x.globalAlpha = 1;
     tex.needsUpdate = true;
   }
   function drawMon(i, tau, time) {
     const { c, x: m, t } = MC[i], w = c.width, h = c.height; m.fillStyle = '#071425'; m.fillRect(0, 0, w, h);
-    m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 36); m.fillStyle = '#93a8c0'; m.font = '600 18px "Hanken Grotesk", system-ui, sans-serif'; m.textBaseline = 'middle'; m.fillText(['Signatur UV 1', 'Last je Ebene', 'Ampel Endverteiler', 'Signatur UV 3', 'Netzqualität', 'Verlauf 24 h'][i], 14, 19);
+    m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 36); m.fillStyle = '#93a8c0'; m.font = '600 18px "Hanken Grotesk", system-ui, sans-serif'; m.textBaseline = 'middle'; m.fillText(T(['Signatur UV 1', 'Last je Ebene', 'Ampel Endverteiler', 'Signatur UV 3', 'Netzqualität', 'Verlauf 24 h'][i]), 14, 19);
     const warn = tau > LV_T.warn, alarm = tau > LV_T.alarm;
     if (i === 0 || i === 3) { const bad = i === 0 ? warn : alarm; m.strokeStyle = bad ? (i === 3 ? '#ff4d5e' : '#ffcc33') : '#3ee0d2'; m.lineWidth = 3; m.beginPath(); for (let k = 0; k <= 120; k++) { const u = k / 120, y = 165 + Math.sin(u * 22 - time * 3) * 50 * (1 + (bad ? .5 * Math.sin(u * 70 + time * 9) : 0)); k ? m.lineTo(10 + u * (w - 20), y) : m.moveTo(10, y); } m.stroke(); }
     else if (i === 1 || i === 4) { for (let k = 0; k < 8; k++) { const v = .35 + .4 * Math.abs(Math.sin(k * 1.7 + time * (i === 1 ? .9 : .6))), hh = v * 200; m.fillStyle = k === 2 && warn && i === 1 ? '#ffcc33' : '#2a8ad0'; m.fillRect(24 + k * 60, h - 20 - hh, 40, hh); } }

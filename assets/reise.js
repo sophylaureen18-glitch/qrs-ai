@@ -34,7 +34,7 @@ function init() {
   const veil = document.createElement('div'); veil.className = 'reise-fade'; stage.appendChild(veil);
   const rail = document.createElement('nav'); rail.className = 'reise-rail'; rail.setAttribute('aria-label', 'Stationen der Reise');
   rail.innerHTML = `<ol><li><button type="button" data-home aria-label="Zurück zur Startseite"><span class="rr-n"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg></span><span class="rr-t">Start</span></button></li>${ST.map((s, i) => `<li><button type="button" data-i="${i}" aria-label="${s.n}: ${s.rail || s.title}"><span class="rr-n">${s.n}</span><span class="rr-t">${s.rail || s.title}</span></button></li>`).join('')}</ol>
-    <button type="button" class="rr-skip" data-skip><span class="rr-long">Reise </span>überspringen</button>`;
+    <button type="button" class="rr-skip" data-skip>${window.QRS_I18N && QRS_I18N.lang === 'en' ? 'Skip<span class="rr-long"> journey</span>' : '<span class="rr-long">Reise </span>überspringen'}</button>`;
   document.body.appendChild(rail);
   const btns = $$('button[data-i]', rail);
   const hint = document.createElement('p'); hint.className = 'reise-hint'; hint.innerHTML = '<span>Wischen oder scrollen: weiter zur nächsten Station</span>'; document.body.appendChild(hint);
