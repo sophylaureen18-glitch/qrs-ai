@@ -109,7 +109,9 @@ function init() {
 
   /* ---------- Eingabe: eine Geste = eine Fahrt ---------- */
   const mnOpen = () => { const m = document.getElementById('mnav'); return m && !m.hidden; };
-  const blocked = e => mnOpen() || (e && e.target && e.target.closest && e.target.closest('input,textarea,select,.mnav'));
+  // offenes Menü oder Sprachauswahl: Scrollen/Wischen gehört der Liste, nicht der Reise
+  const langOpen = () => !!document.querySelector('.lang.open');
+  const blocked = e => mnOpen() || langOpen() || (e && e.target && e.target.closest && e.target.closest('input,textarea,select,.mnav,.lang-menu'));
   let acc = 0, armed = true, lock = 0, lastW = 0, lastMag = 0;
   window.addEventListener('wheel', e => {
     if (e.ctrlKey || blocked(e)) return;
