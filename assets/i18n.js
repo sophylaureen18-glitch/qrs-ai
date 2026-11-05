@@ -12,7 +12,7 @@
   if (lang === 'de') { html.lang = 'de'; P = null; }
 
   // Sprachen mit fertigem Paket (alle anderen stehen mit „folgt bald“ in der Liste)
-  var READY = ['de', 'en', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'da', 'sv', 'fi', 'cs', 'sk', 'hu', 'ro'];
+  var READY = ['de', 'en', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'da', 'sv', 'fi', 'cs', 'sk', 'hu', 'ro', 'bs', 'et', 'hr', 'sl', 'lv', 'lt'];
   // alle Sprachen: [Kürzel, Eigenname, englischer Name]
   var ALL = [
     ['de', 'Deutsch', 'German'], ['en', 'English', 'English'],
