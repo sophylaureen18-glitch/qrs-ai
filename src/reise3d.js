@@ -778,16 +778,16 @@ function neuNet(B, rnd) {
   neuCell(B, rnd, { S: H, rs: .95, nd: 9, len: 2, r0: .17, depth: 4, tubeLv: 1, dMax: 7, bs: .22, target: HUB, ar: .09, myelin: true });
   const mids = [];
   for (let k = 0; k < 4; k++) {
-    const az = k * Math.PI / 2 + .4, M = V(Math.cos(az) * 6.4, 4 + (k % 2) * 2.6, Math.sin(az) * 6.4); mids.push({ M, az }); somas.push({ S: M, rs: .62 });
+    const az = k * Math.PI / 2 + .4, M = V(Math.cos(az) * 5.2, 4.2 + (k % 2) * 2.2, Math.sin(az) * 5.2); mids.push({ M, az }); somas.push({ S: M, rs: .62 });
     const tgt = H.clone().add(M.clone().sub(H).normalize().multiplyScalar(2.3)).add(ru().multiplyScalar(.4));
     neuCell(B, rnd, { S: M, rs: .62, nd: 7, len: 1.5, r0: .12, depth: 3, tubeLv: 1, dMax: 5, bs: .2, target: tgt, ar: .06, myelin: true });
   }
   const smalls = [];
   mids.forEach(({ M, az }) => { for (let j = 0; j < 3; j++) {
-    const a = az + (j - 1) * .45, Sm = V(Math.cos(a) * (10.5 + R() * 1.5), clamp(M.y + (R() - .5) * 5, 2.2, 9.5), Math.sin(a) * (10.5 + R() * 1.5)); smalls.push(Sm); somas.push({ S: Sm, rs: .4 });
+    const a = az + (j - 1) * .45, Sm = V(Math.cos(a) * (8.4 + R() * 1.2), clamp(M.y + (R() - .5) * 4.4, 2.4, 9), Math.sin(a) * (8.4 + R() * 1.2)); smalls.push(Sm); somas.push({ S: Sm, rs: .4 });
     neuCell(B, rnd, { S: Sm, rs: .4, nd: 6, len: 1.15, r0: .08, depth: 2, tubeLv: 0, dMax: 3.2, bs: .2, target: M.clone().add(Sm.clone().sub(M).normalize().multiplyScalar(1.6)).add(ru().multiplyScalar(.3)), ar: .045, myelin: false });
   } });
-  return { somas, tags: [['Hauptverteilung', H.clone().add(V(0, 1.7, 0)), .02], ['Unterverteilungen', mids[0].M.clone().add(V(0, 1.3, 0)), .2], ['Stromkreise & Geräte', smalls[1].clone().add(V(0, 1.1, 0)), .4]], hub: HUB };
+  return { somas, tags: [['Hauptverteilung', H.clone().add(V(0, 2, 0)), .02], ['Unterverteilungen', mids[0].M.clone().add(V(0, 1.6, 0)), .2], ['Stromkreise & Geräte', smalls[1].clone().add(V(0, 1.4, 0)), .4]], hub: HUB };
 }
 
 function stNerven(scene) {
@@ -801,21 +801,26 @@ function stNerven(scene) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .05, 8, 64), glowMat(C.teal, .8)); ring.rotation.x = Math.PI / 2; ring.position.y = .05; T.add(ring);
   const glowTex = canvasTex(256, 256, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(150,140,255,.6)'); g.addColorStop(.5, 'rgba(120,120,255,.18)'); g.addColorStop(1, 'rgba(120,120,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = .03; T.add(pool);
-  const tags = N.tags.map(([t, p, at]) => { const l = label(t, { size: 1 }); l.position.copy(p); T.add(l); return [l, at, l.scale.clone()]; });
+  // Beschriftungen gut lesbar groß; liegt eine gerade hinter dem Text, wird sie ausgeblendet
+  const tags = N.tags.map(([t, p, at]) => { const l = label(t, { size: 1.9 }); l.position.copy(p); T.add(l); return [l, at, l.scale.clone(), { vis: 1 }]; });
+  let cam = null; const _v = new THREE.Vector3();
+  const behind = (l, time) => { const L = textLines(time); if (!cam || !L.length) return false; l.getWorldPosition(_v); const dist = _v.distanceTo(cam.position); _v.project(cam);
+    const ppu = innerHeight / (2 * dist * Math.tan(cam.fov * Math.PI / 360)), hw = l.scale.x * ppu / 2, hh = l.scale.y * ppu / 2, x = (_v.x + 1) / 2 * innerWidth, y = (1 - _v.y) / 2 * innerHeight, m = 12;
+    return L.some(r => x + hw > r.left - m && x - hw < r.right + m && y + hh > r.top - m && y - hh < r.bottom + m); };
   return {
-    group: G, noPullback: true,
-    update(tau, time) {
+    group: G, noPullback: true, setCam(c) { cam = c; },
+    update(tau, time, dt = .016) {
       T.rotation.y = time * .05; // das Netz dreht sich ganz langsam
       const g = sm(tau, .15, 3.8) * 1.2; U.uGrow.value = g; U.uTime.value = time; U.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * (innerWidth / innerHeight < .8 ? .8 : 1.05);
       nuc.forEach(c => { const f = Math.pow(Math.max(0, Math.sin((time * .8 + c.ph) * Math.PI)), 12); c.n.material.opacity = (.22 + .35 * f) * sm(tau, 0, .8); c.o.material.opacity = (.6 + .4 * f) * sm(tau, 0, .8); c.n.scale.setScalar(1 + .08 * f); });
       core.scale.setScalar(1 + .12 * Math.sin(time * 3)); ring.scale.setScalar(1 + .25 * ((time * .6) % 1)); ring.material.opacity = .7 * (1 - (time * .6) % 1); pool.material.opacity = .3 * sm(tau, 2.6, 4.4);
-      const lk = innerWidth / innerHeight < .8 ? 1.7 : 1; tags.forEach(([l, at, s0], i) => { l.material.opacity = sm(g, at, at + .12) * sm(tau, 2.2 + i * .5, 2.8 + i * .5); l.scale.copy(s0).multiplyScalar(lk); });
+      const lk = innerWidth / innerHeight < .8 ? 1.3 : 1; tags.forEach(([l, at, s0, st], i) => { st.vis += ((behind(l, time) ? 0 : 1) - st.vis) * Math.min(1, dt * 6); l.material.opacity = sm(g, at, at + .12) * sm(tau, 2.2 + i * .5, 2.8 + i * .5) * st.vis; l.scale.copy(s0).multiplyScalar(lk); });
     },
     cam(tau, time) {
       // Kamera ruhig, fährt aus dem Netz heraus – das Netz dreht sich selbst; am Desktop rechts neben dem Text
       const por = innerWidth / innerHeight < .8, e = sm(tau, 0, 4.4), a = .55 + Math.sin(time * .08) * .12;
-      const r = lerp(20, 40, e), o = innerWidth / innerHeight > 1.2 ? 7.9 : 0, rx = -Math.cos(a) * o, rz = Math.sin(a) * o;
-      return { p: V(Math.sin(a) * r + rx, lerp(2.4, por ? 8 : 7.4, e), Math.cos(a) * r + rz), l: V(rx, lerp(2.6, por ? 5.6 : 4.8, e), rz) };
+      const asp = innerWidth / innerHeight, r = lerp(14, por ? 32 : 30.5 * Math.max(1, 1.78 / asp), e), o = asp > 1.2 ? 6.6 * Math.max(1, 1.78 / asp) : 0, rx = -Math.cos(a) * o, rz = Math.sin(a) * o;
+      return { p: V(Math.sin(a) * r + rx, lerp(2.4, por ? 7.6 : 7, e), Math.cos(a) * r + rz), l: V(rx, lerp(3, por ? 5.4 : 4.9, e), rz) };
     }
   };
 }
