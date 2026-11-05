@@ -11,8 +11,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add('js');</script>
 <!-- Sprache: gespeicherte Wahl, sonst nach Browsersprache (Deutsch oder Englisch); Englisch wird beim Laden übersetzt -->
-<script>try{var q=localStorage.getItem('qrs-lang');if(!q){var n=navigator.languages||[navigator.language||'de'];q=n.some(function(x){return /^de/i.test(x)})?'de':'en'}if(q==='en'){document.documentElement.lang='en';document.documentElement.classList.add('i18n-wait');setTimeout(function(){document.documentElement.classList.remove('i18n-wait')},3000)}}catch(e){}</script>
-<script src="/assets/i18n-en.js" defer></script>
+<script>try{var q=localStorage.getItem('qrs-lang'),h=document.documentElement;if(!q){var n=navigator.languages||[navigator.language||'de'];q=n.some(function(x){return /^de/i.test(x)})?'de':'en'}if(/^[a-z]{2,3}$/.test(q)&&q!=='de'){h.lang=q;h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},3000);document.write('<script src="/assets/lang/keys.js"><\/script><script src="/assets/lang/'+q+'.js"><\/script>')}}catch(e){}</script>
 <script src="/assets/i18n.js" defer></script>
 <!--
   SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
