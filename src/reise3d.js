@@ -954,41 +954,81 @@ function charger(parent, x, z) {
   loadModel('/assets/models/ladepark.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && o.name.includes('LED_Status')) { o.material = o.material.clone(); res.led = o; } }); b.visible = false; car.visible = false; screen.position.z = .222; g.add(m); }).catch(() => {});
   return res;
 }
-/* ---------- 06 Der Leitstand ---------- */
-function stLeitstand(scene) {
-  const G = new THREE.Group(); scene.add(G); ground(G);
-  const nodes = []; const mk = (x, z, w, d, lvl) => { const b = box(w, .5, d, x, .25, z, G, std(0x12294a, .45, .5), C.volt, .45); const L = new THREE.Mesh(new THREE.SphereGeometry(.16, 14, 12), glowMat(C.ok, 0)); L.position.set(x, .78, z); G.add(L); const n = { b, L, lvl, x, z, st: 'o' }; nodes.push(n); return n; };
-  const links = []; const link = (a, b, lvl) => { const tb = tube([V(a.x, .3, a.z), V((a.x + b.x) / 2, .3, (a.z + b.z) / 2), V(b.x, .3, b.z)], .025, C.teal, 0); G.add(tb); links.push({ tb, lvl, fl: flow(tb.userData.curve, 6, C.core, .1, G), b }); };
-  const gx = [-6, -2, 2, 6], gens = gx.map(x => mk(x, -9, 1.6, 1, 0)); const nshv = mk(0, -5, 4.5, 1.2, 1);
-  const ux = [-7.5, -2.5, 2.5, 7.5], uvts = ux.map(x => mk(x, -1, 2.4, 1, 2)); const evts = [];
-  ux.forEach((x, j) => [-1.5, -.5, .5, 1.5].forEach((o, m) => evts.push(mk(x + o * .95, 3.5, .7, .7, 3))));
-  gens.forEach(g => link(g, nshv, 1)); uvts.forEach(u => link(nshv, u, 2)); evts.forEach((e, i) => link(uvts[Math.floor(i / 4)], e, 3));
-  const labs = [label('Einspeisung', { accent: '#ffb347' }), label('Hauptverteilung (NSHV)', { accent: '#3ee0d2' }), label('Unterverteilungen', { accent: '#4d93ff' }), label('Endverteiler: jeder Stromkreis', { accent: '#9b7bff' })];
-  labs[0].position.set(-9.6, 1.6, -9); labs[1].position.set(0, 1.9, -5); labs[2].position.set(-11.5, 1.6, -1); labs[3].position.set(0, 1.8, 5.4); labs.forEach(l => G.add(l));
-  // Blender-Modelle: Trafo (Einspeisung), Schrankreihe (Hauptverteilung), Unterverteiler, Endverteiler; Leuchte sitzt jeweils darüber
-  const HT = [1.95, 2.25, 1.95, 1.32], TP = ['Trafo', 'NSHV', 'UV', 'EV'];
-  loadModel('/assets/models/schaltanlage.glb').then(sc => {
-    const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; });
-    nodes.forEach(n => { const t = tpl[TP[n.lvl]]; if (!t) return; const m = t.clone(true); m.position.set(n.x, 0, n.z); m.traverse(o => { if (o.isMesh && /Status$/.test(o.name)) { o.material = o.material.clone(); n.led = o; } }); G.add(m); n.b.visible = false; n.L.position.y = HT[n.lvl] + .35; });
-    labs[1].position.y = 3.2; labs[0].position.y = 2.4; labs[2].position.y = 2.4; labs[3].position.y = 2.1; labW.position.y = 2.5; labA.position.y = 3.1;
-  }).catch(() => {});
-  const warnE = evts[6], alarmE = evts[8];
-  const labW = label('Vorwarnung: Überlast in Stromkreis 4', { accent: '#ffcc33', size: .85 }); labW.position.set(warnE.x, 2, warnE.z + .4); G.add(labW);
-  const labA = label('Alarm: FI-Schutzschalter ausgelöst', { accent: '#ff4d5e', size: .85 }); labA.position.set(alarmE.x + 1.5, 2.6, alarmE.z + .4); G.add(labA);
-  const col = { o: C.ok, w: C.warn, a: C.alarm };
+/* ---------- 06 Der Leitstand: Leitwarte mit Videowand, Pult und Monitoren (Blender-Modell leitwarte.glb) ---------- */
+// Ablauf wie bisher: Ebenen leuchten nacheinander auf (Einspeisung → Hauptverteilung → Unterverteilungen → Endverteiler),
+// dann Vorwarnung (Gelb) und Alarm (Rot).
+const LV_T = { lit: [[.2, .9], [1.1, 1.8], [2, 2.7], [2.9, 3.6]], warn: 4.2, alarm: 5.4 };
+const lvLit = tau => LV_T.lit.map(([a, b]) => sm(tau, a, b));
+const LV_COL = { o: C.ok, w: C.warn, a: C.alarm };
+// Leuchten eines Blender-Modells dezenter machen (Schrift bleibt lesbar)
+function dimLamps(m, re, k) { m.traverse(o => { if (o.isMesh && re.test(o.name) && o.material.emissiveIntensity !== undefined) { o.material = o.material.clone(); o.material.emissiveIntensity *= k; } }); }
+// Auf der Videowand: die ganze Anlage als Ampel-Baum, Zähler und Ereignisse; auf den Monitoren Signaturen und Lasten
+function lvWarte(G) {
+  const W = 2048, H = 683, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 3.6), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  const mons = [], MC = [];
+  for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = 512; c.height = 288; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; MC.push({ c, x: c.getContext('2d'), t }); mons.push(new THREE.Mesh(new THREE.PlaneGeometry(1.42, .8), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }))); }
+  loadModel('/assets/models/leitwarte.glb').then(sc => { const m = sc.clone(true); G.add(m); dimLamps(m, /Licht/, .07); dimLamps(m, /LED/, .35); const vw = m.getObjectByName('Videowand'); if (vw) { wall.position.set(0, 0, .006); vw.add(wall); } mons.forEach((s, i) => { const o = m.getObjectByName('Monitor_' + i); if (o) { s.position.set(0, 0, -.0035); o.add(s); } }); }).catch(() => {});
+  const wl = new THREE.PointLight(0x5fe8ff, 6, 14, 1.6); wl.position.set(0, 2.6, -3.5); G.add(wl);
+  const red = new THREE.PointLight(C.alarm, 0, 16, 1.4); red.position.set(2, 3.2, -3); G.add(red);
+  const fill = new THREE.PointLight(0xcfe6ff, 2, 14, 1.6); fill.position.set(-2, 3.6, 5); G.add(fill);
+  // Anlage als Baum auf der Videowand
+  const L0 = [[.16], [.36], [.14, .3, .46, .62], []], X0 = 120, X1 = 1330; L0[0] = [.33, .67]; L0[1] = [.5]; L0[2] = [.125, .375, .625, .875];
+  for (let i = 0; i < 16; i++) L0[3].push((i + .5) / 16);
+  const ROWY = [150, 268, 392, 530], NAMES = ['Einspeisung', 'Hauptverteilung', 'Unterverteilung', 'Endverteiler'];
+  const nodeX = (lv, i) => X0 + (X1 - X0) * L0[lv][i];
+  const parent = (lv, i) => lv === 1 ? [0, 1] : lv === 2 ? [0] : lv === 3 ? [Math.floor(i / 4)] : [];
+  const rr = (cx, cy, w, h, r) => { x.beginPath(); x.moveTo(cx - w / 2 + r, cy - h / 2); x.arcTo(cx + w / 2, cy - h / 2, cx + w / 2, cy + h / 2, r); x.arcTo(cx + w / 2, cy + h / 2, cx - w / 2, cy + h / 2, r); x.arcTo(cx - w / 2, cy + h / 2, cx - w / 2, cy - h / 2, r); x.arcTo(cx - w / 2, cy - h / 2, cx + w / 2, cy - h / 2, r); x.closePath(); };
+  const hex = c => '#' + new THREE.Color(c).getHexString();
+  function draw(tau, time) {
+    const lit = lvLit(tau), w = tau > LV_T.warn, a = tau > LV_T.alarm, st = (lv, i) => (lv === 3 && i === 9 && a) || (lv === 2 && i === 2 && a) ? 'a' : (lv === 3 && i === 3 && w) || (lv === 2 && i === 0 && w) ? 'w' : 'o';
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#071425'); g.addColorStop(1, '#0a1c33'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText('QRS.AI  ·  Leitstand  ·  Werk Nord', 36, 33);
+    x.fillStyle = '#3ee0d2'; x.beginPath(); x.arc(W - 150, 33, 9 * (.75 + .25 * Math.sin(time * 4)), 0, 7); x.fill(); x.fillStyle = '#cfe6ff'; x.fillText('LIVE', W - 128, 33);
+    // Verbindungen
+    for (let lv = 1; lv < 4; lv++) L0[lv].forEach((_, i) => parent(lv, i).forEach(p => { const on = lit[lv], s = st(lv, i), x0 = nodeX(lv - 1, p), y0 = ROWY[lv - 1] + 26, x1 = nodeX(lv, i), y1 = ROWY[lv] - 26;
+      x.strokeStyle = s === 'a' ? `rgba(255,77,94,${.9 * on})` : s === 'w' ? `rgba(255,204,51,${.9 * on})` : `rgba(62,224,210,${.55 * on})`; x.lineWidth = 3; x.beginPath(); x.moveTo(x0, y0); x.bezierCurveTo(x0, (y0 + y1) / 2, x1, (y0 + y1) / 2, x1, y1); x.stroke();
+      if (on > .5 && s !== 'a') { const u = (time * .6 + i * .13 + lv * .3) % 1, bx = (1 - u) ** 3 * x0 + 3 * (1 - u) ** 2 * u * x0 + 3 * (1 - u) * u * u * x1 + u ** 3 * x1, by = (1 - u) ** 3 * y0 + 3 * (1 - u) ** 2 * u * (y0 + y1) / 2 + 3 * (1 - u) * u * u * (y0 + y1) / 2 + u ** 3 * y1; x.fillStyle = '#e6fffb'; x.beginPath(); x.arc(bx, by, 4, 0, 7); x.fill(); } }));
+    // Knoten mit Ampel
+    for (let lv = 0; lv < 4; lv++) L0[lv].forEach((_, i) => { const on = lit[lv], s = st(lv, i), cx = nodeX(lv, i), cy = ROWY[lv], wd = lv === 3 ? 62 : lv === 2 ? 230 : 290, ht = lv === 3 ? 50 : 66;
+      x.globalAlpha = .25 + .75 * on; rr(cx, cy, wd, ht, 10); x.fillStyle = '#10284a'; x.fill(); x.lineWidth = s === 'o' ? 2 : 4; x.strokeStyle = s === 'a' ? '#ff4d5e' : s === 'w' ? '#ffcc33' : '#2a5a8a'; x.stroke();
+      const pul = s === 'a' ? .6 + .4 * Math.sin(time * 6) : 1; x.fillStyle = hex(LV_COL[s]); x.globalAlpha = on * pul; x.beginPath(); x.arc(lv === 3 ? cx : cx - wd / 2 + 26, cy, lv === 3 ? 11 : 12, 0, 7); x.fill();
+      if (lv < 3) { x.globalAlpha = .3 + .7 * on; x.fillStyle = '#e8f1fb'; x.font = '700 38px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(lv === 2 ? `UV ${i + 1}` : lv === 0 ? `Trafo ${i + 1}` : 'NSHV', cx - wd / 2 + 52, cy + 2); }
+      x.globalAlpha = 1; });
+    x.font = '600 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#7f95b3'; ROWY.forEach((y, i) => x.fillText(NAMES[i], 20, y - 46));
+    // rechte Spalte: Zähler und Ereignisse
+    const P0 = 1430; x.fillStyle = '#0c2039'; rr(P0 + 290, 360, 580, 560, 18); x.fill();
+    const nW = w ? 2 : 0, nA = a ? 2 : 0, total = 23, nG = Math.round(total * lit[3] * .3 + total * .7 * lit[1]) - nW - nA;
+    [['Grün', Math.max(0, nG), '#34e07a'], ['Gelb', nW, '#ffcc33'], ['Rot', nA, '#ff4d5e']].forEach(([n, v, c], i) => { const bx = P0 + 40 + i * 180; x.fillStyle = c; x.globalAlpha = v ? 1 : .35; x.beginPath(); x.arc(bx + 18, 148, 15, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = '#e8f1fb'; x.font = '700 76px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(String(v), bx + 44, 152); x.font = '600 26px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#93a8c0'; x.fillText(n, bx + 4, 210); });
+    x.fillStyle = '#93a8c0'; x.font = '600 28px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('Ereignisse', P0 + 40, 262);
+    const ev = [[LV_T.warn, '#ffcc33', 'Vorwarnung: Überlast', 'UV 1 · Stromkreis 4'], [LV_T.alarm, '#ff4d5e', 'Alarm: FI ausgelöst', 'UV 3 · Stromkreis 10']];
+    ev.forEach(([t0, c, a1, a2], i) => { const k = sm(tau, t0, t0 + .4); if (!k) return; const y = 310 + i * 96; x.globalAlpha = k; x.fillStyle = '#10284a'; rr(P0 + 290, y + 22, 520, 80, 12); x.fill(); x.fillStyle = c; x.fillRect(P0 + 32, y - 14, 6, 72); x.fillStyle = '#e8f1fb'; x.font = '700 34px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(a1, P0 + 56, y + 4); x.fillStyle = '#93a8c0'; x.font = '500 26px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(a2, P0 + 56, y + 42); x.globalAlpha = 1; });
+    // Pulslinie unten
+    x.strokeStyle = '#3ee0d2'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 200; i++) { const u = i / 200, ph = (u * 6 - time * .8) % 1, p = ((ph % 1) + 1) % 1, y = 640 - (p > .4 && p < .46 ? (p - .4) * 1200 : p > .46 && p < .5 ? (.5 - p) * 1500 - 15 : 0) * .5; if (i) x.lineTo(40 + u * 1300, y); else x.moveTo(40, y); } x.globalAlpha = .7; x.stroke(); x.globalAlpha = 1;
+    tex.needsUpdate = true;
+  }
+  function drawMon(i, tau, time) {
+    const { c, x: m, t } = MC[i], w = c.width, h = c.height; m.fillStyle = '#071425'; m.fillRect(0, 0, w, h);
+    m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 36); m.fillStyle = '#93a8c0'; m.font = '600 18px "Hanken Grotesk", system-ui, sans-serif'; m.textBaseline = 'middle'; m.fillText(['Signatur UV 1', 'Last je Ebene', 'Ampel Endverteiler', 'Signatur UV 3', 'Netzqualität', 'Verlauf 24 h'][i], 14, 19);
+    const warn = tau > LV_T.warn, alarm = tau > LV_T.alarm;
+    if (i === 0 || i === 3) { const bad = i === 0 ? warn : alarm; m.strokeStyle = bad ? (i === 3 ? '#ff4d5e' : '#ffcc33') : '#3ee0d2'; m.lineWidth = 3; m.beginPath(); for (let k = 0; k <= 120; k++) { const u = k / 120, y = 165 + Math.sin(u * 22 - time * 3) * 50 * (1 + (bad ? .5 * Math.sin(u * 70 + time * 9) : 0)); k ? m.lineTo(10 + u * (w - 20), y) : m.moveTo(10, y); } m.stroke(); }
+    else if (i === 1 || i === 4) { for (let k = 0; k < 8; k++) { const v = .35 + .4 * Math.abs(Math.sin(k * 1.7 + time * (i === 1 ? .9 : .6))), hh = v * 200; m.fillStyle = k === 2 && warn && i === 1 ? '#ffcc33' : '#2a8ad0'; m.fillRect(24 + k * 60, h - 20 - hh, 40, hh); } }
+    else if (i === 2) { for (let k = 0; k < 16; k++) { const s = (k === 9 && alarm) ? '#ff4d5e' : (k === 3 && warn) ? '#ffcc33' : '#34e07a'; m.fillStyle = s; m.globalAlpha = sm(tau, 2.9 + k * .03, 3.4 + k * .03); m.beginPath(); m.arc(50 + (k % 8) * 58, 110 + Math.floor(k / 8) * 90, 18, 0, 7); m.fill(); } m.globalAlpha = 1; }
+    else { m.strokeStyle = '#4d93ff'; m.lineWidth = 3; m.beginPath(); for (let k = 0; k <= 60; k++) { const u = k / 60, y = 200 - 80 * (Math.sin(u * 5 + 1) * .5 + .5) - 20 * Math.sin(u * 19); k ? m.lineTo(14 + u * (w - 28), y) : m.moveTo(14, y); } m.stroke(); }
+    t.needsUpdate = true;
+  }
+  let fr = 0;
   return {
-    group: G,
-    update(tau, time) {
-      const lit = [sm(tau, .2, .9), sm(tau, 1.3, 2), sm(tau, 2.4, 3.1), sm(tau, 3.5, 4.2)];
-      const w = tau > 4.8, a = tau > 6.2;
-      warnE.st = w ? 'w' : 'o'; alarmE.st = a ? 'a' : 'o'; uvts[1].st = w ? 'w' : 'o'; uvts[2].st = a ? 'a' : 'o';
-      nodes.forEach(n => { const on = lit[n.lvl]; const pul = n.st === 'a' ? .55 + .45 * Math.sin(time * 5) : n.st === 'w' ? .8 + .2 * Math.sin(time * 3) : 1; n.L.material.color.setHex(col[n.st]); n.L.material.opacity = on * pul; n.L.scale.setScalar(n.st === 'o' ? 1 : 1.35); n.b.children[0].material.opacity = .15 + .45 * on; if (n.led) { n.led.material.emissive.setHex(col[n.st]); n.led.material.emissiveIntensity = .3 + 2 * on * pul; } });
-      links.forEach(l => { const on = lit[l.lvl]; l.tb.material.opacity = .55 * on; l.tb.material.color.setHex(l.b.st === 'a' ? C.alarm : l.b.st === 'w' ? C.warn : C.teal); l.fl.update(time + l.lvl, .5, on * (l.b.st === 'a' ? .2 : 1)); });
-      labs.forEach((l, i) => { l.material.opacity = sm(tau, .5 + i * 1.1, 1 + i * 1.1) * (1 - .55 * sm(tau, 4.6, 5.2)); });
-      labW.material.opacity = sm(tau, 5, 5.5); labA.material.opacity = sm(tau, 6.4, 6.9);
-    },
-    cam(tau, time) { const e = sm(tau, 0, 7.5), a = Math.sin(time * .1) * .6; return { p: V(lerp(-14, a, e), lerp(7, 17, e), lerp(16, 6, e)), l: V(0, 0, lerp(-3, -1.5, e)) }; }
+    update(tau, time) { draw(tau, time); fr++; for (let i = 0; i < 6; i++) if ((fr + i) % 2 === 0) drawMon(i, tau, time); red.intensity = tau > LV_T.alarm ? 10 * (.5 + .5 * Math.sin(time * 6)) : 0; },
+    cam(tau, time) { const e = sm(tau, 0, 6), por = innerWidth / innerHeight < .8, s = Math.sin(time * .15) * .25;
+      return por ? { p: V(lerp(0, .3, e) + s, lerp(2.2, 2.6, e), lerp(11, 8.2, e)), l: V(.3, lerp(2.3, 2.5, e), -6) } : { p: V(lerp(-3.0, -3.6, e) + s, lerp(2.4, 2.85, e), lerp(9.8, 6.6, e)), l: V(lerp(-2.6, -3.1, e), lerp(2.35, 2.45, e), -6) }; }
   };
+}
+
+function stLeitstand(scene) {
+  const G = new THREE.Group(); scene.add(G); const S = lvWarte(G);
+  return { group: G, update(tau, time) { S.update(tau, time); }, cam: (tau, time) => S.cam(tau, time) };
 }
 
 /* ---------- 07 Überall einsetzbar ---------- */

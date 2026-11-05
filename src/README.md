@@ -31,7 +31,7 @@ Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, des
 - `pumpe.py` → `assets/models/pumpe.glb` (Station 04/05: Kreiselpumpe mit Motor, Kupplungsschutz, Spiralgehäuse, Armaturen, QRS-Sensor)
 - `ladepark.py` → `assets/models/ladepark.glb` (Station 04/05: Ladesäule mit Kabel und Elektroauto)
 - `maschinen.py` → `assets/models/maschinen.glb` (Station 04/05: Kompressor, Lüftung mit eigenem Rotor `Luefter_Rotor`, Datenspeicher)
-- `schaltanlage.py` → `assets/models/schaltanlage.glb` (Station 06: Trafo, NSHV-Schrankreihe, Unterverteiler, Endverteiler)
+- `leitwarte.py` → `assets/models/leitwarte.glb` (Station 06: Kontrollraum mit Videowand, Pult, sechs Monitoren, Stühlen; Bildschirminhalte zeichnet die Webseite live, Leere `Videowand` und `Monitor_0…5` geben ihre Lage vor)
 - `sensor.py` → `assets/models/sensor.glb` (Station 02: aufklappbarer QRS-Sensor)
 - `mast.py` → `assets/models/mast.glb` (Station 02: Hochspannungs-Gittermast, Kabelendverschluss, Hauptkabel, Netzstation)
 - `kabel.py` → `assets/models/kabel.glb` (Station 02: abisoliertes Mittelspannungskabel auf Kabelpritsche, Makro)
