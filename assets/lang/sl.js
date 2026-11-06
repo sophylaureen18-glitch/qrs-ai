@@ -473,5 +473,17 @@ QRS_PACK({
     467: "V treh korakih do omrežja, ki preverja samo sebe",
     468: "Namestitev",
     469: "Izberite raven in sledite toku skozi tipično napravo.",
+    470: "QRS je vaš odgovorni elektrostrokovnjak 24/7, vaš analitik in aktivni strokovnjak za varnost.",
+    471: "Pogled na sistem kot celoto",
+    472: "Čemu inteligentno električno omrežje?",
+    473: "V zadnjih 30 letih se je zelo veliko spremenilo. Elektronske naprave v gospodinjstvu, kot so radio, televizor in kavni avtomat, so danes inteligentnejše od razvoda elektrike. Še boljši primer so sodobna vozila, ki nam sporočajo vse informacije o svojem stanju in servisnih intervalih.",
+    474: "Električno omrežje je vse bolj izpostavljeno povratnim vplivom nelinearnih porabnikov in močnostne elektronike. To je občutno povečalo potencial motilnih emisij in negativno vpliva na celoten spekter naprav.",
+    475: "Vse to se dogaja v abstraktnem, nevidnem svetu električne energije, v dimenziji, ki nam je skrita.",
+    476: "Vidimo le končni rezultat sil, ki vodijo do dragih izpadov proizvodnje in uničenja. Izvedenec, analitik ali strokovnjak za EMC naj to diagnosticira in pripravi rešitve. Pri vsaki razširitvi inštalacije in vsakem novem nakupu proizvodnih naprav.",
+    477: "Trajnost in zmanjšanje stroškov sta videti drugače.",
+    478: "Krmiljenje",
+    479: "V obratovanju",
+    480: "Napaka",
+    481: "Vzrok neznan",
   }
 });

@@ -473,5 +473,17 @@ QRS_PACK({
     467: "En tres pasos hacia una red que se revisa a sí misma",
     468: "Instalar",
     469: "Elija un nivel y siga la corriente a través de una instalación típica.",
+    470: "QRS es su electricista cualificado responsable 24/7, su analista y su experto activo en seguridad.",
+    471: "Una mirada al sistema en su conjunto",
+    472: "¿Para qué una red eléctrica inteligente?",
+    473: "En los últimos 30 años ha cambiado muchísimo. Hoy, los aparatos electrónicos del hogar, como la radio, el televisor o la cafetera, son más inteligentes que la distribución eléctrica. Un ejemplo aún mejor son los vehículos modernos, que nos transmiten toda la información sobre su estado y sus intervalos de mantenimiento.",
+    474: "La red eléctrica sufre cada vez más las perturbaciones de cargas no lineales y de la electrónica de potencia. Esto ha aumentado claramente el potencial de las emisiones perturbadoras y repercute negativamente en todo el conjunto de instalaciones.",
+    475: "Todo esto ocurre en el mundo abstracto e invisible de la energía eléctrica, en una dimensión oculta para nosotros.",
+    476: "Solo vemos el resultado final de las fuerzas que provocan costosas paradas de producción y destrucción. Un perito, un analista o un experto en CEM debe diagnosticarlo y elaborar soluciones. En cada ampliación de la instalación y en cada nueva adquisición de equipos de producción.",
+    477: "La sostenibilidad y el ahorro de costes son otra cosa.",
+    478: "Control",
+    479: "En servicio",
+    480: "Fallo",
+    481: "Causa desconocida",
   }
 });

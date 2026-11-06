@@ -50,6 +50,14 @@ body.reise-active .rs-panel.in{pointer-events:auto}
 .rs-line b{font-variant-numeric:tabular-nums;color:var(--teal)}
 .rs-sub{margin:0;color:var(--muted);max-width:28em;text-shadow:0 2px 14px rgba(5,13,26,.9)}
 .rs-alerts{display:grid;gap:10px;margin-top:6px;width:100%}
+/* längere Kundentexte (Station 00 und 01): etwas kleinere Überschrift, ruhiger Lesetext */
+.rs-panel:has(.rs-long){max-width:35rem}
+.rs-panel:has(.rs-long)::before{background:radial-gradient(closest-side,rgba(4,9,22,.9),rgba(4,9,22,.66) 58%,rgba(4,9,22,0))}
+.rs-card.rs-long{gap:10px}
+.rs-card.rs-long h2{font-size:clamp(2rem,3.3vw,3rem)}
+.rs-long .rs-line{font-size:clamp(1.0625rem,1.35vw,1.25rem);font-weight:500;color:var(--ice)}
+.rs-long .rs-sub{font-size:clamp(.9375rem,1.05vw,1.0313rem);line-height:1.58;max-width:none;color:#b6c8dc}
+.rs-long .rs-sub+.rs-sub{margin-top:2px}
 .rs-alert{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(8,21,39,.88);border:1px solid rgba(207,230,255,.14);opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
 .rs-alert.on{opacity:1;transform:none}
 .rs-alert i{width:9px;height:9px;border-radius:50%;margin-top:.45em;flex:none}
@@ -85,6 +93,9 @@ body.reise-active .reise-rail{opacity:1;visibility:visible;transition:opacity .3
   .reise-stage::after{background:linear-gradient(180deg,rgba(5,13,26,.6) 0,rgba(5,13,26,0) 120px),linear-gradient(0deg,rgba(5,13,26,.94) 0%,rgba(5,13,26,.7) 34%,rgba(5,13,26,.25) 52%,rgba(5,13,26,0) 64%)}
   .rs-panel{top:auto;bottom:70px;right:var(--gutter);max-width:none}
   .rs-card h2{font-size:clamp(1.9rem,8vw,2.4rem)}
+  .rs-card.rs-long h2{font-size:clamp(1.55rem,6.6vw,1.95rem)}
+  .rs-long .rs-line{font-size:1rem}
+  .rs-long .rs-sub{font-size:.875rem;line-height:1.48}
   .reise-rail{top:auto;bottom:10px;left:8px;right:8px;transform:none;flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
   .reise-rail ol{display:flex;padding:3px;gap:0}
   .reise-rail button{padding:6px 5px;font-size:.75rem}

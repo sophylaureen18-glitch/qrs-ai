@@ -474,5 +474,17 @@ QRS_PACK({
     467: "Three steps tae a grid that checks itsel",
     468: "Attach",
     469: "Pick a level an follae the current through a typical installation.",
+    470: "QRS is yer responsible electrical specialist 24/7, yer analyst an active safety expert.",
+    471: "Leukin at the hale seestem",
+    472: "Whit for an intelligent pouer grid?",
+    473: "A guid deal has chynged ower the last 30 year. Hoosehauld electronics like the radio, the telly an the coffee machine are mair intelligent nou than the pouer distribution. An even better example is modren motors, that tell us aw aboot their state an service intervals.",
+    474: "The pouer grid is mair an mair hit by feedback frae non-linear loads an pouer electronics. This has raised the potential o interference emissions a guid bit an is bad for the hale range o installations.",
+    475: "Aw this happens in the abstract, unseen warld o electric energy, in a dimension hidden frae us.",
+    476: "We anly see the end result o the forces that lead tae costly production stoppages an damage. A surveyor, analyst or EMC expert is meant tae diagnose it an wark oot solutions. Ilka time the installation is extended an ilka time new production kit is bocht.",
+    477: "Sustainability an cost savins dinnae look like that.",
+    478: "Control unit",
+    479: "Rinnin",
+    480: "Fault",
+    481: "Cause unkent",
   }
 });

@@ -474,5 +474,17 @@ QRS_PACK({
     467: "Fi tliet passi lejn netwerk li jiċċekkja lilu nnifsu",
     468: "Waħħal",
     469: "Agħżel livell u segwi l-kurrent minn installazzjoni tipika.",
+    470: "QRS huwa l-elettriċista responsabbli tiegħek 24/7, l-analista tiegħek u l-espert attiv tas-sigurtà.",
+    471: "Ħarsa lejn is-sistema kollha kemm hi",
+    472: "Għalxiex netwerk elettriku intelliġenti?",
+    473: "Fl-aħħar 30 sena nbidlu ħafna affarijiet. Illum, l-apparat elettroniku tad-dar bħar-radju, it-televixin u l-magna tal-kafè huwa aktar intelliġenti mid-distribuzzjoni tal-elettriku. Eżempju aħjar minn hekk huma l-vetturi moderni, li jgħidulna kull informazzjoni dwar l-istat tagħhom u l-intervalli tas-servizz.",
+    474: "In-netwerk elettriku qed ikun dejjem aktar espost għall-effetti ta’ tagħbijiet mhux lineari u tal-elettronika tal-qawwa. Dan żied b’mod ċar il-potenzjal tal-emissjonijiet ta’ interferenza u għandu effett negattiv fuq il-firxa kollha ta’ installazzjonijiet.",
+    475: "Dan kollu jiġri fid-dinja astratta u inviżibbli tal-enerġija elettrika, f’dimensjoni moħbija minna.",
+    476: "Naraw biss ir-riżultat finali tal-forzi li jwasslu għal waqfien għali tal-produzzjoni u qerda. Espert, analista jew speċjalista tal-EMC suppost jiddijanjostika u jfassal soluzzjonijiet. F’kull estensjoni tal-installazzjoni u f’kull xiri ġdid ta’ tagħmir tal-produzzjoni.",
+    477: "Is-sostenibbiltà u t-tfaddil fl-ispejjeż huma ħaġa oħra.",
+    478: "Kontroll",
+    479: "Għaddej",
+    480: "Ħsara",
+    481: "Kawża mhux magħrufa",
   }
 });

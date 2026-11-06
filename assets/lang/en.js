@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Three steps to a grid that checks itself",
     468: "Attach",
     469: "Choose a level and follow the current through a typical installation.",
+    470: "QRS is your 24/7 responsible electrical expert, your analyst and active safety expert.",
+    471: "Looking at the system as a whole",
+    472: "Why an intelligent power grid?",
+    473: "A great deal has changed over the past 30 years. Household electronics such as radios, televisions and coffee machines are now more intelligent than the power distribution. An even better example is modern motor vehicles, which tell us everything about their status and service intervals.",
+    474: "The power grid is increasingly exposed to feedback from non-linear loads and power electronics. This has markedly increased the potential of interference emissions and has a negative impact on the entire range of installations.",
+    475: "All of this happens in the abstract, invisible world of electrical energy, in a dimension hidden from us.",
+    476: "We only see the end result of the forces that lead to costly production downtime and damage. A surveyor, analyst or EMC expert is supposed to diagnose it and work out solutions. Every time the installation is expanded and every time new production equipment is bought.",
+    477: "That is not what sustainability and cost savings look like.",
+    478: "Control unit",
+    479: "Running",
+    480: "Fault",
+    481: "Cause unknown",
   }
 });

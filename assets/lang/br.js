@@ -474,5 +474,17 @@ QRS_PACK({
     467: "E tri fazenn betek ur rouedad a wir anezhi hec'h-unan",
     468: "Staliañ",
     469: "Dibabit ul live ha heuliit ar red dre ur staliadur boutin.",
+    470: "QRS eo ho tredaner atebek 24/7, ho tielfennour hag ho arbennigour surentez oberiant.",
+    471: "Ur sell war ar reizhiad en e bezh",
+    472: "Perak ur rouedad tredan speredek?",
+    473: "Kalz a draoù zo cheñchet e-pad an 30 vloaz diwezhañ. Ar binvioù elektronek en ti, evel ar skingomz, ar skinwel hag ar mekanik kafe, a zo speredekoc'h hiziv eget an dasparzh tredan. Ur skouer gwelloc'h c'hoazh eo ar c'hirri-tan a-vremañ, a ro deomp an holl ditouroù diwar-benn o stad hag o frantadoù kempenn.",
+    474: "Muioc'h-mui e vez levezonet ar rouedad tredan gant ar bevezerien n'int ket linennek ha gant an elektronek galloud. Kresket eo bet kalz an diskargadurioù direizh dre se, ha noazus eo evit an holl staliadurioù.",
+    475: "An holl draoù-se a c'hoarvez e bed abstrakt ha diwelus an energiezh tredan, en ur ment kuzh evidomp.",
+    476: "Ne welomp nemet disoc'h diwezhañ an nerzhioù a gas da baouezioù produiñ ker ha da zistrujoù. Ur prizer, un dielfennour pe un arbennigour KEM a rank e zianaoudegañ ha kavout diskoulmoù. Bep tro ma vez astennet ar staliadur ha bep tro ma vez prenet ostilhoù produiñ nevez.",
+    477: "Ne vez ket evel-se ar padusted hag an armerzh.",
+    478: "Sturiañ",
+    479: "O vont en-dro",
+    480: "Fazi",
+    481: "Abeg dianav",
   }
 });

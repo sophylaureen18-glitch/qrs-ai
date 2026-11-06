@@ -473,5 +473,17 @@ QRS_PACK({
     467: "In tre passi verso una rete che si controlla da sola",
     468: "Installare",
     469: "Scelga un livello e segua la corrente attraverso un impianto tipico.",
+    470: "QRS è il suo elettrotecnico responsabile 24/7, il suo analista e il suo esperto attivo di sicurezza.",
+    471: "Uno sguardo all’intero sistema",
+    472: "A che cosa serve una rete elettrica intelligente?",
+    473: "Negli ultimi 30 anni è cambiato moltissimo. Oggi gli apparecchi elettronici di casa, come radio, televisore e macchina del caffè, sono più intelligenti della distribuzione elettrica. Un esempio ancora migliore sono i veicoli moderni, che ci comunicano ogni informazione sul loro stato e sugli intervalli di manutenzione.",
+    474: "La rete elettrica subisce sempre più gli effetti di carichi non lineari e dell’elettronica di potenza. Questo ha aumentato nettamente il potenziale delle emissioni di disturbo e si ripercuote negativamente sull’intero insieme degli impianti.",
+    475: "Tutto questo avviene nel mondo astratto e invisibile dell’energia elettrica, in una dimensione a noi nascosta.",
+    476: "Vediamo solo il risultato finale delle forze che portano a costosi fermi di produzione e a distruzione. Un perito, un analista o un esperto EMC deve diagnosticarlo ed elaborare soluzioni. A ogni ampliamento dell’impianto e a ogni nuovo acquisto di macchinari di produzione.",
+    477: "Sostenibilità e risparmio sono un’altra cosa.",
+    478: "Controllo",
+    479: "In funzione",
+    480: "Guasto",
+    481: "Causa sconosciuta",
   }
 });

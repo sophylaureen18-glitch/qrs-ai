@@ -468,5 +468,17 @@ window.QRS_KEYS = ["Zum Inhalt springen",
 "Ihre Stromverteilung meldet sich, bevor etwas ausfällt.",
 "In drei Schritten zum Netz, das sich selbst prüft",
 "Anbringen",
-"Wählen Sie eine Ebene und folgen Sie dem Strom durch eine typische Anlage."];
+"Wählen Sie eine Ebene und folgen Sie dem Strom durch eine typische Anlage.",
+"QRS ist Ihre 24/7 verantwortliche Elektrofachkraft, Ihr Analytiker und aktiver Sicherheitsexperte.",
+"Die Betrachtung des ganzheitlichen Systems",
+"Wozu ein intelligentes Stromnetz?",
+"Es hat sich in den letzten 30 Jahren sehr viel verändert. Mittlerweile sind elektronische Geräte im Haushalt wie Radio, Fernseher und Kaffeeautomat intelligenter als die Stromverteilung. Ein noch besseres Beispiel sind moderne Kraftfahrzeuge, die uns jegliche Information zum Fahrzeugstatus und Wartungsintervall übermitteln.",
+"Das Stromnetz unterliegt zunehmend den Rückwirkungen von nichtlinearen Verbrauchern und Leistungselektronik. Das hat die Potenz von Störemissionen deutlich angehoben und wirkt sich negativ auf das gesamte Anlagenspektrum aus.",
+"All dies geschieht in der abstrakten, unsichtbaren elektrischen Energetik, in einer für uns verborgenen Dimension.",
+"Wir sehen nur das Endresultat der Kräfte, die zu kostenintensiven Produktionsausfällen und Zerstörung führen. Ein Gutachter, Analytiker oder EMV-Experte soll es diagnostizieren und Lösungen ausarbeiten. Bei jedem Installationsausbau und jeder Neuanschaffung von Produktionsanlagen.",
+"Nachhaltigkeit und Kosteneinsparung sehen anders aus.",
+"Steuerung",
+"In Betrieb",
+"Fehler",
+"Ursache unbekannt"];
 window.QRS_PACK = function (p) { window.QRS_P = p; };

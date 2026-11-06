@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Trimis žingsniais iki tinklo, kuris tikrina pats save",
     468: "Pritvirtinti",
     469: "Pasirinkite lygį ir sekite srovę per tipinę įrangą.",
+    470: "QRS yra jūsų atsakingas elektros specialistas 24/7, jūsų analitikas ir aktyvus saugos ekspertas.",
+    471: "Žvilgsnis į sistemą kaip visumą",
+    472: "Kam reikalingas išmanusis elektros tinklas?",
+    473: "Per pastaruosius 30 metų labai daug kas pasikeitė. Buitiniai elektroniniai prietaisai, pavyzdžiui, radijas, televizorius ar kavos aparatas, šiandien yra protingesni už elektros skirstymą. Dar geresnis pavyzdys – šiuolaikinės transporto priemonės, kurios pateikia mums visą informaciją apie savo būklę ir techninės priežiūros intervalus.",
+    474: "Elektros tinklą vis labiau veikia netiesinių vartotojų ir galios elektronikos grįžtamasis poveikis. Tai gerokai padidino trikdžių emisijų potencialą ir neigiamai veikia visą įrenginių spektrą.",
+    475: "Visa tai vyksta abstrakčiame, nematomame elektros energijos pasaulyje, mums paslėptoje dimensijoje.",
+    476: "Matome tik galutinį jėgų, sukeliančių brangiai kainuojančias gamybos prastovas ir gedimus, rezultatą. Ekspertas, analitikas ar EMS specialistas turi tai diagnozuoti ir parengti sprendimus. Kaskart plečiant instaliaciją ir įsigyjant naujos gamybos įrangos.",
+    477: "Tvarumas ir išlaidų taupymas atrodo kitaip.",
+    478: "Valdymas",
+    479: "Veikia",
+    480: "Gedimas",
+    481: "Priežastis nežinoma",
   }
 });

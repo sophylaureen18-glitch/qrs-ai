@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Em três passos até uma rede que se verifica a si própria",
     468: "Instalar",
     469: "Escolha um nível e siga a corrente através de uma instalação típica.",
+    470: "O QRS é o seu eletricista qualificado responsável 24/7, o seu analista e o seu especialista ativo em segurança.",
+    471: "Uma visão do sistema como um todo",
+    472: "Para que serve uma rede elétrica inteligente?",
+    473: "Nos últimos 30 anos mudou muita coisa. Hoje, os aparelhos eletrónicos de casa, como o rádio, a televisão e a máquina de café, são mais inteligentes do que a distribuição elétrica. Um exemplo ainda melhor são os veículos modernos, que nos transmitem toda a informação sobre o seu estado e os intervalos de manutenção.",
+    474: "A rede elétrica está cada vez mais sujeita às perturbações de cargas não lineares e da eletrónica de potência. Isto aumentou claramente o potencial das emissões de interferência e tem efeitos negativos em todo o espetro de instalações.",
+    475: "Tudo isto acontece no mundo abstrato e invisível da energia elétrica, numa dimensão oculta para nós.",
+    476: "Só vemos o resultado final das forças que levam a paragens de produção dispendiosas e a destruição. Um perito, um analista ou um especialista em CEM tem de o diagnosticar e encontrar soluções. Em cada ampliação da instalação e em cada nova aquisição de equipamentos de produção.",
+    477: "Sustentabilidade e poupança de custos são outra coisa.",
+    478: "Comando",
+    479: "Em funcionamento",
+    480: "Falha",
+    481: "Causa desconhecida",
   }
 });

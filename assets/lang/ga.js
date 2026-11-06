@@ -474,5 +474,17 @@ QRS_PACK({
     467: "Trí chéim chuig gréasán a sheiceálann é féin",
     468: "Feistiú",
     469: "Roghnaigh leibhéal agus lean an sruth trí shuiteáil thipiciúil.",
+    470: "Is é QRS do leictreoir freagrach 24/7, d’anailísí agus do shaineolaí gníomhach sábháilteachta.",
+    471: "Féachaint ar an gcóras ina iomláine",
+    472: "Cén fáth gréasán leictreachais cliste?",
+    473: "Tá go leor athraithe le 30 bliain anuas. Tá gléasanna leictreonacha tí ar nós raidió, teilifíse agus meaisín caife níos cliste anois ná an dáileadh leictreachais. Sampla níos fearr fós is ea feithiclí nua-aimseartha, a thugann gach eolas dúinn faoina stádas agus faoina n-eatraimh seirbhíse.",
+    474: "Is mó agus is mó atá an gréasán leictreachais faoi thionchar ualaí neamhlíneacha agus leictreonaic chumhachta. Mhéadaigh sé sin go mór acmhainneacht na n-astaíochtaí cur isteach, agus bíonn tionchar diúltach aige ar raon iomlán na suiteálacha.",
+    475: "Tarlaíonn sé seo go léir i saol teibí dofheicthe an fhuinnimh leictrigh, i ndiminsean atá i bhfolach orainn.",
+    476: "Ní fheicimid ach toradh deiridh na bhfórsaí a mbíonn stoptha costasacha táirgthe agus scrios mar thoradh orthu. Ba cheart do mheasúnóir, d’anailísí nó do shaineolaí EMC é a dhiagnóisiú agus réitigh a oibriú amach. Gach uair a leathnaítear an tsuiteáil agus gach uair a cheannaítear trealamh nua táirgthe.",
+    477: "Ní mar sin a bhíonn inbhuanaitheacht agus coigilt costais.",
+    478: "Rialú",
+    479: "Ag obair",
+    480: "Fabht",
+    481: "Cúis anaithnid",
   }
 });

@@ -473,5 +473,17 @@ QRS_PACK({
     467: "În trei pași spre o rețea care se verifică singură",
     468: "Montare",
     469: "Alegeți un nivel și urmăriți curentul printr-o instalație tipică.",
+    470: "QRS este electricianul dumneavoastră autorizat responsabil 24/7, analistul și expertul activ în siguranță.",
+    471: "O privire asupra sistemului ca întreg",
+    472: "La ce folosește o rețea electrică inteligentă?",
+    473: "În ultimii 30 de ani s-au schimbat foarte multe. Aparatele electronice din casă, precum radioul, televizorul și automatul de cafea, sunt astăzi mai inteligente decât distribuția electrică. Un exemplu și mai bun sunt autovehiculele moderne, care ne transmit orice informație despre starea lor și intervalul de service.",
+    474: "Rețeaua electrică este tot mai expusă efectelor consumatorilor neliniari și ale electronicii de putere. Acest lucru a crescut considerabil potențialul emisiilor perturbatoare și are efecte negative asupra întregului spectru de instalații.",
+    475: "Toate acestea se petrec în lumea abstractă și invizibilă a energiei electrice, într-o dimensiune ascunsă nouă.",
+    476: "Vedem doar rezultatul final al forțelor care duc la opriri costisitoare ale producției și la distrugeri. Un expert, un analist sau un specialist CEM trebuie să diagnosticheze problema și să elaboreze soluții. La fiecare extindere a instalației și la fiecare achiziție de noi echipamente de producție.",
+    477: "Sustenabilitatea și economiile arată altfel.",
+    478: "Comandă",
+    479: "În funcțiune",
+    480: "Eroare",
+    481: "Cauză necunoscută",
   }
 });

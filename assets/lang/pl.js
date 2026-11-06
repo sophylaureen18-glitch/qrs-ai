@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Trzy kroki do sieci, która sama się sprawdza",
     468: "Montaż",
     469: "Wybierz poziom i podążaj za prądem przez typową instalację.",
+    470: "QRS to Twój odpowiedzialny elektryk z uprawnieniami 24/7, Twój analityk i aktywny ekspert ds. bezpieczeństwa.",
+    471: "Spojrzenie na system jako całość",
+    472: "Po co inteligentna sieć elektryczna?",
+    473: "W ciągu ostatnich 30 lat bardzo wiele się zmieniło. Domowe urządzenia elektroniczne, takie jak radio, telewizor czy ekspres do kawy, są dziś inteligentniejsze niż rozdział energii elektrycznej. Jeszcze lepszym przykładem są nowoczesne pojazdy, które przekazują nam wszelkie informacje o swoim stanie i terminach serwisu.",
+    474: "Sieć elektryczna coraz silniej podlega oddziaływaniu odbiorników nieliniowych i energoelektroniki. To wyraźnie zwiększyło potencjał emisji zakłóceń i negatywnie wpływa na całe spektrum instalacji.",
+    475: "Wszystko to dzieje się w abstrakcyjnym, niewidzialnym świecie energii elektrycznej, w ukrytym przed nami wymiarze.",
+    476: "Widzimy tylko końcowy skutek sił, które prowadzą do kosztownych przestojów produkcji i zniszczeń. Rzeczoznawca, analityk lub ekspert ds. EMC ma to zdiagnozować i opracować rozwiązania. Przy każdej rozbudowie instalacji i każdym nowym zakupie urządzeń produkcyjnych.",
+    477: "Zrównoważony rozwój i oszczędności wyglądają inaczej.",
+    478: "Sterowanie",
+    479: "W pracy",
+    480: "Błąd",
+    481: "Przyczyna nieznana",
   }
 });

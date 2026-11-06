@@ -654,7 +654,48 @@ function stUnsichtbar(scene) {
   const spot = new THREE.SpotLight(C.alarm, 0, 26, .35, .5, 1.2); spot.position.set(-12.5, 2.6, -6.6); G.add(spot); G.add(spot.target);
   const SN = 40, sGeo = new THREE.BufferGeometry(), sPos = new Float32Array(SN * 3); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
   const sparks = new THREE.Points(sGeo, pointsMat(0xffe2a8, .12, 0)); G.add(sparks); const sSeed = Array.from({ length: SN }, () => V(Math.random() - .5, Math.random() * .8 + .2, Math.random() - .2).normalize());
-  const lab = label('Stillstand', { accent: '#ff4d5e', size: 1.3 }); lab.position.set(1, 3.2, 0); G.add(lab);
+  const lab = label('Stillstand', { accent: '#ff4d5e', size: 1.3 }); lab.position.set(.3, 3.15, 1.25); G.add(lab);
+  // Steuereinheit am Roboter (Kundenwunsch 06.11.2026): Schaltschrank mit Bedien-Display und Signalleuchte.
+  // Die Störung aus dem Kabel läuft in die Steuerung, das Display meldet einen Fehler, die Ursache bleibt für die Anlage unsichtbar.
+  const SE = new THREE.Group(); SE.position.set(.3, 0, 1.25); SE.rotation.y = -.8; G.add(SE);
+  const seAdd = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); SE.add(m); return m; };
+  seAdd(new THREE.BoxGeometry(1.14, .1, .6), std(0x1a2333, .8, .2), 0, .05, 0);
+  seAdd(new THREE.BoxGeometry(1.1, 2.0, .55), std(0x3a4b66, .55, .35, 0x000000), 0, 1.1, 0);
+  seAdd(new THREE.BoxGeometry(.012, 1.1, .01), std(0x1b2433, .9, 0), 0, .62, .278);
+  seAdd(new THREE.BoxGeometry(1.0, .72, .04), std(0x0b1220, .6, .2), 0, 1.58, .27);
+  for (let i = 0; i < 5; i++) seAdd(new THREE.BoxGeometry(.5, .025, .01), std(0x222c3d, .9, 0), 0, .28 + i * .07, .278);
+  const seBtn = [0x34e07a, 0xffc24d, 0xff4d5e].map((c, i) => { const b = seAdd(new THREE.CylinderGeometry(.045, .045, .04, 20), std(c, .4, 0, c), -.22 + i * .22, 1.05, .29); b.rotation.x = Math.PI / 2; b.material.emissiveIntensity = .5; return b; });
+  seAdd(new THREE.CylinderGeometry(.05, .05, .1, 16), std(0x1b2433, .7, .2), .38, 2.15, 0);
+  const seGreen = seAdd(new THREE.CylinderGeometry(.065, .065, .14, 20), std(0x34e07a, .4, 0, 0x34e07a), .38, 2.27, 0);
+  const seRed = seAdd(new THREE.CylinderGeometry(.065, .065, .14, 20), std(0xff4d5e, .4, 0, 0xff4d5e), .38, 2.42, 0);
+  const seC = document.createElement('canvas'); seC.width = 512; seC.height = 346; const sx = seC.getContext('2d');
+  const seTex = new THREE.CanvasTexture(seC); seTex.colorSpace = THREE.SRGBColorSpace; seTex.anisotropy = 4;
+  const seScr = seAdd(new THREE.PlaneGeometry(.92, .62), new THREE.MeshBasicMaterial({ map: seTex, toneMapped: false }), 0, 1.58, .292);
+  const seLight = new THREE.PointLight(C.ok, 2, 3.5, 2); seLight.position.set(0, 1.6, .9); SE.add(seLight);
+  const fitText = (t, maxW, px, wt) => { let f = px; do { sx.font = `${wt} ${f}px "Hanken Grotesk", system-ui, sans-serif`; f -= 2; } while (sx.measureText(t).width > maxW && f > 14); };
+  let seKey = '';
+  function seDraw(fault, on) {
+    const k = (fault ? 'f' : 'n') + (on ? 1 : 0); if (k === seKey) return; seKey = k;
+    const W = 512, H = 346; sx.fillStyle = fault ? '#1c0711' : '#061525'; sx.fillRect(0, 0, W, H);
+    sx.fillStyle = fault ? '#3d0d1b' : '#0d2340'; sx.fillRect(0, 0, W, 64);
+    sx.textBaseline = 'middle'; sx.fillStyle = '#cfe6ff'; fitText(T('Steuerung'), 380, 32, 600); sx.fillText(T('Steuerung'), 24, 33);
+    sx.beginPath(); sx.arc(W - 36, 32, 12, 0, 7); sx.fillStyle = fault ? (on ? '#ff4d5e' : '#5a1a24') : '#34e07a'; sx.fill();
+    if (!fault) {
+      sx.beginPath(); sx.arc(58, 168, 26, 0, 7); sx.fillStyle = '#34e07a'; sx.fill();
+      sx.fillStyle = '#34e07a'; fitText(T('In Betrieb'), 380, 58, 700); sx.fillText(T('In Betrieb'), 104, 170);
+      sx.fillStyle = 'rgba(62,224,210,.55)'; for (let i = 0; i < 14; i++) { const h = 18 + 30 * Math.abs(Math.sin(i * 1.7)); sx.fillRect(28 + i * 33, 300 - h, 18, h); }
+    } else {
+      sx.strokeStyle = on ? '#ff4d5e' : '#a8303f'; sx.lineWidth = 9; sx.lineJoin = 'round';
+      sx.beginPath(); sx.moveTo(70, 118); sx.lineTo(118, 202); sx.lineTo(22, 202); sx.closePath(); sx.stroke();
+      sx.fillStyle = sx.strokeStyle; sx.fillRect(66, 140, 8, 34); sx.fillRect(66, 182, 8, 9);
+      const F = T('Fehler').toUpperCase(); sx.fillStyle = on ? '#ff6b78' : '#ff4d5e'; fitText(F, 350, 72, 800); sx.fillText(F, 144, 160);
+      sx.fillStyle = '#ffd2d7'; fitText(T('Ursache unbekannt'), 456, 34, 500); sx.fillText(T('Ursache unbekannt'), 28, 268);
+      if (on) { sx.strokeStyle = '#ff4d5e'; sx.lineWidth = 10; sx.strokeRect(5, 5, W - 10, H - 10); }
+    }
+    seTex.needsUpdate = true;
+  }
+  seDraw(false, false);
+  { const c = new THREE.CatmullRomCurve3([V(.05, .04, .95), V(-.6, .04, .1), V(-1.3, .04, -.9), V(-1.8, .05, -1.6)]); G.add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, .035, 6, false), std(0x10151f, .7, .1))); }
   // ===== der unsichtbare Teil: Kabelnetz unter dem Hallenboden (aus Motiv C) =====
   const cableMats = [];
   loadModel('/assets/models/untergrund.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (!o.isMesh) return; o.material = o.material.clone(); if (/^Platte_/.test(o.name)) { o.material.transparent = true; o.material.opacity = .32; o.material.depthWrite = false; o.renderOrder = 2; } if (/^Erde_/.test(o.name)) { o.material.transparent = true; o.material.opacity = .1; o.material.color.multiplyScalar(.5); o.material.depthWrite = false; o.renderOrder = 2; } if (/^Netz_(Kabel|Abgang|Haupt)/.test(o.name)) cableMats.push(o.material); if (/Kanal$/.test(o.name)) { o.material.transparent = true; o.material.opacity = .18; o.material.depthWrite = false; } }); G.add(m); }).catch(() => {});
@@ -666,7 +707,7 @@ function stUnsichtbar(scene) {
   const hotL = new THREE.PointLight(C.alarm, 0, 7, 1.5); hotL.position.set(-1, -1, .2); G.add(hotL);
   const UN = 50, uGeo = new THREE.BufferGeometry(), uPos = new Float32Array(UN * 3); uGeo.setAttribute('position', new THREE.BufferAttribute(uPos, 3));
   const uSparks = new THREE.Points(uGeo, pointsMat(0xffe2a8, .09, 0)); G.add(uSparks); const uSeed = Array.from({ length: UN }, () => V(Math.random() - .5, Math.random() - .3, Math.random() - .5).normalize());
-  const climb = new THREE.CatmullRomCurve3([V(-1, -1.3, -1.05), V(-2.2, -1.25, -1.2), V(-2.2, -.8, -1.5), V(-2.2, .1, -1.6), V(-2.2, .6, -1.6)]);
+  const climb = new THREE.CatmullRomCurve3([V(-1, -1.3, -1.05), V(-.45, -1.25, .05), V(.05, -.95, .95), V(.2, -.15, 1.35), V(.25, .42, 1.55)]); // von der Fehlerstelle hinauf in die Steuereinheit
   const runner = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0xff7a59, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); runner.scale.setScalar(1.2); G.add(runner);
   const labU = label('Unsichtbar: Fehler im Kabel', { accent: '#ff4d5e', size: .75 }); labU.position.set(-.6, -2.5, -.6); G.add(labU);
   const labH = label('Oben läuft noch alles', { accent: '#34e07a', size: .9 }); labH.position.set(4, 4.2, 0); G.add(labH);
@@ -691,6 +732,9 @@ function stUnsichtbar(scene) {
       const sp = tau > FAULT - .1 && tau < FAULT + .9; sparks.material.opacity = sp ? (Math.random() > .3 ? 1 : .4) : 0;
       if (sp) { const u = ((tau - FAULT + .1) * 2.2) % 1; for (let i = 0; i < SN; i++) { const d = sSeed[i]; sPos.set([-12.5 + d.x * u * 1.6, 1.8 + d.y * u * 1.4 - u * u * 1.2, -6.35 + d.z * u * 1.2], i * 3); } sGeo.attributes.position.needsUpdate = true; }
       lab.material.opacity = sm(tau, FAULT + 1.6, FAULT + 2.2);
+      const seF = tau > FAULT + .05, seOn = seF && Math.floor(time * 2.6) % 2 === 0; seDraw(seF, seOn);
+      seGreen.material.emissiveIntensity = seF ? .08 : 1.6; seRed.material.emissiveIntensity = seF ? (seOn ? 3.2 : .35) : .08;
+      seBtn[2].material.emissiveIntensity = seF ? (seOn ? 2 : .4) : .5; seLight.color.setHex(seF ? C.alarm : C.ok); seLight.intensity = seF ? (seOn ? 6 : 2.5) : 2;
       // unter der Erde: der Fehler glüht schon lange, oben merkt es niemand
       ugFlows.forEach((f, i) => f.update(time + i * .3, .05, 1 - .7 * sm(tau, FAULT, FAULT + .6)));
       cableMats.forEach((m, i) => { m.emissiveIntensity = 1.3 * (.85 + .15 * Math.sin(time * 3 + i)); });

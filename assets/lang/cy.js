@@ -474,5 +474,17 @@ QRS_PACK({
     467: "Tri cham at grid sy’n gwirio’i hun",
     468: "Gosod",
     469: "Dewiswch lefel a dilynwch y cerrynt drwy osodiad nodweddiadol.",
+    470: "QRS yw eich trydanwr cyfrifol 24/7, eich dadansoddwr a’ch arbenigwr diogelwch gweithredol.",
+    471: "Golwg ar y system gyfan",
+    472: "Pam grid trydan deallus?",
+    473: "Mae llawer wedi newid dros y 30 mlynedd diwethaf. Mae dyfeisiau electronig yn y cartref, fel radio, teledu a pheiriant coffi, bellach yn fwy deallus na’r dosbarthiad trydan. Enghraifft well fyth yw cerbydau modern, sy’n rhoi pob gwybodaeth i ni am eu statws a’u cyfnodau gwasanaethu.",
+    474: "Mae’r grid trydan yn wynebu fwyfwy o adweithiau gan lwythi aflinol ac electroneg pŵer. Mae hyn wedi cynyddu potensial allyriadau ymyrraeth yn sylweddol ac yn cael effaith negyddol ar yr holl ystod o osodiadau.",
+    475: "Mae hyn i gyd yn digwydd ym myd haniaethol, anweledig ynni trydanol, mewn dimensiwn sydd wedi’i guddio rhagom.",
+    476: "Dim ond canlyniad terfynol y grymoedd sy’n arwain at golli cynhyrchiant costus a difrod a welwn. Mae disgwyl i aseswr, dadansoddwr neu arbenigwr EMC ei ddiagnosio a llunio atebion. Bob tro yr ehangir y gosodiad a phob tro y prynir offer cynhyrchu newydd.",
+    477: "Nid fel hyn mae cynaliadwyedd ac arbedion cost yn edrych.",
+    478: "Rheolaeth",
+    479: "Yn gweithio",
+    480: "Nam",
+    481: "Achos anhysbys",
   }
 });

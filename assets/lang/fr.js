@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Trois étapes vers un réseau qui se contrôle lui-même",
     468: "Installer",
     469: "Choisissez un niveau et suivez le courant à travers une installation typique.",
+    470: "QRS est votre électricien qualifié responsable 24h/24 et 7j/7, votre analyste et votre expert actif en sécurité.",
+    471: "Une vision globale du système",
+    472: "Pourquoi un réseau électrique intelligent ?",
+    473: "Beaucoup de choses ont changé au cours des 30 dernières années. Aujourd’hui, les appareils électroniques ménagers comme la radio, le téléviseur ou la machine à café sont plus intelligents que la distribution électrique. Les véhicules modernes en sont un exemple encore meilleur : ils nous transmettent toutes les informations sur leur état et leurs intervalles d’entretien.",
+    474: "Le réseau électrique subit de plus en plus les perturbations des charges non linéaires et de l’électronique de puissance. Cela a nettement accru le potentiel des émissions parasites et se répercute négativement sur l’ensemble des installations.",
+    475: "Tout cela se passe dans l’univers abstrait et invisible de l’énergie électrique, dans une dimension qui nous est cachée.",
+    476: "Nous ne voyons que le résultat final des forces qui entraînent des arrêts de production coûteux et des destructions. Un expert, un analyste ou un spécialiste CEM doit poser le diagnostic et élaborer des solutions. À chaque extension de l’installation et à chaque nouvel achat de machines de production.",
+    477: "La durabilité et les économies, c’est autre chose.",
+    478: "Commande",
+    479: "En service",
+    480: "Défaut",
+    481: "Cause inconnue",
   }
 });

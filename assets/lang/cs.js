@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Ve třech krocích k síti, která se kontroluje sama",
     468: "Připevnit",
     469: "Vyberte úroveň a sledujte proud typickým zařízením.",
+    470: "QRS je váš odpovědný elektrotechnik 24/7, váš analytik a aktivní odborník na bezpečnost.",
+    471: "Pohled na systém jako celek",
+    472: "K čemu inteligentní elektrická síť?",
+    473: "Za posledních 30 let se mnoho změnilo. Elektronické přístroje v domácnosti, jako rádio, televize nebo kávovar, jsou dnes inteligentnější než rozvod elektřiny. Ještě lepším příkladem jsou moderní vozidla, která nám sdělují veškeré informace o svém stavu a servisních intervalech.",
+    474: "Elektrická síť je stále více vystavena zpětným vlivům nelineárních spotřebičů a výkonové elektroniky. To výrazně zvýšilo potenciál rušivých emisí a negativně se to projevuje na celém spektru zařízení.",
+    475: "To vše se odehrává v abstraktním, neviditelném světě elektrické energie, v dimenzi, která je nám skrytá.",
+    476: "Vidíme jen konečný výsledek sil, které vedou k nákladným výpadkům výroby a ke zničení. Znalec, analytik nebo odborník na EMC to má diagnostikovat a vypracovat řešení. Při každém rozšíření instalace a každém nákupu nového výrobního zařízení.",
+    477: "Udržitelnost a úspory nákladů vypadají jinak.",
+    478: "Řízení",
+    479: "V provozu",
+    480: "Chyba",
+    481: "Příčina neznámá",
   }
 });

@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Trīs soļos līdz tīklam, kas pārbauda pats sevi",
     468: "Uzstādīt",
     469: "Izvēlieties līmeni un sekojiet strāvai cauri tipiskai iekārtai.",
+    470: "QRS ir jūsu atbildīgais elektrospeciālists 24/7, jūsu analītiķis un aktīvs drošības eksperts.",
+    471: "Skatījums uz sistēmu kopumā",
+    472: "Kāpēc vajadzīgs inteliģents elektrotīkls?",
+    473: "Pēdējo 30 gadu laikā ir ļoti daudz mainījies. Mājsaimniecības elektroniskās ierīces, piemēram, radio, televizors un kafijas automāts, mūsdienās ir inteliģentākas par elektroenerģijas sadali. Vēl labāks piemērs ir modernie transportlīdzekļi, kas mums sniedz visu informāciju par savu stāvokli un apkopes intervālu.",
+    474: "Elektrotīklu arvien vairāk ietekmē nelineāro patērētāju un jaudas elektronikas atgriezeniskā iedarbība. Tas ir ievērojami palielinājis traucējumu emisiju potenciālu un negatīvi ietekmē visu iekārtu spektru.",
+    475: "Tas viss notiek abstraktajā, neredzamajā elektroenerģijas pasaulē, mums apslēptā dimensijā.",
+    476: "Mēs redzam tikai to spēku gala rezultātu, kas noved pie dārgām ražošanas dīkstāvēm un bojājumiem. Ekspertam, analītiķim vai EMS speciālistam tas jādiagnosticē un jāizstrādā risinājumi. Pie katras instalācijas paplašināšanas un katras jaunu ražošanas iekārtu iegādes.",
+    477: "Ilgtspēja un izmaksu ietaupījums izskatās citādi.",
+    478: "Vadība",
+    479: "Darbojas",
+    480: "Kļūda",
+    481: "Cēlonis nezināms",
   }
 });

@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Három lépésben egy önmagát ellenőrző hálózatig",
     468: "Felszerelés",
     469: "Válasszon egy szintet, és kövesse az áramot egy tipikus rendszeren keresztül.",
+    470: "A QRS az Ön felelős villamos szakembere, elemzője és aktív biztonsági szakértője, a nap 24 órájában.",
+    471: "A rendszer egészének szemlélete",
+    472: "Mire jó egy intelligens villamos hálózat?",
+    473: "Az elmúlt 30 évben nagyon sok minden megváltozott. Ma már az otthoni elektronikus eszközök, például a rádió, a televízió és a kávéautomata intelligensebbek, mint az áramelosztás. Még jobb példa a modern járművek, amelyek minden információt közölnek velünk az állapotukról és a szervizintervallumról.",
+    474: "A villamos hálózatot egyre inkább érik a nemlineáris fogyasztók és a teljesítményelektronika visszahatásai. Ez jelentősen megnövelte a zavarkibocsátások potenciálját, és kedvezőtlenül hat a teljes berendezésállományra.",
+    475: "Mindez a villamos energia elvont, láthatatlan világában zajlik, egy előttünk rejtett dimenzióban.",
+    476: "Csak azoknak az erőknek a végeredményét látjuk, amelyek költséges termeléskiesésekhez és károsodáshoz vezetnek. Egy szakértőnek, elemzőnek vagy EMC-szakértőnek kell diagnosztizálnia és megoldásokat kidolgoznia. Minden egyes bővítésnél és minden új gyártóberendezés beszerzésénél.",
+    477: "A fenntarthatóság és a költségmegtakarítás másképp néz ki.",
+    478: "Vezérlés",
+    479: "Üzemel",
+    480: "Hiba",
+    481: "Ismeretlen ok",
   }
 });

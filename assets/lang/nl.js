@@ -473,5 +473,17 @@ QRS_PACK({
     467: "In drie stappen naar een net dat zichzelf controleert",
     468: "Aanbrengen",
     469: "Kies een niveau en volg de stroom door een typische installatie.",
+    470: "QRS is 24/7 uw verantwoordelijke elektrotechnisch vakkundige, uw analist en actieve veiligheidsexpert.",
+    471: "Het systeem als geheel bekeken",
+    472: "Waarom een intelligent stroomnet?",
+    473: "In de afgelopen 30 jaar is er veel veranderd. Elektronische apparaten in huis, zoals radio, televisie en koffieautomaat, zijn inmiddels intelligenter dan de stroomverdeling. Een nog beter voorbeeld zijn moderne voertuigen, die ons alle informatie over hun status en onderhoudsinterval doorgeven.",
+    474: "Het stroomnet krijgt steeds meer te maken met terugwerking van niet-lineaire verbruikers en vermogenselektronica. Dat heeft het potentieel van storende emissies duidelijk vergroot en heeft negatieve gevolgen voor het hele spectrum aan installaties.",
+    475: "Dit alles speelt zich af in de abstracte, onzichtbare wereld van de elektrische energie, in een voor ons verborgen dimensie.",
+    476: "We zien alleen het eindresultaat van de krachten die leiden tot kostbare productie-uitval en vernieling. Een expert, analist of EMC-specialist moet het diagnosticeren en oplossingen uitwerken. Bij elke uitbreiding van de installatie en bij elke nieuwe aanschaf van productie-installaties.",
+    477: "Duurzaamheid en kostenbesparing zien er anders uit.",
+    478: "Besturing",
+    479: "In bedrijf",
+    480: "Storing",
+    481: "Oorzaak onbekend",
   }
 });

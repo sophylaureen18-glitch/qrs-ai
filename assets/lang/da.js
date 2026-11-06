@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Tre trin til et elnet, der tjekker sig selv",
     468: "Monter",
     469: "Vælg et niveau, og følg strømmen gennem et typisk anlæg.",
+    470: "QRS er din ansvarlige elfagperson døgnet rundt, din analytiker og aktive sikkerhedsekspert.",
+    471: "Et blik på hele systemet",
+    472: "Hvorfor et intelligent elnet?",
+    473: "Der er sket meget de seneste 30 år. Elektroniske apparater i hjemmet som radio, fjernsyn og kaffemaskine er i dag mere intelligente end elfordelingen. Et endnu bedre eksempel er moderne køretøjer, der giver os al information om deres tilstand og serviceinterval.",
+    474: "Elnettet påvirkes i stigende grad af tilbagevirkninger fra ikke-lineære forbrugere og effektelektronik. Det har øget potentialet for støjemissioner markant og påvirker hele spektret af anlæg negativt.",
+    475: "Alt dette sker i den abstrakte, usynlige elektriske energiverden, i en dimension, der er skjult for os.",
+    476: "Vi ser kun slutresultatet af de kræfter, der fører til kostbare produktionsstop og ødelæggelser. En sagkyndig, analytiker eller EMC-ekspert skal stille diagnosen og udarbejde løsninger. Ved hver udvidelse af installationen og hver nyanskaffelse af produktionsanlæg.",
+    477: "Bæredygtighed og omkostningsbesparelser ser anderledes ud.",
+    478: "Styring",
+    479: "I drift",
+    480: "Fejl",
+    481: "Årsag ukendt",
   }
 });

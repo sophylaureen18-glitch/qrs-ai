@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Kolme sammuga võrguni, mis kontrollib ennast ise",
     468: "Paigaldamine",
     469: "Valige tasand ja järgige voolu läbi tüüpilise paigaldise.",
+    470: "QRS on teie vastutav elektrispetsialist 24/7, teie analüütik ja aktiivne ohutusekspert.",
+    471: "Süsteem tervikuna",
+    472: "Milleks intelligentne elektrivõrk?",
+    473: "Viimase 30 aasta jooksul on väga palju muutunud. Kodused elektroonikaseadmed, nagu raadio, teler ja kohviautomaat, on tänapäeval nutikamad kui elektrijaotus. Veel parem näide on kaasaegsed sõidukid, mis edastavad meile kogu teabe oma seisundi ja hooldusintervalli kohta.",
+    474: "Elektrivõrku mõjutavad üha enam mittelineaarsete tarbijate ja jõuelektroonika tagasimõjud. See on häirekiirguse potentsiaali märgatavalt suurendanud ja mõjub negatiivselt kogu seadmete spektrile.",
+    475: "Kõik see toimub elektrienergia abstraktses, nähtamatus maailmas, meie eest varjatud mõõtmes.",
+    476: "Me näeme ainult nende jõudude lõpptulemust, mis põhjustavad kulukaid tootmisseisakuid ja purunemisi. Ekspert, analüütik või EMC-spetsialist peab selle diagnoosima ja lahendused välja töötama. Iga paigaldise laiendamise ja iga uue tootmisseadme soetamise korral.",
+    477: "Jätkusuutlikkus ja kulude kokkuhoid näevad välja teisiti.",
+    478: "Juhtimine",
+    479: "Töös",
+    480: "Viga",
+    481: "Põhjus teadmata",
   }
 });

@@ -473,5 +473,17 @@ QRS_PACK({
     467: "U tri koraka do mreže koja sama sebe provjerava",
     468: "Postavljanje",
     469: "Odaberite razinu i pratite struju kroz tipično postrojenje.",
+    470: "QRS je vaš odgovorni elektrostručnjak 24/7, vaš analitičar i aktivni stručnjak za sigurnost.",
+    471: "Pogled na sustav kao cjelinu",
+    472: "Čemu služi inteligentna električna mreža?",
+    473: "U posljednjih 30 godina mnogo se toga promijenilo. Elektronički uređaji u kućanstvu, poput radija, televizora i aparata za kavu, danas su inteligentniji od razvoda struje. Još bolji primjer su moderna vozila, koja nam prenose sve informacije o svom stanju i servisnim intervalima.",
+    474: "Električna mreža sve je više izložena povratnim utjecajima nelinearnih trošila i energetske elektronike. To je znatno povećalo potencijal emisija smetnji i negativno utječe na cijeli spektar postrojenja.",
+    475: "Sve se to događa u apstraktnom, nevidljivom svijetu električne energije, u dimenziji koja nam je skrivena.",
+    476: "Vidimo samo krajnji rezultat sila koje dovode do skupih zastoja proizvodnje i uništenja. Vještak, analitičar ili stručnjak za EMC treba to dijagnosticirati i razraditi rješenja. Pri svakom proširenju instalacije i svakoj novoj nabavi proizvodnih postrojenja.",
+    477: "Održivost i ušteda troškova izgledaju drukčije.",
+    478: "Upravljanje",
+    479: "U radu",
+    480: "Greška",
+    481: "Uzrok nepoznat",
   }
 });

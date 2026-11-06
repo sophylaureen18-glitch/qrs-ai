@@ -474,5 +474,17 @@ QRS_PACK({
     467: "Ann an trì ceumannan gu lìonra a nì sgrùdadh air fhèin",
     468: "Stàladh",
     469: "Tagh ìre agus lean an sruth tro ionad àbhaisteach.",
+    470: "Is e QRS an dealanair cunntachail agad 24/7, an anailisiche agad agus an t-eòlaiche sàbhailteachd gnìomhach agad.",
+    471: "Sùil air an t-siostam gu lèir",
+    472: "Carson lìonra dealain tapaidh?",
+    473: "Tha mòran air atharrachadh thairis air na 30 bliadhna mu dheireadh. Tha uidheaman dealanach san taigh, leithid rèidio, telebhisean agus inneal cofaidh, nas tapaidhe a-nis na an sgaoileadh dealain. Eisimpleir nas fheàrr buileach is e carbadan an latha an-diugh, a bheir dhuinn a h-uile fiosrachadh mun staid aca agus mun ùine seirbheis.",
+    474: "Tha an lìonra dealain fo bhuaidh a bharrachd is a bharrachd aig luchdan neo-loidhneach agus dealanachd cumhachd. Tha sin air comas sgaoilidhean bhuairidh àrdachadh gu mòr agus tha droch bhuaidh aige air an raon ionadan air fad.",
+    475: "Tachraidh seo uile ann an saoghal eas-chruthach, do-fhaicsinneach an lùth dealain, ann an tomhas a tha falaichte oirnn.",
+    476: "Chan fhaic sinn ach toradh deireannach nam feachdan a bheir gu stadan cinneasachaidh daora agus milleadh. Feumaidh measadair, anailisiche no eòlaiche EMC a dhearbhadh agus fuasglaidhean obrachadh a-mach. Gach turas a thèid an t-ionad a leudachadh agus gach turas a thèid uidheam cinneasachaidh ùr a cheannach.",
+    477: "Chan ann mar sin a tha seasmhachd agus caomhnadh chosgaisean.",
+    478: "Smachd",
+    479: "Ag obair",
+    480: "Mearachd",
+    481: "Adhbhar neo-aithnichte",
   }
 });

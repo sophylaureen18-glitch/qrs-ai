@@ -474,5 +474,17 @@ QRS_PACK({
     467: "En tres passos cap a una xarxa que es revisa a si mateixa",
     468: "Instal·lar",
     469: "Trieu un nivell i seguiu el corrent per una instal·lació típica.",
+    470: "QRS és el vostre electricista qualificat responsable 24/7, el vostre analista i expert actiu en seguretat.",
+    471: "Una mirada al sistema en conjunt",
+    472: "Per a què una xarxa elèctrica intel·ligent?",
+    473: "En els darrers 30 anys han canviat moltes coses. Avui els aparells electrònics de la llar, com la ràdio, el televisor o la cafetera, són més intel·ligents que la distribució elèctrica. Un exemple encara millor són els vehicles moderns, que ens transmeten tota la informació sobre el seu estat i els intervals de manteniment.",
+    474: "La xarxa elèctrica està cada vegada més exposada a les pertorbacions de càrregues no lineals i de l’electrònica de potència. Això ha augmentat clarament el potencial de les emissions pertorbadores i afecta negativament tot el conjunt d’instal·lacions.",
+    475: "Tot això passa en el món abstracte i invisible de l’energia elèctrica, en una dimensió que ens és oculta.",
+    476: "Només veiem el resultat final de les forces que provoquen aturades de producció costoses i destrosses. Un perit, un analista o un expert en CEM ho ha de diagnosticar i elaborar solucions. En cada ampliació de la instal·lació i en cada nova adquisició d’equips de producció.",
+    477: "La sostenibilitat i l’estalvi de costos són una altra cosa.",
+    478: "Control",
+    479: "En funcionament",
+    480: "Error",
+    481: "Causa desconeguda",
   }
 });

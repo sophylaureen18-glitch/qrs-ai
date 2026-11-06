@@ -474,5 +474,17 @@ QRS_PACK({
     467: "Hiru urratsetan bere burua egiaztatzen duen sarera",
     468: "Instalatu",
     469: "Aukeratu maila bat eta jarraitu korronteari instalazio tipiko batean zehar.",
+    470: "QRS zure elektrikari arduraduna da 24/7, zure analista eta segurtasun-aditu aktiboa.",
+    471: "Sistema osoari begiratuz",
+    472: "Zertarako sare elektriko adimendun bat?",
+    473: "Azken 30 urteetan asko aldatu da. Etxeko gailu elektronikoak, hala nola irratia, telebista eta kafe-makina, gaur egun banaketa elektrikoa baino adimentsuagoak dira. Are adibide hobea dira ibilgailu modernoak, beren egoerari eta mantentze-tarteei buruzko informazio guztia ematen digutenak.",
+    474: "Sare elektrikoak gero eta gehiago jasaten ditu karga ez-linealen eta potentzia-elektronikaren ondorioak. Horrek nabarmen handitu du perturbazio-isurien potentziala, eta eragin txarra du instalazio guztietan.",
+    475: "Hori guztia energia elektrikoaren mundu abstraktu eta ikusezinean gertatzen da, guretzat ezkutuko dimentsio batean.",
+    476: "Produkzio-geldialdi garestiak eta hondamenak eragiten dituzten indarren azken emaitza baino ez dugu ikusten. Peritu, analista edo EMC aditu batek diagnostikatu eta irtenbideak landu behar ditu. Instalazioa handitzen den bakoitzean eta produkzio-ekipo berriak erosten diren bakoitzean.",
+    477: "Iraunkortasuna eta kostu-aurrezpena bestelakoak dira.",
+    478: "Kontrola",
+    479: "Martxan",
+    480: "Akatsa",
+    481: "Kausa ezezaguna",
   }
 });

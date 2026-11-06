@@ -4,8 +4,12 @@
    Danach: ein Wisch = ruhige Überleitung zur nächsten Station. Die Leiste rechts springt direkt.
    Ohne WebGL oder bei „Bewegung reduzieren“: 2D-Puls auf der Startseite, Stationen als Text. */
 const ST = [
-  { id: 'einleitung', n: '00', rail: 'Einleitung', title: 'Hinein in den Strom', line: 'Jedes Gerät hinterlässt im Strom seine eigene Signatur, wie einen Herzschlag.', sub: 'QRS hört diesen Puls rund um die Uhr ab und merkt, wenn etwas aus dem Takt gerät. Kommen Sie mit: Ein Wisch bringt Sie zur nächsten Station.' },
-  { id: 'unsichtbar', n: '01', title: 'Unsichtbar', line: 'Heute sieht man erst das Ergebnis: den Ausfall.', sub: 'Störungen im Stromnetz bleiben verborgen, bis eine Maschine stockt oder ein ganzer Bereich dunkel wird.' },
+  { id: 'einleitung', n: '00', rail: 'Einleitung', long: true, title: 'Die Betrachtung des ganzheitlichen Systems', line: 'Wozu ein intelligentes Stromnetz?', sub: [
+    'Es hat sich in den letzten 30 Jahren sehr viel verändert. Mittlerweile sind elektronische Geräte im Haushalt wie Radio, Fernseher und Kaffeeautomat intelligenter als die Stromverteilung. Ein noch besseres Beispiel sind moderne Kraftfahrzeuge, die uns jegliche Information zum Fahrzeugstatus und Wartungsintervall übermitteln.',
+    'Das Stromnetz unterliegt zunehmend den Rückwirkungen von nichtlinearen Verbrauchern und Leistungselektronik. Das hat die Potenz von Störemissionen deutlich angehoben und wirkt sich negativ auf das gesamte Anlagenspektrum aus.'] },
+  { id: 'unsichtbar', n: '01', long: true, title: 'Unsichtbar', line: 'All dies geschieht in der abstrakten, unsichtbaren elektrischen Energetik, in einer für uns verborgenen Dimension.', sub: [
+    'Wir sehen nur das Endresultat der Kräfte, die zu kostenintensiven Produktionsausfällen und Zerstörung führen. Ein Gutachter, Analytiker oder EMV-Experte soll es diagnostizieren und Lösungen ausarbeiten. Bei jedem Installationsausbau und jeder Neuanschaffung von Produktionsanlagen.',
+    'Nachhaltigkeit und Kosteneinsparung sehen anders aus.'] },
   { id: 'quelle', n: '02', title: 'Die Quelle', line: 'Ab der Energiequelle hört QRS mit.', sub: 'Ein Sensor legt sich um die Leitung und erfasst, was ins Netz fließt.' },
   { id: 'nervensystem', n: '03', title: 'Das Nervensystem', line: 'Bis zu <b class="rs-count">0</b> Messwerte, wie ein Nervensystem für Ihren Strom.', sub: 'Von der Hauptverteilung bis zum einzelnen Stromkreis.' },
   { id: 'footprint', n: '04', title: 'Footprint', line: 'QRS lernt, wie Ihre Anlage im gesunden Zustand aussieht.', sub: 'Jedes Gerät hat seine eigene elektrische Signatur. Sie wird als Fußabdruck gespeichert.' },
@@ -59,8 +63,9 @@ function init() {
   /* ---------- Text ---------- */
   function html(i) {
     const s = ST[i];
-    return `<div class="rs-card">
-      <span class="rs-n">${s.n}</span><h2>${s.title}</h2><p class="rs-line">${s.line}</p>${s.sub ? `<p class="rs-sub">${s.sub}</p>` : ''}
+    const subs = s.sub ? [].concat(s.sub).map(t => `<p class="rs-sub">${t}</p>`).join('') : '';
+    return `<div class="rs-card${s.long ? ' rs-long' : ''}">
+      <span class="rs-n">${s.n}</span><h2>${s.title}</h2><p class="rs-line">${s.line}</p>${subs}
       ${s.cards ? `<div class="rs-alerts">${s.cards.map(c => `<div class="rs-alert rs-${c.lv}"><i></i><div><strong>${c.dev}</strong><span>${c.msg}</span></div></div>`).join('')}</div>` : ''}
       ${s.timeline ? `<ol class="rs-time"><li><b>Vergangenheit</b><span>aufgezeichnet</span></li><li class="now"><b>Gegenwart</b><span>live</span></li><li><b>Zukunft</b><span>vorhergesagt</span></li></ol>` : ''}
       ${s.final ? `<p class="rs-claim">Make your grid smart<i class="rs-dot" aria-hidden="true"></i></p><div class="cta-row"><a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a><a class="btn ghost" href="/leitstand">Leitstand ansehen</a></div>` : ''}

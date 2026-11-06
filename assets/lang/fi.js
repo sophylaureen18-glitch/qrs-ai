@@ -473,5 +473,17 @@ QRS_PACK({
     467: "Kolmessa vaiheessa sähköverkkoon, joka tarkastaa itse itsensä",
     468: "Asenna",
     469: "Valitse taso ja seuraa virtaa tyypillisen laitteiston läpi.",
+    470: "QRS on vastaava sähköalan ammattilaisesi 24/7, analyytikkosi ja aktiivinen turvallisuusasiantuntijasi.",
+    471: "Järjestelmä kokonaisuutena",
+    472: "Miksi älykäs sähköverkko?",
+    473: "Viimeisten 30 vuoden aikana on muuttunut paljon. Kodin elektroniset laitteet, kuten radio, televisio ja kahviautomaatti, ovat nykyään älykkäämpiä kuin sähkönjakelu. Vielä parempi esimerkki ovat nykyaikaiset ajoneuvot, jotka kertovat meille kaiken tilastaan ja huoltovälistään.",
+    474: "Sähköverkkoon kohdistuu yhä enemmän epälineaaristen kuormien ja tehoelektroniikan takaisinvaikutuksia. Se on lisännyt häiriöpäästöjen potentiaalia selvästi ja vaikuttaa kielteisesti koko laitteistokirjoon.",
+    475: "Kaikki tämä tapahtuu sähköenergian abstraktissa, näkymättömässä maailmassa, meiltä piilossa olevassa ulottuvuudessa.",
+    476: "Näemme vain niiden voimien lopputuloksen, jotka johtavat kalliisiin tuotantokatkoksiin ja tuhoon. Arvioijan, analyytikon tai EMC-asiantuntijan pitäisi diagnosoida se ja kehittää ratkaisuja. Jokaisen asennuksen laajennuksen ja jokaisen uuden tuotantolaitteen hankinnan yhteydessä.",
+    477: "Kestävyys ja kustannussäästöt näyttävät toisenlaisilta.",
+    478: "Ohjaus",
+    479: "Käynnissä",
+    480: "Vika",
+    481: "Syy tuntematon",
   }
 });
