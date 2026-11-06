@@ -8,9 +8,9 @@ import importlib, qrs_lib; importlib.reload(qrs_lib)
 from qrs_lib import *
 
 coll = new_collection("QRS_Trasse")
-mat("T_Braun", 0x7a4630, .45, .05, coat=.35)
-mat("T_Schwarz", 0x22252c, .45, .05, coat=.35)
-mat("T_Grau", 0x7a8290, .45, .05, coat=.35)
+mat("T_Braun", 0x96583a, .45, .05, coat=.4)
+mat("T_Schwarz", 0x2e333d, .4, .05, coat=.6)
+mat("T_Grau", 0x737c8c, .45, .05, coat=.4)
 mat("T_Rot", 0x6a1f22, .45, .05, coat=.35)
 mat("T_Blau", 0x23477c, .45, .05, coat=.35)
 mat("T_Pritsche", 0x3c4759, .45, .7)
@@ -36,12 +36,12 @@ def pritsche(z, y, w, legs=True):
             for dz in (-w / 2, w / 2): p.beam((XA + .5 + i, 0, z + dz), (XA + .5 + i, y - .02, z + dz), .08)
 
 # zweite Pritsche: drei Phasen nebeneinander
-Z2, Y2 = -3.3, 2.45
+Z2, Y2 = -4.2, .95
 pritsche(Z2, Y2 - .5, 3.8)
 for k, (m, dz) in enumerate((("T_Braun", -1.2), ("T_Schwarz", 0.0), ("T_Grau", 1.2))):
     K.bt("Phase_" + m, m, smooth=True).cyl((XM, Y2 + .55, Z2 + dz), .52, .52, XL, 48, 'x')
-    for qx in (7.0, 19.0):
-        K.single(f"QRS_{k}_{int(qx)}", "T_QRS", lambda b, dz=dz, qx=qx: b.torus((qx, Y2 + .55, Z2 + dz), .56, .07, 'x', 48, 10))
+    for qx in (1.5, 7.0, 13.0, 19.0):
+        K.single(f"QRS_{k}_{int(qx)}", "T_QRS", lambda b, dz=dz, qx=qx: [b.torus((qx + o, Y2 + .55, Z2 + dz), .6, .07, 'x', 48, 10) for o in (-.18, .18)])
         K.bt("Klemme", "T_Gehaeuse", bevel=.02).box((qx, Y2 + 1.18, Z2 + dz), (.5, .2, .4))
 # dritte Pritsche höher, mit dünneren Kabeln (Steuerleitungen, rot/blau/schwarz)
 Z3, Y3 = -6.8, 4.9

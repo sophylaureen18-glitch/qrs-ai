@@ -1,7 +1,7 @@
 # QRS.AI – Station 02 „Die Quelle“, Teil 1 (Nacht, Hochspannung): Landschaft rund um Masten und Kabelendverschluss.
 # Szenen-Koordinaten wie mast.py: Mastreihe von (8.3, 0, 25) über (0, 0, -14) nach (-8.3, 0, -53), Kabelendverschluss bei (6, 0, -10.5),
 # Hauptkabel am Boden bis zur Netzstation bei (-13.2, 0, 6.5).
-# Dazu: Windpark als Energiequelle (Rotoren „Wind_<i>_Rotor“, Warnlichter „Wind_<i>_Licht“), Umspannwerk mit Transformatoren,
+# Dazu: Umspannwerk mit Transformatoren (die Energiequelle selbst, das Kraftwerk, steht in kraftwerk.py),
 # Solarpark, Dorf mit erleuchteten Fenstern hinter der Netzstation, Bäume, eingezäunter Platz am Kabelendverschluss (vorne offen).
 import math, sys
 sys.path.insert(0, '/tmp/blender')
@@ -141,22 +141,4 @@ for i, (x, z) in enumerate(TREES):
     for k in range(3): nd.cyl((x, h * (.3 + k * .22), z), 1.4 - k * .38, .25 - k * .05, h * .38, 10, 'y')
 L.finish()
 
-# ---------- Windpark (Energiequelle) ----------
-WIND = [(40.0, -44.0), (55.0, -24.0), (26.0, -62.0), (-34.0, -56.0), (-52.0, -34.0), (62.0, -2.0), (-46.0, -6.0)]
-for i, (x, z) in enumerate(WIND):
-    W = Kit(coll, f"Wind_{i}", f"W{i}_")          # Rotor zeigt zur Szene (nach +Z)
-    place_root(W.root, x, 0, z, 0)
-    W.bt("Turm", "L_Weiss", smooth=True).cyl((0, 14, 0), .9, 1.6, 28, 24, 'y')
-    W.bt("Gondel", "L_Weiss", bevel=.08).box((0, 28.6, -.6), (1.8, 1.8, 4.6))
-    W.single("Licht", "L_Rot", lambda b: b.box((0, 29.6, -1.8), (.4, .3, .4)))
-    W.finish()
-    R = Kit(coll, f"Wind_{i}_Rotor", f"W{i}R_"); R.root.parent = W.root; place_root(R.root, 0, 28.6, 1.9)
-    R.bt("Nabe", "L_Weiss", smooth=True).cyl((0, 0, 0), .55, .75, 1.4, 20, 'z')
-    for k in range(3):
-        an = k * 2 * math.pi / 3
-        bl = R.bt("Blatt", "L_Weiss", smooth=True)
-        # Blatt als flaches, sich verjüngendes Prisma entlang der Blattachse
-        poly = [(-.5, .7), (.6, .7), (.3, 13.2), (-.1, 13.2)]
-        rp = [(px * math.cos(an) - py * math.sin(an), px * math.sin(an) + py * math.cos(an)) for px, py in poly]
-        bl.prism(rp, -.1, .1)
-    R.finish()
+# (Windpark ersetzt durch das Kraftwerk in kraftwerk.py)

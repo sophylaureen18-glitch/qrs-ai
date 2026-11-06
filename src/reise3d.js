@@ -542,18 +542,29 @@ function stQuelle(scene) {
   const MAIN = new THREE.CatmullRomCurve3([V(EX, .32, EZ + 1.2), V(5.6, .32, -6), V(4.2, .34, -2), V(2.4, .34, 1.4), V(0, .34, 3.6), V(-3, .34, 5), V(-8, .34, 6.2), V(-11.2, .34, 6.5)]);
   const mainFlow = flow(MAIN, 16, C.core, .26, WA);
   loadModel('/assets/models/mast.glb').then(sc => { const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; }); holders.forEach(h => h.add(tpl.Mast.clone(true))); WA.add(tpl.Anlage.clone(true)); }).catch(() => {});
-  // Landschaft (Blender-Modell quelle_land.glb): Windpark als Energiequelle, Umspannwerk, Solarpark, Dorf am Ende des Hauptkabels, Bäume.
-  // Die Windräder stehen weit weg: ohne Nebel, dafür dunkler, damit sie als Silhouetten mit roten Warnlichtern sichtbar bleiben.
-  const LAND = { rot: [], red: [] };
+  // Landschaft (Blender-Modell quelle_land.glb): Umspannwerk, Solarpark, Dorf am Ende des Hauptkabels, Bäume.
+  // Dahinter die Energiequelle (kraftwerk.glb): Kühltürme mit Dampf und Kraftwerk mit Schornstein. Es steht weit weg:
+  // ohne Nebel, dafür als dunkle Silhouette vor dem Abendhimmel, mit erleuchteten Fenstern und rotem Warnlicht.
+  const LAND = { red: [] };
   later(() => loadModel('/assets/models/quelle_land.glb').then(sc => {
     const m = sc.clone(true), seen = new Set(); WA.add(m);
-    m.traverse(o => {
-      if (!o.isMesh) { if (/^Wind_\d+_Rotor$/.test(o.name)) LAND.rot.push(o); return; }
-      let far = false; for (let q = o.parent; q; q = q.parent) if (/^Wind_\d+$/.test(q.name)) far = true;
-      if (far) { o.material = o.material.clone(); o.material.fog = false; o.material.color.setHex(0x16233a); o.material.envMapIntensity = .15; if (/Licht/.test(o.name)) LAND.red.push(o); else o.material.emissiveIntensity = 0; }
-      else if (!seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(.7); o.material.envMapIntensity = .3; }
-    });
+    m.traverse(o => { if (o.isMesh && !seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(.7); o.material.envMapIntensity = .3; } });
   }).catch(() => {}));
+  later(() => loadModel('/assets/models/kraftwerk.glb').then(sc => {
+    const m = sc.clone(true); m.scale.setScalar(.6); m.position.set(29.8, 0, -57.8); WA.add(m);
+    m.traverse(o => { if (!o.isMesh) return; o.material = o.material.clone(); o.material.fog = false; o.material.envMapIntensity = .12;
+      if (/Licht/.test(o.name)) LAND.red.push(o); else if (/Fenster/.test(o.material.name)) o.material.emissiveIntensity = 1.1; else o.material.color.setHex(/Rot/.test(o.material.name) ? 0x3a1a22 : 0x1b2438); });
+  }).catch(() => {}));
+  // Dampf aus den Kühltürmen: große, weiche Schwaden steigen auf und ziehen mit dem Wind nach rechts
+  const steam = [[55, 20.8, -95], [69.4, 20.8, -87.8]].map(([x, y, z]) => { const n = 26, pos = new Float32Array(n * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc9bfd6, size: 10, map: DOT, transparent: true, opacity: .22, depthWrite: false, fog: false })); WA.add(pts);
+    const seed = Array.from({ length: n }, () => [Math.random(), Math.random() * 2 - 1, Math.random() * 2 - 1]);
+    return t => { for (let i = 0; i < n; i++) { const q = seed[i], u = (q[0] + t * .035) % 1; pos[i * 3] = x + q[1] * 1.6 + u * 11; pos[i * 3 + 1] = y + u * 17; pos[i * 3 + 2] = z + q[2] * 1.6 + u * 2; } g.attributes.position.needsUpdate = true; }; });
+  // Abendhimmel: heller Streifen am Horizont (hinter dem Kraftwerk am wärmsten), darüber tiefes Blau
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vD; void main(){ float h = vD.y; vec3 top = vec3(.02, .04, .1), mid = vec3(.16, .1, .26), hor = vec3(.95, .45, .26); float sun = pow(max(0.0, dot(normalize(vec3(vD.x, 0.0, vD.z)), normalize(vec3(.62, 0.0, -.78)))), 6.0); vec3 hc = mix(vec3(.55, .25, .35), hor, .35 + .65 * sun); vec3 c = mix(hc, mid, smoothstep(-.02, .14, h)); c = mix(c, top, smoothstep(.12, .55, h)); c *= smoothstep(-.12, -.01, h) * .9 + .1; gl_FragColor = vec4(c, 1.0); }' }));
+  sky.renderOrder = -10; sky.frustumCulled = false; WA.add(sky);
   [[11.6, 7.1, -19.5], [30.4, 7.1, -19.5], [11.6, 7.1, -34.5]].forEach(p => { const d = glowDot(0xffd9a0, 3.2, .5); d.position.set(...p); WA.add(d); });
   [-36, -30, -24, -18, -12].forEach(x => { const d = glowDot(0xffd9a0, 2.4, .45); d.position.set(x, 4.25, 1.45); WA.add(d); });
   const arcN = 12, arcGeo = new THREE.BufferGeometry(), arcPos = new Float32Array(arcN * 3); arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
@@ -573,10 +584,11 @@ function stQuelle(scene) {
   later(() => loadModel('/assets/models/kabeltrasse.glb').then(sc => {
     const m = sc.clone(true), seen = new Set(); WB.add(m);
     m.traverse(o => { if (!o.isMesh) return;
-      if (!seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(.7); o.material.envMapIntensity = .22; }
+      if (!seen.has(o.material)) { seen.add(o.material); const ph = /T_(Braun|Schwarz|Grau)/.test(o.material.name); o.material.color.multiplyScalar(ph ? 1 : .7); o.material.envMapIntensity = ph ? .6 : .22; }
       if (/QRS/.test(o.name)) { o.material = o.material.clone(); TR.qrs.push(o); } else if (/LED/.test(o.name)) { o.material = o.material.clone(); TR.led.push(o); } });
   }).catch(() => {}));
   for (let i = 0; i < 8; i++) { const d = glowDot(i % 3 === 1 ? 0xffd9a0 : 0xcfe6ff, 4.5, .22); d.position.set(-13 + i * 6, 6.2, -8.7); WB.add(d); }
+  ['L1', 'L2', 'L3'].forEach((t, i) => { const l = label(t, { size: .75, accent: ['#d08a5a', '#8a93a3', '#c9d1dc'][i] }); l.position.set(8.6, 2.35, -5.4 + i * 1.2); l.material.opacity = .9; WB.add(l); });
   const NMD = 140, mdPos = new Float32Array(NMD * 3), mdS = Array.from({ length: NMD }, () => [Math.random() * 16 - 2, Math.random() * 4.5, Math.random() * 9 - 6, .05 + Math.random() * .12]);
   const mdGeo = new THREE.BufferGeometry(); mdGeo.setAttribute('position', new THREE.BufferAttribute(mdPos, 3)); const mdust = new THREE.Points(mdGeo, pointsMat(0xcfe6ff, .05, .45)); WB.add(mdust);
   const RN = 9, rings = Array.from({ length: RN }, () => { const r = new THREE.Mesh(new THREE.TorusGeometry(.8, .022, 8, 80), glowMat(C.teal, 0)); r.rotation.y = Math.PI / 2; WB.add(r); return r; });
@@ -593,7 +605,7 @@ function stQuelle(scene) {
       // Licht-Rausch beim Eintauchen ins Kabel (Streifen + heller Schleier verdecken den Wechsel)
       out.warp = 0; out.fov = 0; out.veil = Math.max(0, 1 - Math.abs(tau - DIVE) / .4) * .5; // sanfte Überblendung von Kabel zu Kabel
       if (!inB) {
-        LAND.rot.forEach((r, i) => { r.rotation.z = time * (.55 + i * .04) + i; }); const blink = (time % 1.6) < .5 ? 4 : .25; LAND.red.forEach(o => { o.material.emissiveIntensity = blink; });
+        const blink = (time % 1.6) < .5 ? 4 : .25; LAND.red.forEach(o => { o.material.emissiveIntensity = blink; }); steam.forEach(f => f(time));
         pulses.forEach((p, i) => p.update(time + i * .37, .1, 1)); downs.forEach((d, i) => d.f.update(time + i * .5, .22, 1)); mainFlow.update(time, .08, sm(tau, 1, 2));
         lines.forEach((m, i) => { m.material.opacity = .33 + .12 * Math.sin(time * 2 + i); });
         const ak = Math.floor(time / 1.8), af = (time / 1.8) % 1;
@@ -838,20 +850,56 @@ function stNerven(scene) {
   // zwölf Stromkreise mit Geräten; Pulse laufen durch die Kabelkanäle wie Reize durch die Nervenbahnen
   const AN = { qrs: [], led: [], rad: [], st: [] }, NAZ = [0, 1, 2, 3].map(k => k * Math.PI / 2 + .4), PR = (r, a, y = .1) => V(r * Math.cos(a), y, r * Math.sin(a));
   const chan = []; NAZ.forEach((az, k) => { chan.push(flow(new THREE.CatmullRomCurve3([PR(2.95, az), PR(4.75, az)]), 3, C.cyan, .22, T)); for (let j = 0; j < 3; j++) chan.push(flow(new THREE.CatmullRomCurve3([PR(5.95, az), PR(8.35, az + (j - 1) * .45)]), 3, C.lav, .2, T)); });
+  // gläsernes Gebäude (Blender-Modell glashaus.glb): drei Geschosse mit rundem Atrium, durch das das Netz wächst
+  // Es erscheint erst, wenn die Kamera aus dem Netz herausgefahren ist, damit am Anfang nichts vor dem Text liegt.
+  const GH = { scr: [], mats: [], m: null };
+  later(() => loadModel('/assets/models/glashaus.glb').then(sc => {
+    const m = sc.clone(true), seen = new Set(); T.add(m); GH.m = m; m.visible = false;
+    m.traverse(o => { if (!o.isMesh) return; const n = o.material.name || '';
+      if (/Schirm_/.test(o.name)) { o.material = o.material.clone(); GH.scr.push(o); }
+      if (seen.has(o.material)) { if (/G_Glas|G_Fassade/.test(n)) o.renderOrder = 2; return; } seen.add(o.material);
+      const glass = n === 'G_Glas' || n === 'G_Fassade', base = n === 'G_Glas' ? .13 : n === 'G_Fassade' ? .045 : 1;
+      if (glass) { Object.assign(o.material, { depthWrite: false, side: THREE.DoubleSide }); o.renderOrder = 2; } else { o.material.color.multiplyScalar(.75); o.material.envMapIntensity = .3; }
+      o.material.transparent = true; o.material.opacity = 0; GH.mats.push([o.material, base]); });
+  }).catch(() => {}));
+  // Reize sichtbar: feuert eine kleine Zelle, läuft ein Lichtfaden zu ihrem Gerät darunter und das Gerät leuchtet auf
+  const reiz = N.somas.slice(5).map((so, q) => { const k = Math.floor(q / 3), j = q % 3, a = NAZ[k] + (j - 1) * .45, D = V(Math.cos(a) * 9.3, 1.9, Math.sin(a) * 9.3);
+    const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(so.S.clone(), D), 8, .035, 5, false), glowMat(0xffd2ec, 0)); T.add(line);
+    const dot = glowDot(0xffd2ec, .9, 0); T.add(dot); const hit = glowDot(C.ok, 2.4, 0); hit.position.copy(D); T.add(hit);
+    return { S: so.S, D, line, dot, hit, ph: (5 + q) * .37, k, j }; });
+  const fire = (t, ph) => Math.pow(Math.max(0, Math.sin((t * .8 + ph) * Math.PI)), 12);
   later(() => loadModel('/assets/models/verteilung.glb').then(sc => {
     const m = sc.clone(true), seen = new Set(); T.add(m);
     m.traverse(o => {
       if (o.isMesh && !seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(.75); o.material.envMapIntensity = .35; }
       if (o.isMesh && /QRS/.test(o.name)) { o.material = o.material.clone(); AN.qrs.push(o); }
       else if (o.isMesh && /LED/.test(o.name)) { o.material = o.material.clone(); AN.led.push(o); }
-      else if (o.isMesh && /Status_/.test(o.name)) { o.material = o.material.clone(); AN.st.push(o); }
+      else if (o.isMesh && /Status_/.test(o.name)) { o.material = o.material.clone(); AN.st.push(o); const mm = o.name.match(/Status_(\d)_(\d)/); if (mm) { const r = reiz.find(q => q.k === +mm[1] && q.j === +mm[2]); if (r) r.st = o; } }
       if (/_Rad$/.test(o.name)) AN.rad.push(o);
     });
   }).catch(() => {}));
-  // ringsum: Messwerte als Balken-Skala (bis zu 5.000 Werte), dazu feiner Messstaub, der langsam aufsteigt
-  const NB = 200, bars = new THREE.InstancedMesh(new THREE.BoxGeometry(.09, 1, .09).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: C.teal, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }), NB);
-  bars.frustumCulled = false; G.add(bars); const bm = new THREE.Matrix4(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), bp = new THREE.Vector3(), bc = new THREE.Color();
-  for (let i = 0; i < NB; i++) bars.setColorAt(i, bc.setHex(i % 7 === 0 ? C.lav : C.teal));
+  // ringsum: ein Band mit echten Messwerten (Spannung, Strom, Frequenz, Leistung …), das sich langsam dreht und laufend neue Werte zeigt;
+  // Zahlen im Format der gewählten Sprache. Dazu feiner Messstaub, der langsam aufsteigt.
+  const VAL = { c: document.createElement('canvas'), last: -1, lang: '' }; VAL.c.width = 4096; VAL.c.height = 112;
+  const valTex = new THREE.CanvasTexture(VAL.c); valTex.wrapS = THREE.RepeatWrapping; valTex.repeat.x = 3; valTex.colorSpace = THREE.SRGBColorSpace; valTex.anisotropy = 4;
+  const valRing = new THREE.Mesh(new THREE.CylinderGeometry(13.6, 13.6, .8, 160, 1, true), new THREE.MeshBasicMaterial({ map: valTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  valRing.position.y = .62; G.add(valRing);
+  [.2, 1.05].forEach(y => { const r = new THREE.Mesh(new THREE.TorusGeometry(13.6, .025, 6, 160), glowMat(C.teal, .35)); r.rotation.x = Math.PI / 2; r.position.y = y; G.add(r); });
+  const VTYPES = [['V', 230, 1.6, 1], ['A', 16, 5, 1], ['Hz', 50, .04, 2], ['kW', 3.8, 1.5, 1], ['cos φ', .97, .02, 2], ['mA', 12, 8, 0], ['°C', 38, 4, 1], ['kWh', 1284, 60, 0], ['V', 400, 2.5, 1], ['THD %', 2.1, .6, 1], ['A', 63, 9, 1], ['kVA', 412, 30, 0], ['Hz', 50, .03, 2], ['mA', 4, 3, 1]];
+  function drawVals(time) {
+    const x = VAL.c.getContext('2d'), W = VAL.c.width, H = VAL.c.height, n = VTYPES.length, sw = W / n, lang = document.documentElement.lang || 'de';
+    x.clearRect(0, 0, W, H); x.textBaseline = 'middle'; x.textAlign = 'center';
+    VTYPES.forEach(([u, base, sp, d], i) => {
+      const v = base + sp * (Math.sin(time * .9 + i * 1.7) * .6 + Math.sin(time * 2.3 + i * .7) * .4);
+      let num; try { num = new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); } catch (e) { num = v.toFixed(d); }
+      const cx = sw * (i + .5); x.font = '700 58px "Hanken Grotesk", system-ui, sans-serif'; const tw = x.measureText(num).width; x.font = '600 40px "Hanken Grotesk", system-ui, sans-serif'; const uw = x.measureText(u).width;
+      const x0 = cx - (tw + 12 + uw) / 2; x.textAlign = 'left';
+      x.font = '700 58px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = i % 4 === 3 ? '#b9a8ff' : '#8ff5ec'; x.fillText(num, x0, H / 2 + 2);
+      x.font = '600 40px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#6f86a8'; x.fillText(u, x0 + tw + 12, H / 2 + 6);
+      x.fillStyle = 'rgba(62,224,210,.55)'; x.fillRect(sw * i, H / 2 - 22, 3, 44);
+    });
+    valTex.needsUpdate = true;
+  }
   const NDUST = 260, dPos = new Float32Array(NDUST * 3), dSeed = []; for (let i = 0; i < NDUST; i++) { const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 20; dSeed.push([a, r, Math.random() * 14, .15 + Math.random() * .35]); }
   const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3)); const dust = new THREE.Points(dGeo, pointsMat(0xb9c8ff, .16, .55)); G.add(dust);
   let cam = null; const _v = new THREE.Vector3();
@@ -868,10 +916,12 @@ function stNerven(scene) {
       const on = sm(tau, .4, 2); chan.forEach((c, i) => c.update(time + i * .23, .35, on));
       const bt = qrsBeat(time); AN.qrs.forEach(o => { o.material.emissiveIntensity = 1.2 + 2.4 * bt; });
       AN.led.forEach((o, i) => { o.material.emissiveIntensity = i % 3 === 0 ? (Math.sin(time * 3 + i) > 0 ? 2.4 : .6) : 2 + .4 * Math.sin(time * 2 + i); });
-      AN.st.forEach((o, i) => { o.material.emissiveIntensity = .7 + 1.1 * Math.pow(Math.max(0, Math.sin(time * 1.6 - i * .52)), 4); });
+      reiz.forEach(r => { const x = (time * .8 + r.ph) % 2, f = fire(time, r.ph), u = clamp((x - .5) * 2.2, 0, 1), fd = fire(time - .55, r.ph);
+        r.line.material.opacity = .4 * Math.max(f, fd) * on; r.dot.position.copy(r.S).lerp(r.D, u); r.dot.material.opacity = (u > 0 && u < 1 ? .95 : 0) * on; r.hit.material.opacity = .9 * fd * on; if (r.st) r.st.material.emissiveIntensity = .7 + 3.2 * fd; });
+      const gk = sm(tau, 2.4, 4.6); if (GH.m) { GH.m.visible = gk > .01; GH.mats.forEach(([mt, b]) => { mt.opacity = b * gk; }); }
+      GH.scr.forEach((o, i) => { o.material.emissiveIntensity = (1.2 + .3 * Math.sin(time * 4 + i * 2.3)) * gk; });
       AN.rad.forEach((r, i) => { r.rotation.z = -time * (5 + i); });
-      bq.identity(); for (let i = 0; i < NB; i++) { const a = i / NB * Math.PI * 2 + time * .02, h = (.25 + 1.6 * Math.pow(Math.abs(Math.sin(i * .37 + time * 1.7) * Math.sin(i * .11 - time * .9)), 1.5)) * on; bp.set(Math.cos(a) * 13.6, 0, Math.sin(a) * 13.6); bs.set(1, Math.max(.01, h), 1); bm.compose(bp, bq, bs); bars.setMatrixAt(i, bm); }
-      bars.instanceMatrix.needsUpdate = true;
+      const vk = Math.floor(time * 1.4); if (vk !== VAL.last) { VAL.last = vk; drawVals(time); } valRing.rotation.y = -time * .025; valRing.material.opacity = on;
       dSeed.forEach(([a, r, y0, sp], i) => { const y = (y0 + time * sp) % 14, aa = a + time * .02; dPos[i * 3] = Math.cos(aa) * r; dPos[i * 3 + 1] = y; dPos[i * 3 + 2] = Math.sin(aa) * r; }); dGeo.attributes.position.needsUpdate = true; dust.material.opacity = .5 * on;
       const lk = innerWidth / innerHeight < .8 ? 1.3 : 1; tags.forEach(([l, at, s0, st], i) => { st.vis += ((behind(l, time) ? 0 : 1) - st.vis) * Math.min(1, dt * 6); l.material.opacity = sm(g, at, at + .12) * sm(tau, 2.2 + i * .5, 2.8 + i * .5) * st.vis; l.scale.copy(s0).multiplyScalar(lk); });
     },
@@ -1309,7 +1359,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   scenes.forEach(s => { if (s.setCam) s.setCam(cam); });
   scenes.forEach(s => { s.group.visible = false; });
   const SC = i => scenes[i + 1];
-  const MOOD = [{ bg: 0x030814, a: 0x1b4fd0, b: 0x4a2fb0 }, { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x041519, a: 0x3ee0d2, b: 0xffb347 }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
+  const MOOD = [{ bg: 0x030814, a: 0x1b4fd0, b: 0x4a2fb0 }, { bg: 0x050d1a, a: 0x3ee0d2, b: 0x9b7bff }, { bg: 0x070a1f, a: 0x4d6bff, b: 0xffb347 }, { bg: 0x0d1430, a: 0x5a6cff, b: 0xff8a4a }, { bg: 0x0a0822, a: 0x9b7bff, b: 0x3ee0d2 }, { bg: 0x050f20, a: 0x4d93ff, b: 0xb9a8ff }, { bg: 0x120c16, a: 0xffb347, b: 0xff4d5e }, { bg: 0x03130f, a: 0x34e07a, b: 0x3ee0d2 }, { bg: 0x0b0820, a: 0xff5fd2, b: 0x5fe8ff }];
   const MD = i => MOOD[i + 1];
   const neb = canvasTex(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.4, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
   const nebA = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: neb, transparent: true, opacity: .18, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); const nebB = new THREE.Mesh(nebA.geometry, nebA.material.clone());
