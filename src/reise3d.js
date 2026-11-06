@@ -1074,33 +1074,134 @@ function stLeitstand(scene) {
   return { group: G, update(tau, time) { S.update(tau, time); }, cam: (tau, time) => S.cam(tau, time) };
 }
 
-/* ---------- 07 Überall einsetzbar ---------- */
+/* ---------- 07 Überall einsetzbar: sechs Einsatzorte als Dioramen auf Sechseck-Sockeln (Blender-Modell einsatzorte.glb) ---------- */
+// Festivalbühne, Filmset, Rechenzentrum, Baustelle, Bohrinsel, Messestand. In jedem Ort sitzt ein QRS-Modul, alle leuchten im selben
+// Herzschlag; die Daten fließen von allen Orten zur Zentrale in der Mitte. Der Ring dreht sich am Ende einfach immer weiter.
+const WAVES = canvasTex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; for (let r = 0; r < 9; r++) { x.beginPath(); for (let i = 0; i <= 64; i++) { const u = i / 64, y = (r + .5) * h / 9 + Math.sin(u * Math.PI * 4 + r * 1.7) * 4; if (i) x.lineTo(u * w, y); else x.moveTo(u * w, y); } x.globalAlpha = .35 + .5 * ((r * 7) % 3) / 2; x.stroke(); } x.globalAlpha = 1; });
+WAVES.wrapS = WAVES.wrapT = THREE.RepeatWrapping; WAVES.repeat.set(2.5, 2.5);
+function glowDot(color, size, op = 1) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.set(size, size, 1); s.renderOrder = 4; return s; }
 function stUeberall(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G); const RING = new THREE.Group(); G.add(RING);
-  const R = 8, sites = [], at = i => { const a = i / 5 * Math.PI * 2; return V(Math.cos(a) * R, 0, Math.sin(a) * R); };
-  const S = (fn) => { const g = new THREE.Group(); fn(g); sites.push(g); };
-  S(g => { box(3.2, .3, 2, 0, .15, 0, g); [-1.5, 1.5].forEach(x => box(.12, 2.6, .12, x, 1.3, -.9, g)); box(3.2, .12, .12, 0, 2.6, -.9, g); [-1, -.3, .3, 1].forEach((x, i) => { const s = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), glowMat([C.magenta, C.cyan, C.amber, C.violet][i], .95)); s.position.set(x, 2.45, -.9); g.add(s); }); });
-  S(g => { box(2.4, 1.6, 2, 0, .8, 0, g); box(.5, .4, .7, 1.8, 1.3, 1, g); box(.06, 1.1, .06, 1.8, .55, 1, g); const l = new THREE.Mesh(new THREE.CircleGeometry(.1, 12), emissive(C.alarm, 1)); l.position.set(1.8, 1.55, 1.36); g.add(l); });
-  S(g => { [-1, 0, 1].forEach(x => { const b = box(.7, 2.2, 1, x * .85, 1.1, 0, g); for (let k = 0; k < 6; k++) { const l = new THREE.Mesh(new THREE.PlaneGeometry(.4, .05), glowMat(C.cyan, .9)); l.position.set(0, -.8 + k * .3, .51); b.add(l); } }); });
-  S(g => { box(.25, 4, .25, 0, 2, 0, g); box(4, .2, .2, 1.2, 4, 0, g); box(.6, .4, .6, 2.8, 1.6, 0, g); });
-  S(g => { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => box(.15, 2, .15, x, 1, z, g)); box(2.6, .25, 2.6, 0, 2.1, 0, g); box(.3, 1.6, .3, .6, 3, .4, g); const sea = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.MeshBasicMaterial({ color: C.volt, transparent: true, opacity: .12, depthWrite: false })); sea.rotation.x = -Math.PI / 2; sea.position.y = .05; g.add(sea); });
-  const siteCol = [C.magenta, C.violet, C.cyan, C.amber, C.volt], names = ['Events & Festivals', 'TV & Film', 'Rechenzentren', 'Baustellen', 'Offshore'];
-  const labs = [];
-  sites.forEach((g, i) => { g.position.copy(at(i)); g.lookAt(0, 0, 0); RING.add(g); g.traverse(o => { if (o.isLineSegments) { o.material.color.setHex(siteCol[i]); o.material.opacity = .45; } }); const halo = new THREE.Mesh(new THREE.CircleGeometry(2.2, 40), glowMat(siteCol[i], .12)); halo.rotation.x = -Math.PI / 2; halo.position.y = .03; g.add(halo);
-    const l = label(names[i], { accent: '#' + siteCol[i].toString(16).padStart(6, '0'), size: .9 }); l.position.set(0, 4.6, 0); g.add(l); labs.push(l); });
-  const flows = []; for (let i = 0; i < 5; i++) { const a = at(i), b = at((i + 1) % 5); const tb = tube([V(a.x, .3, a.z), V((a.x + b.x) * .3, .3, (a.z + b.z) * .3), V(b.x, .3, b.z)], .04, C.teal, .7); RING.add(tb); flows.push(flow(tb.userData.curve, 14, C.core, .13, RING)); const s = tube([V(a.x, .3, a.z), V(a.x * .4, .3, a.z * .4), V(0, .3, 0)], .03, siteCol[i], .55); RING.add(s); }
-  const n = 260, pp = []; const g2 = (u, s) => Math.exp(-(u * u) / (2 * s * s));
-  for (let i = 0; i < n; i++) { const u = i / (n - 1), x = -6 + u * 12, k = (x - .4) / .22; pp.push(x, 3 + .9 * (-.22 * g2(k + 2.3, .9) + g2(k, .75) - .36 * g2(k - 2.1, .95)) * 1.6, 0); }
-  const pulse = fatLine(pp, C.teal, 4, 0); G.add(pulse);
+  const N = 6, R = 9, AP = 2.38; // Abstand Mitte → gerade Sockelkante
+  const KEYS = ['Ort_Festival', 'Ort_Film', 'Ort_RZ', 'Ort_Bau', 'Ort_Offshore', 'Ort_Messe'];
+  const names = ['Events & Festivals', 'TV & Film', 'Rechenzentren', 'Baustellen', 'Offshore', 'Messen'];
+  const siteCol = [C.magenta, C.violet, C.cyan, C.amber, C.volt, C.teal];
+  const dir = i => { const a = i / N * Math.PI * 2; return V(Math.cos(a), 0, Math.sin(a)); };
+  const sites = [], labs = [];
+  for (let i = 0; i < N; i++) {
+    const g = new THREE.Group(); g.position.copy(dir(i).multiplyScalar(R)); g.lookAt(0, 0, 0); g.rotateY(Math.PI); RING.add(g); sites.push(g); // Vorderseite nach außen, zur Kamera
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(3.4, 6), glowMat(siteCol[i], .07)); halo.rotation.x = -Math.PI / 2; halo.position.y = .02; g.add(halo);
+    const l = label(names[i], { accent: '#' + siteCol[i].toString(16).padStart(6, '0'), size: .9 }); l.position.set(0, 5.3, 0); g.add(l); labs.push(l);
+  }
+  // Datenwege: von jedem Ort zur Zentrale (in Ortsfarbe) und zwischen den Nachbarn (hell)
+  const flows = [], y0 = .09;
+  for (let i = 0; i < N; i++) {
+    const a = dir(i), b = dir((i + 1) % N), A = a.clone().multiplyScalar(R), Bv = b.clone().multiplyScalar(R);
+    const ab = Bv.clone().sub(A).normalize(), p0 = A.clone().addScaledVector(ab, AP), p1 = Bv.clone().addScaledVector(ab, -AP), mid = p0.clone().add(p1).multiplyScalar(.5).multiplyScalar(.93);
+    const tb = tube([V(p0.x, y0, p0.z), V(mid.x, y0, mid.z), V(p1.x, y0, p1.z)], .035, C.teal, .55); RING.add(tb); flows.push(flow(tb.userData.curve, 6, C.core, .12, RING));
+    const s0 = a.clone().multiplyScalar(R - AP), s1 = a.clone().multiplyScalar(1.05);
+    const sp = tube([V(s0.x, y0, s0.z), V((s0.x + s1.x) / 2, y0, (s0.z + s1.z) / 2), V(s1.x, y0, s1.z)], .03, siteCol[i], .5); RING.add(sp); flows.push(flow(sp.userData.curve, 8, siteCol[i], .14, RING));
+  }
+  const core = glowDot(C.teal, 2.2, .5); core.position.y = .9; RING.add(core);
+  if (typeof QRS_PREVIEW !== 'undefined') window.__qrsSites = sites;
+  // Modell (wird erst kurz vor Station 07 geladen, damit der Seitenstart schnell bleibt)
+  const A = { waves: null, beams: [], qrs: [], led: [], blink: [], kalt: null, heli: null, flame: null, vit: null, crane: null, dolly: null, banner: null, led1: null, scr: null };
+  let loading = false;
+  function canvasPlane(w, h, cw, ch) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); return { m, c, x: c.getContext('2d'), t }; }
+  const logo = new Image(); logo.src = '/assets/logo/qrs-ai-abzeichen-dunkel.svg';
+  function load() {
+    if (loading) return; loading = true;
+    loadModel('/assets/models/einsatzorte.glb').then(sc => {
+      const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; });
+      const qrsSet = new Set();
+      KEYS.forEach((k, i) => {
+        if (!tpl[k]) return; const m = tpl[k].clone(true); sites[i].add(m);
+        const kante = new THREE.MeshStandardMaterial({ color: 0x0b1626, emissive: siteCol[i], emissiveIntensity: 1.3, roughness: .4 });
+        m.traverse(o => {
+          if (!o.isMesh) return; const n = o.material.name || '';
+          if (n === 'E_Kante') o.material = kante;
+          else if (n === 'E_Glas') { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .2; o.material.depthWrite = false; o.renderOrder = 2; }
+          else if (n === 'E_QRS') qrsSet.add(o.material);
+          else if (i === 2 && /^E_LED_[ABC]$/.test(n)) { o.material = o.material.clone(); A.led.push({ m: o.material, b: o.material.emissiveIntensity, ph: Math.random() * 6, f: 2 + Math.random() * 5 }); }
+          else if (i === 2 && n === 'E_Kaltluft') { if (!A.kalt) A.kalt = { m: o.material.clone(), b: o.material.emissiveIntensity }; o.material = A.kalt.m; }
+          else if (i === 4 && n === 'E_LED_B') { if (!A.heli) A.heli = { m: o.material.clone(), b: o.material.emissiveIntensity }; o.material = A.heli.m; }
+        });
+        const get = nm => m.getObjectByName(nm);
+        if (i === 0) {
+          for (let k2 = 0; k2 < 5; k2++) { const mk = get('Fest_Strahler_' + k2); if (!mk) continue; const b = lightBeam([C.magenta, C.cyan, C.amber, C.violet, C.magenta][k2], .5, 2.7, .28); mk.add(b); A.beams.push({ b, k: k2 }); }
+          const mk = get('Fest_LED'); if (mk) { A.led1 = canvasPlane(2.8, 1.56, 512, 286); A.led1.m.position.z = .002; mk.add(A.led1.m); }
+        }
+        if (i === 1) {
+          A.dolly = get('Film_Dolly'); const sp = get('Film_SpotLicht'); if (sp) { const b = lightBeam(C.lamp, .75, 2.4, .14); b.quaternion.setFromUnitVectors(V(0, -1, 0), V(0, .5, -.62).sub(sp.position).normalize()); sp.add(b); }
+          const rec = get('Film_Rec'); if (rec) { const d = glowDot(C.alarm, .35); rec.add(d); A.blink.push({ d, f: 1.2, on: .55 }); }
+        }
+        if (i === 3) {
+          A.crane = get('Bau_Drehteil'); const bl = get('Bau_Blink'); if (bl) { const d = glowDot(C.amber, .9); bl.add(d); A.blink.push({ d, f: 1.5, on: .3 }); }
+          const kl = get('Bau_KranLicht'); if (kl) { const d = glowDot(C.alarm, .5); kl.add(d); A.blink.push({ d, f: .7, on: .5 }); }
+        }
+        if (i === 4) {
+          const wv = new THREE.Mesh(new THREE.CircleGeometry(2.6, 6), new THREE.MeshBasicMaterial({ map: WAVES, color: 0x7fb8ff, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }));
+          wv.rotation.x = -Math.PI / 2; wv.position.y = .163; wv.renderOrder = 1; m.add(wv); A.waves = wv.material.map;
+          const fl = get('Off_Flamme'); if (fl) { const a1 = glowDot(0xff7a2a, .9), a2 = glowDot(0xffd27a, .45); a2.position.y = -.05; fl.add(a1); fl.add(a2); A.flame = [a1, a2]; }
+          const bl = get('Off_Blink'); if (bl) { const d = glowDot(C.alarm, .55); bl.add(d); A.blink.push({ d, f: .8, on: .5 }); }
+        }
+        if (i === 5) {
+          A.banner = get('Messe_Banner'); const v = get('Messe_Vitrine'); if (v) { A.vit = glowDot(C.teal, .9, .5); v.add(A.vit); }
+          const s = get('Messe_Screen'); if (s) { A.scr = canvasPlane(2.24, 1.26, 640, 360); A.scr.m.position.z = .002; s.add(A.scr.m); }
+          const r = get('Messe_Rueck'); if (r) { const p = canvasPlane(2.5, 1.4, 500, 280); p.m.position.z = .001; r.add(p.m); const dr = () => { const { x, c, t } = p; x.fillStyle = '#0a1426'; x.fillRect(0, 0, c.width, c.height); if (logo.naturalWidth) x.drawImage(logo, 150, 40, 200, 200); t.needsUpdate = true; }; dr(); logo.addEventListener('load', dr); }
+        }
+      });
+      if (tpl.Zentrale) RING.add(tpl.Zentrale.clone(true));
+      qrsSet.forEach(mt => A.qrs.push({ m: mt, b: mt.emissiveIntensity }));
+    }).catch(() => {});
+  }
+  if (typeof window !== 'undefined') window.addEventListener('load', () => setTimeout(load, 5000), { once: true });
+  // Bildschirme
+  const eq = Array.from({ length: 22 }, () => Math.random());
+  function drawLed(time) {
+    const { x, c, t } = A.led1, w = c.width, h = c.height, bt = qrsBeat(time);
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2a0a3a'); g.addColorStop(1, '#0a0a2a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const n = eq.length, bw = w / n;
+    for (let k = 0; k < n; k++) {
+      const v = .25 + .55 * Math.abs(Math.sin(time * (1.3 + eq[k] * 2.2) + k * .7)) * (.7 + .3 * bt) + .1 * bt;
+      const bh = v * h * .8, gg = x.createLinearGradient(0, h, 0, h - bh); gg.addColorStop(0, '#ff5fd2'); gg.addColorStop(1, '#5fe8ff');
+      x.fillStyle = gg; x.fillRect(k * bw + bw * .18, h - bh, bw * .64, bh);
+    }
+    x.fillStyle = `rgba(255,95,210,${.12 * bt})`; x.fillRect(0, 0, w, h); t.needsUpdate = true;
+  }
+  function drawScreen(time) {
+    const { x, c, t } = A.scr, w = c.width, h = c.height;
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#071a2c'); g.addColorStop(1, '#0b1030'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    if (logo.complete && logo.naturalWidth) x.drawImage(logo, w * .5 - 95, 30, 190, 190);
+    x.strokeStyle = '#3ee0d2'; x.lineWidth = 4; x.lineJoin = 'round'; x.beginPath();
+    for (let k = 0; k <= 120; k++) { const u = k / 120, px = 60 + u * (w - 120), ph = (u * 2 - time * .5) % 1, q = ((ph % 1) + 1) % 1; const y = 268 - 36 * (Math.exp(-Math.pow((q - .5) / .02, 2)) - .3 * Math.exp(-Math.pow((q - .46) / .02, 2)) - .3 * Math.exp(-Math.pow((q - .54) / .02, 2))); if (k) x.lineTo(px, y); else x.moveTo(px, y); }
+    x.stroke();
+    x.fillStyle = '#e8f1fb'; x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(T('Make your grid smart.'), w / 2, 330); t.needsUpdate = true;
+  }
   return {
     group: G,
     update(tau, time) {
-      // Am Ende hört nichts auf: der Ring mit allen Einsatzorten dreht sich einfach immer weiter
-      RING.rotation.y = time * .12; flows.forEach((f, i) => f.update(time + i * .2, .25, 1));
-      labs.forEach((l, i) => { l.material.opacity = sm(tau, .6 + i * .35, 1.1 + i * .35); });
-      pulse.visible = false;
+      load();
+      RING.rotation.y = time * .12; flows.forEach((f, i) => f.update(time + i * .2, .22, 1));
+      labs.forEach((l, i) => { l.material.opacity = sm(tau, .6 + i * .3, 1.1 + i * .3); });
+      const bt = qrsBeat(time);
+      A.qrs.forEach(q => { q.m.emissiveIntensity = q.b * (.45 + .9 * bt); });
+      core.material.opacity = .25 + .45 * bt; core.scale.setScalar(1.8 + .8 * bt);
+      A.beams.forEach(({ b, k }) => { b.rotation.set(-.35 + Math.sin(time * .7 + k * 1.1) * .32, 0, Math.sin(time * .55 + k * 2.1) * .5); b.material.opacity = .2 + .1 * Math.sin(time * 2 + k); });
+      A.led.forEach(l => { l.m.emissiveIntensity = l.b * (Math.sin(time * l.f + l.ph) > -.2 ? 1 : .15); });
+      if (A.kalt) A.kalt.m.emissiveIntensity = A.kalt.b * (.7 + .3 * Math.sin(time * 1.3));
+      if (A.heli) A.heli.m.emissiveIntensity = A.heli.b * (.4 + .6 * (Math.sin(time * 3) > 0 ? 1 : .3));
+      A.blink.forEach(o => { const p = (time * o.f) % 1; o.d.material.opacity = p < o.on ? 1 : .08; });
+      if (A.flame) { const f = .85 + .2 * Math.sin(time * 13) + .12 * Math.sin(time * 7.3); A.flame[0].scale.set(.7 * f, 1.1 * f, 1); A.flame[1].scale.setScalar(.4 * f); }
+      if (A.vit) { A.vit.material.opacity = .25 + .45 * bt; }
+      if (A.crane) A.crane.rotation.y = Math.sin(time * .22) * .55;
+      if (A.dolly) A.dolly.position.x = Math.sin(time * .3) * .75 - .1;
+      if (A.banner) A.banner.rotation.y = time * .25;
+      if (A.waves) { A.waves.offset.set(time * .01, time * .035); }
+      if (A.led1) drawLed(time);
+      if (A.scr) drawScreen(time);
     },
-    cam(tau, time) { const a = .4 + time * .05; return { p: V(Math.sin(a) * 16, 7.5, Math.cos(a) * 16), l: V(0, 1, 0) }; }
+    cam(tau, time) { const a = .4 + time * .05; return { p: V(Math.sin(a) * 20, 9, Math.cos(a) * 20), l: V(0, 1.1, 0) }; }
   };
 }
 
@@ -1198,7 +1299,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     // Weiche Bildabstimmung (wie bei Fotos): dunkle Bereiche heller, grelle Lichter sanft abgefangen – Laptop und Handy
     const tm = curIdx >= 1 ? THREE.NeutralToneMapping : THREE.NoToneMapping; if (renderer.toneMapping !== tm) renderer.toneMapping = tm; renderer.toneMappingExposure = 1 + .55 * lift;
     if (bloom) { bloom.strength = .75 - .37 * lift; bloom.threshold = .3 + .35 * lift; }
-    cur.update(tau, time, dt); const c = cur.cam(tau, time);
+    cur.update(tau, time, dt); const c = (typeof QRS_PREVIEW !== 'undefined' && window.__qrsCam && window.__qrsCam(tau, time)) || cur.cam(tau, time);
     cam.position.copy(c.p); look.copy(c.l);
     if (W / H < .8 && !cur.noPullback) { fwd.copy(look).sub(cam.position); const d = fwd.length(); fwd.normalize(); cam.position.addScaledVector(fwd, -Math.min(d * .42, 9)); }
     if (off !== 0) { fwd.copy(look).sub(cam.position).normalize(); cam.position.addScaledVector(fwd, off); look.addScaledVector(fwd, off); }

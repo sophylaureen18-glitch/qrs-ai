@@ -33,6 +33,7 @@ Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, des
 - `maschinen.py` → `assets/models/maschinen.glb` (Station 04/05: Kompressor, Lüftung mit eigenem Rotor `Luefter_Rotor`, Datenspeicher)
 - `werkhalle.py` → `assets/models/werkhalle.glb` (Station 04/05: Werkhalle als Hintergrund – Schaltschränke mit LED-Leisten `Halle_Schrank_LED_*`, Druckbehälter, Rohrbrücke mit Sammler der Pumpe, Kabelpritsche, Rolltor mit Ladeverteiler, Hochregal, Hallenstrahler mit Leeren `Lampe_*` für die Lichtkegel, Wandlüfter mit Rotor `Luefter_W*_Rotor`, fahrerloses Transportfahrzeug `AGV`; Farben dämpft die Webseite, damit die Maschinen vorne bleiben)
 - `leitwarte.py` → `assets/models/leitwarte.glb` (Station 06: Kontrollraum mit Videowand, Pult, sechs Monitoren, Stühlen; Bildschirminhalte zeichnet die Webseite live, Leere `Videowand` und `Monitor_0…5` geben ihre Lage vor)
+- `einsatzorte.py` → `assets/models/einsatzorte.glb` (Station 07: sechs Einsatzorte als Dioramen auf Sechseck-Sockeln – Festivalbühne, Filmset, Rechenzentrum, Baustelle, Bohrinsel, Messestand – mit Zentrale in der Mitte; Wurzeln `Ort_*`, bewegliche Teile und Leuchtpunkte als eigene Knoten)
 - `sensor.py` → `assets/models/sensor.glb` (Station 02: aufklappbarer QRS-Sensor)
 - `mast.py` → `assets/models/mast.glb` (Station 02: Hochspannungs-Gittermast, Kabelendverschluss, Hauptkabel, Netzstation)
 - `kabel.py` → `assets/models/kabel.glb` (Station 02: abisoliertes Mittelspannungskabel auf Kabelpritsche, Makro)
