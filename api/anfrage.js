@@ -5,7 +5,7 @@
   Freischalten in Vercel → Project → Settings → Environment Variables:
     RESEND_API_KEY      API-Schlüssel von resend.com
     ANFRAGE_EMPFAENGER  Empfängeradresse(n), mehrere mit Komma trennen
-    ANFRAGE_ABSENDER    optional, z. B. "QRS.AI Webseite <anfrage@qrs-ai.com>" (Domain muss bei Resend verifiziert sein)
+    ANFRAGE_ABSENDER    optional, z. B. "QRS Webseite <anfrage@qrs-ai.com>" (Domain muss bei Resend verifiziert sein)
   Ohne RESEND_API_KEY und ANFRAGE_EMPFAENGER antwortet die Funktion mit 503 {error:"not_configured"};
   die Webseite zeigt dann einen Platzhalter-Hinweis.
 
@@ -96,10 +96,10 @@ module.exports = async function handler(req, res) {
   const key = process.env.RESEND_API_KEY;
   const to = (process.env.ANFRAGE_EMPFAENGER || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!key || !to.length) return reply(res, 503, { error: 'not_configured' });
-  const from = process.env.ANFRAGE_ABSENDER || 'QRS.AI Webseite <onboarding@resend.dev>';
+  const from = process.env.ANFRAGE_ABSENDER || 'QRS Webseite <onboarding@resend.dev>';
 
   const text = [
-    'Neue Anfrage über die QRS.AI-Webseite',
+    'Neue Anfrage über die QRS-Webseite',
     '',
     'Name: ' + d.name,
     'Firma: ' + d.firma,

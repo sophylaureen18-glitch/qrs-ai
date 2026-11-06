@@ -1,4 +1,4 @@
-# QRS.AI – gemeinsame Bausteine für die Blender-Modelle der Webseite.
+# QRS – gemeinsame Bausteine für die Blender-Modelle der Webseite.
 # Alles wird in three.js-Koordinaten beschrieben (X rechts, Y oben, Z zum Betrachter)
 # und für Blender umgerechnet: Blender = (X, -Z, Y). Der glTF-Export rechnet wieder in Y-oben um.
 import bpy, bmesh, math

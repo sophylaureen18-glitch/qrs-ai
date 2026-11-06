@@ -1,4 +1,4 @@
-/* QRS.AI – 3D-Puls für die Startseite (Vorschau).
+/* QRS – 3D-Puls für die Startseite (Vorschau).
    Eigene Perspektiv-Projektion im 2D-Canvas: keine 3D-Bibliothek, damit der erste Bildschirm schnell bleibt.
    Drei Stromphasen als leuchtende Bänder, die in die Tiefe laufen; echter Herzschlag (~66 bpm) mit
    QRS-Ausschlag, „Atmen" des ganzen Feldes und weichem Lichtring. Zeiger/Touch: Bänder schwellen an,

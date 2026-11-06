@@ -1,4 +1,4 @@
-# QRS.AI – Station 05: Ladesäule mit parkendem Elektroauto (Blender-Modell für die Webseite).
+# QRS – Station 05: Ladesäule mit parkendem Elektroauto (Blender-Modell für die Webseite).
 # Ursprung = Fuß der Ladesäule. Das Auto steht wie auf der Webseite bei z = 1.9, Längsachse entlang X.
 import math, sys
 sys.path.insert(0, '/tmp/blender')

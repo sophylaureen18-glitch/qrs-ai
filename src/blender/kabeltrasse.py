@@ -1,4 +1,4 @@
-# QRS.AI – Station 02 „Die Quelle“, Teil 2 (Makro am Kabel): Kabeltrasse im Hintergrund, im selben Großmaßstab wie kabel.py.
+# QRS – Station 02 „Die Quelle“, Teil 2 (Makro am Kabel): Kabeltrasse im Hintergrund, im selben Großmaßstab wie kabel.py.
 # Das Hauptkabel liegt bei y = 1,2, z = 0 entlang X. Dahinter: zweite Pritsche mit drei Phasen-Leitern (L1 braun, L2 schwarz,
 # L3 grau) bei z ≈ -3, eine höher liegende dritte Pritsche bei z ≈ -6,5, Betonwand mit Leuchten bei z = -9.
 # QRS-Messklemmen auf den Phasen („QRS_*“) pulsieren auf der Webseite im Herzschlag; Leuchten „Leuchte_*“ sind Leerpunkte für Lichtkreise.

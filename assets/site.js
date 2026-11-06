@@ -1,4 +1,4 @@
-/* QRS.AI – gemeinsame Skripte aller Seiten (Header, Menü, Kontaktdaten, Hilfsfunktionen) */
+/* QRS – gemeinsame Skripte aller Seiten (Header, Menü, Kontaktdaten, Hilfsfunktionen) */
 /* ==========================================================
    KONFIGURATION – hier die echten Kontaktdaten eintragen.
    Leere Werte ("") bleiben auf der Seite als Platzhalter sichtbar.

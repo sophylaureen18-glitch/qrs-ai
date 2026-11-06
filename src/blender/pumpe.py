@@ -1,4 +1,4 @@
-# QRS.AI – Station 04/05: Industrie-Kreiselpumpe mit Elektromotor (Blender-Modell für die Webseite).
+# QRS – Station 04/05: Industrie-Kreiselpumpe mit Elektromotor (Blender-Modell für die Webseite).
 # Maße und Lage passen zur Szene (Motorachse auf y = .95, Rohrverläufe = Strömungslinien der Webseite).
 # Das Lager (bei x = .55) bleibt auf der Webseite ein eigenes Teil, weil es in Station 05 herausgehoben wird.
 import math, sys
@@ -69,7 +69,7 @@ K.bt("Schild", "P_Schild").quad((-1.0, 1.62, .253), .3, .13, 'z')
 K.bt("Stahl", "P_Stahl").cyl((-1.0, 1.6, .3), .065, .065, .1, 12, 'z')
 cab = catmull([(-1.0, 1.6, .33), (-1.0, 1.42, .62), (-1.45, .55, .86), (-2.3, .12, .92), (-3.6, .1, .92)], 80)
 K.bt("Kabel", "P_Kabel", smooth=True).tube(cab, .045, 12)
-# QRS-Sensor am Motorkabel: hier hört QRS.AI mit
+# QRS-Sensor am Motorkabel: hier hört QRS mit
 K.bt("SensorGehaeuse", "P_MotorDunkel", .01).box((-2.95, .2, .92), (.16, .2, .26))
 K.single("QRS_Sensor", "P_Sensor", lambda b: (b.torus((-2.95, .1, .92), .085, .028, 'x', 32, 8), b.quad((-2.95, .26, 1.052), .09, .04, 'z')))
 

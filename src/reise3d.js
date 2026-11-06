@@ -1,4 +1,4 @@
-/* QRS.AI – 3D-Reise (Quelle). Wird mit esbuild zu /assets/reise-3d.js gebündelt (siehe src/README.md).
+/* QRS – 3D-Reise (Quelle). Wird mit esbuild zu /assets/reise-3d.js gebündelt (siehe src/README.md).
    Ein Wisch = eine Fahrt durch den Strom zur nächsten Szene (Warp); die Animationen jeder Szene laufen dann
    von selbst (zeitgesteuert), nicht am Scrollrad. Von der Startseite aus wird man in eine Pulsader
    hineingezogen (Einleitung, Szene 0). */
@@ -1135,7 +1135,7 @@ function lvWarte(G) {
   function draw(tau, time) {
     const lit = lvLit(tau), w = tau > LV_T.warn, a = tau > LV_T.alarm, st = (lv, i) => (lv === 3 && i === 9 && a) || (lv === 2 && i === 2 && a) ? 'a' : (lv === 3 && i === 3 && w) || (lv === 2 && i === 0 && w) ? 'w' : 'o';
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#071425'); g.addColorStop(1, '#0a1c33'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText(T('QRS.AI  ·  Leitstand  ·  Werk Nord'), 36, 33);
+    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText(T('QRS  ·  Leitstand  ·  Werk Nord'), 36, 33);
     x.fillStyle = '#3ee0d2'; x.beginPath(); x.arc(W - 150, 33, 9 * (.75 + .25 * Math.sin(time * 4)), 0, 7); x.fill(); x.fillStyle = '#cfe6ff'; x.fillText('LIVE', W - 128, 33);
     // Verbindungen
     for (let lv = 1; lv < 4; lv++) L0[lv].forEach((_, i) => parent(lv, i).forEach(p => { const on = lit[lv], s = st(lv, i), x0 = nodeX(lv - 1, p), y0 = ROWY[lv - 1] + 26, x1 = nodeX(lv, i), y1 = ROWY[lv] - 26;
@@ -1212,7 +1212,7 @@ function stUeberall(scene) {
   }
   const core = glowDot(C.teal, 2.2, .5); core.position.y = .9; RING.add(core);
   if (typeof QRS_PREVIEW !== 'undefined') window.__qrsSites = sites;
-  // Weltkarte als Punktraster am Boden (mittabstandstreue Projektion, Mitte = Deutschland unter der Zentrale): QRS.AI ist überall im Einsatz.
+  // Weltkarte als Punktraster am Boden (mittabstandstreue Projektion, Mitte = Deutschland unter der Zentrale): QRS ist überall im Einsatz.
   // Ein Messimpuls läuft als Welle von der Mitte nach außen; Bögen verbinden Städte, an den Städten pulsieren Ortungsringe.
   const WM = { pts: null, u: { uTime: { value: 0 }, uOp: { value: 0 }, uScale: { value: 400 }, uTex: { value: DOT } } };
   const CITIES = [['New York', -11.33, -5.24], ['São Paulo', -15.24, 12.8], ['Dubai', 9.01, 3.18], ['Singapur', 20.25, -1.35], ['Tokio', 11.58, -14.27], ['Sydney', 31.4, -9.16], ['Lagos', -1.61, 9.83], ['Mumbai', 12.81, 1.96], ['Los Angeles', -12.18, -14.02], ['Kapstadt', 2.3, 18.8], ['Mexiko-Stadt', -17.14, -8.63]];

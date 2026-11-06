@@ -31,7 +31,7 @@ const {$,$$,el,txt,de,pad,hms,RM,rnd}=window.QRS;
     txt(svg,s.x,s.y+(s.y<180?-52:66),s.l);
   });
   el('circle',{cx:hub.x,cy:hub.y,r:34,class:'hub'},svg);
-  txt(svg,hub.x,hub.y+5,'QRS.AI','t-hub');
+  txt(svg,hub.x,hub.y+5,'QRS','t-hub');
   txt(svg,(sats[2].x+hub.x)/2+18,(sats[2].y+hub.y)/2+22,'Vorwarnung',null,'start').style.fill='#ffcc33';
 })();
 })();

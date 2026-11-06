@@ -1,4 +1,4 @@
-# QRS.AI – Station 02, Variante B: Makro – abisoliertes Mittelspannungskabel auf einer Kabelpritsche.
+# QRS – Station 02, Variante B: Makro – abisoliertes Mittelspannungskabel auf einer Kabelpritsche.
 # Kabelachse entlang X auf y = 1.2, z = 0; Schnittkante bei x = 0, das Kabel läuft nach +X weiter.
 import math, sys
 sys.path.insert(0, '/tmp/blender')

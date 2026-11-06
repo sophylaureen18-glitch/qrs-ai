@@ -45,7 +45,7 @@ function data(){
 function mailto(d){
   if(!CONFIG.email) return '';
   const body=['Name: '+d.name,'Firma: '+d.firma,'E-Mail: '+d.email,d.telefon?'Telefon: '+d.telefon:'',d.anlage?'Art der Anlage: '+d.anlage:'',d.anliegen?'Anliegen: '+d.anliegen:'','',d.nachricht].filter((l,i)=>l||i===6).join('\n').slice(0,1500);
-  return 'mailto:'+CONFIG.email+'?subject='+encodeURIComponent('Anfrage QRS.AI: '+d.firma)+'&body='+encodeURIComponent(body);
+  return 'mailto:'+CONFIG.email+'?subject='+encodeURIComponent('Anfrage QRS: '+d.firma)+'&body='+encodeURIComponent(body);
 }
 function note(kind,d){
   const m=mailto(d);

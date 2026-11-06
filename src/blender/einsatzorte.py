@@ -1,4 +1,4 @@
-# QRS.AI – Station 07 „Überall einsetzbar“: sechs Einsatzorte als kleine Dioramen auf Sechseck-Sockeln (Blender-Modell).
+# QRS – Station 07 „Überall einsetzbar“: sechs Einsatzorte als kleine Dioramen auf Sechseck-Sockeln (Blender-Modell).
 # Festivalbühne, Filmset, Rechenzentrum, Baustelle mit Turmdrehkran, Bohrinsel, Messestand – dazu die Zentrale in der Mitte.
 # Jeder Ort ist um seinen eigenen Ursprung gebaut (Vorderseite = +Z, zeigt zur Mitte des Rings).
 # Bewegliche Teile und Lichtpunkte sind eigene Knoten (Kran, Kamerawagen, Strahler, Blinklichter, Bildschirme);

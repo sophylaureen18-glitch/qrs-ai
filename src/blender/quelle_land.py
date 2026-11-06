@@ -1,4 +1,4 @@
-# QRS.AI – Station 02 „Die Quelle“, Teil 1 (Nacht, Hochspannung): Landschaft rund um Masten und Kabelendverschluss.
+# QRS – Station 02 „Die Quelle“, Teil 1 (Nacht, Hochspannung): Landschaft rund um Masten und Kabelendverschluss.
 # Szenen-Koordinaten wie mast.py: Mastreihe von (8.3, 0, 25) über (0, 0, -14) nach (-8.3, 0, -53), Kabelendverschluss bei (6, 0, -10.5),
 # Hauptkabel am Boden bis zur Netzstation bei (-13.2, 0, 6.5).
 # Dazu: Umspannwerk mit Transformatoren (die Energiequelle selbst, das Kraftwerk, steht in kraftwerk.py),

@@ -1,4 +1,4 @@
-# QRS.AI – Station 01, Variante A: Produktionshalle innen (Blender-Modell).
+# QRS – Station 01, Variante A: Produktionshalle innen (Blender-Modell).
 # „Halle“ in Szenen-Koordinaten: Boden y = 0, Förderband entlang X bei z = 0 (Bandoberkante y = .9), Rückwand bei z = -8.
 # Lampen einzeln („Lampe_0“ …), damit sie auf der Webseite nacheinander ausgehen. Roboterteile je um ihr eigenes Gelenk gebaut.
 import math, sys

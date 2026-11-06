@@ -1,4 +1,4 @@
-# QRS.AI – Station 02, Variante A: Hochspannungs-Gittermast (Donaumast), Kabelendverschluss, Hauptkabel und Netzstation.
+# QRS – Station 02, Variante A: Hochspannungs-Gittermast (Donaumast), Kabelendverschluss, Hauptkabel und Netzstation.
 # „Mast“ steht im Ursprung (wird auf der Webseite mehrfach geklont); „Anlage“ liegt in Szenen-Koordinaten (Mast bei z = -14).
 import math, sys
 sys.path.insert(0, '/tmp/blender')

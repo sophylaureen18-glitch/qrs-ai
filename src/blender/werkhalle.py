@@ -1,4 +1,4 @@
-# QRS.AI – Station 04/05: Werkhalle als Hintergrund hinter der Maschinenreihe (Blender-Modell).
+# QRS – Station 04/05: Werkhalle als Hintergrund hinter der Maschinenreihe (Blender-Modell).
 # three.js-Koordinaten wie in der Szene: Maschinenreihe entlang X (Lüftung x≈-10, Kompressor -6, Pumpe 0, Ladesäulen 8,5–13,5),
 # Rückwand bei z = -7,4. Links Schaltschränke und Behälter, Mitte Rohrbrücke und Sammler der Pumpe,
 # rechts der Ladebereich mit Rolltor, Ladeverteiler und Hochregal.

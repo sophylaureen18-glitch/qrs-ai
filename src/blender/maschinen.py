@@ -1,4 +1,4 @@
-# QRS.AI – Station 04/05: weitere Maschinen für die Maschinenreihe (Blender-Modelle).
+# QRS – Station 04/05: weitere Maschinen für die Maschinenreihe (Blender-Modelle).
 # Jedes Teil steht im Ursprung auf y = 0 (Front = +Z) und wird auf der Webseite platziert.
 import math, sys
 sys.path.insert(0, '/tmp/blender')

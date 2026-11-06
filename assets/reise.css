@@ -1,4 +1,4 @@
-/* QRS.AI – 3D-Reise (Vorschau): ein Erlebnis statt Seiten. Die Seite scrollt nicht; jeder Wisch ist eine Fahrt. */
+/* QRS – 3D-Reise (Vorschau): ein Erlebnis statt Seiten. Die Seite scrollt nicht; jeder Wisch ist eine Fahrt. */
 html.reise-lock,html.reise-lock body{height:100%;overflow:hidden;overscroll-behavior:none}
 html.reise-lock body{touch-action:pan-x pinch-zoom}
 

@@ -1,4 +1,4 @@
-# QRS.AI – Station 02, Vorschlag B: Kraftwerk als Energiequelle (statt Windpark) – zwei Kühltürme, Kesselhaus,
+# QRS – Station 02, Vorschlag B: Kraftwerk als Energiequelle (statt Windpark) – zwei Kühltürme, Kesselhaus,
 # Maschinenhaus, Schornstein mit Warnlicht. Steht weit hinten rechts; die Webseite lässt Dampf aus den Kühltürmen steigen.
 import math, sys
 sys.path.insert(0, '/tmp/blender')

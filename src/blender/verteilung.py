@@ -1,4 +1,4 @@
-# QRS.AI – Station 03 „Das Nervensystem“: die echte Anlage unter dem Nervennetz (Blender-Modell).
+# QRS – Station 03 „Das Nervensystem“: die echte Anlage unter dem Nervennetz (Blender-Modell).
 # Mitte: Hauptverteilung (sechs Schaltschränke im Ring um den Knoten, in den das Axon führt),
 # vier Unterverteilungen unter den vier mittleren Nervenzellen (Radius 5,4), zwölf Stromkreise mit Geräten
 # unter den kleinen Zellen (Radius 9,3). Kabelkanäle im Boden verbinden alles wie Nervenbahnen.

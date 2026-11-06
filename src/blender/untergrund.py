@@ -1,4 +1,4 @@
-# QRS.AI – Station 01: der unsichtbare Teil unter der Produktionshalle (Blender-Modell).
+# QRS – Station 01: der unsichtbare Teil unter der Produktionshalle (Blender-Modell).
 # Passt zu halle.glb: Boden y = 0, Förderband entlang X bei z = 0, Schaltschrank (-12.5, -6.8), Maschinen (-7.5/4.5, -4.6), Roboter (-2.2, -1.6).
 # „Erde“ und „Bodenplatte“ werden auf der Webseite halbdurchsichtig; das Kabelnetz leuchtet darin.
 import math, sys

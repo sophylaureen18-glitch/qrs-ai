@@ -1,6 +1,6 @@
-# QRS.AI – Webseite (Entwurf)
+# QRS – Webseite (Entwurf)
 
-Webseite für **QRS.AI – Quick Recording System AI** – „das erste Stromnetz, das sich selbst prüft“.
+Webseite für **QRS – Quick Recording System AI** – „das erste Stromnetz, das sich selbst prüft“.
 
 ## Aufbau
 
@@ -36,7 +36,7 @@ Solange keine Empfängeradresse hinterlegt ist, zeigt das Formular nach dem Abse
 2. In Vercel → Projekt → **Settings → Environment Variables** eintragen:
    - `RESEND_API_KEY` – der API-Schlüssel
    - `ANFRAGE_EMPFAENGER` – wer die Anfragen bekommt (mehrere Adressen mit Komma trennen)
-   - `ANFRAGE_ABSENDER` – optional, z. B. `QRS.AI Webseite <anfrage@qrs-ai.com>` (ohne verifizierte Domain nur zum Testen geeignet)
+   - `ANFRAGE_ABSENDER` – optional, z. B. `QRS Webseite <anfrage@qrs-ai.com>` (ohne verifizierte Domain nur zum Testen geeignet)
 3. Neu deployen (Deployments → Redeploy). Danach kommen Anfragen als E-Mail an; „Antworten“ geht direkt an den Absender.
 
 Die Funktion prüft alle Angaben erneut auf dem Server, hat einen versteckten Spam-Schutz (Honeypot) und speichert oder protokolliert keine personenbezogenen Daten.

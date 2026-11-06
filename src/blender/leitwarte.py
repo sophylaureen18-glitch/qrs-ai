@@ -1,4 +1,4 @@
-# QRS.AI – Station 06 Variante A „Leitwarte“: Kontrollraum mit Videowand, Pult, Monitoren und Stühlen (Blender-Modell).
+# QRS – Station 06 Variante A „Leitwarte“: Kontrollraum mit Videowand, Pult, Monitoren und Stühlen (Blender-Modell).
 # Bildschirmflächen setzt die Webseite selbst ein: Leere „Videowand“ und „Monitor_0…5“ geben Lage und Drehung vor
 # (Bildschirm = Ebene im lokalen Ursprung, Blickrichtung +Z).
 import math, sys

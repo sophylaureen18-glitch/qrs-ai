@@ -1,4 +1,4 @@
-/* QRS.AI – Sprachen. Knopf mit Globus in der Kopfzeile (Laptop: neben „Beratungstermin vereinbaren“, Handy: neben „Menü“).
+/* QRS – Sprachen. Knopf mit Globus in der Kopfzeile (Laptop: neben „Beratungstermin vereinbaren“, Handy: neben „Menü“).
    Deutsch ist die Grundsprache der Seite. Jede weitere Sprache ist ein eigenes kleines Paket in /assets/lang/<kürzel>.js;
    geladen wird nur die gewählte Sprache (siehe Kopf der Seiten). Die Pakete übersetzen nach Nummer (/assets/lang/keys.js).
    Die Auswahl bleibt im Browser gespeichert; die Adressen der Seiten ändern sich nicht (eine Version pro Link).

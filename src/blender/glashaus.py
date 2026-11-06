@@ -1,4 +1,4 @@
-# QRS.AI – Station 03 „Das Nervensystem“: gläsernes Gebäude um das Nervennetz (Blender-Modell).
+# QRS – Station 03 „Das Nervensystem“: gläsernes Gebäude um das Nervennetz (Blender-Modell).
 # Drei Geschosse mit einem runden Atrium (Radius 12,2), durch das das Netz nach oben wächst; Galerien rundherum
 # mit Arbeitsplätzen und Leuchten, Stützen und Fassadenpfosten. Glas wird auf der Webseite durchsichtig gemacht
 # (Materialien „G_Glas“, „G_Fassade“), Kanten leuchten („G_Kante“). Bildschirme „Schirm_*“ flackern leicht.

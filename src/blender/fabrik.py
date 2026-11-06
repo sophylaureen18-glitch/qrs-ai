@@ -1,4 +1,4 @@
-# QRS.AI – Station 01 „Unsichtbar“: Industrieanlage bei Nacht.
+# QRS – Station 01 „Unsichtbar“: Industrieanlage bei Nacht.
 # Gebaut in three.js-Koordinaten (X rechts, Y oben, Z zum Betrachter) und für Blender umgerechnet:
 # Blender = (X, -Z, Y). Der glTF-Export rechnet beim Speichern wieder in Y-oben um.
 import bpy, bmesh, math
@@ -316,7 +316,7 @@ for i in range(6):
     bt("Leuchtengehaeuse", "M_StahlDunkel", .01).box((x, 3.38, 7.32), (.46, .1, .24))
     bt("Laterne", "M_Laterne").box((x, 3.325, 7.32), (.38, .01, .18))
 
-# ---------- QRS-Messschrank (Station 01: hier hört QRS.AI mit) ----------
+# ---------- QRS-Messschrank (Station 01: hier hört QRS mit) ----------
 CX, CZ = -3.2, 3.2
 bt("Gummi", "M_Gummi", .01).box((CX, .075, CZ), (1.08, .15, .68))
 bt("Schrank", "M_Schrank", .02).box((CX, 1.1, CZ), (1.0, 1.9, .6))

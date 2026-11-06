@@ -1,14 +1,14 @@
-/* QRS.AI – Startseite als 3D-Erlebnis: ein einziges Erlebnis statt Seiten.
+/* QRS – Startseite als 3D-Erlebnis: ein einziges Erlebnis statt Seiten.
    Die Seite selbst scrollt nicht. Startseite: drei 3D-Stromkabel (gleiche 3D-Szene wie die Reise).
    Erster Wisch: man wird in ein Kabelende gezogen und springt in Lichtgeschwindigkeit zur Einleitung.
    Danach: ein Wisch = ruhige Überleitung zur nächsten Station. Die Leiste rechts springt direkt.
    Ohne WebGL oder bei „Bewegung reduzieren“: 2D-Puls auf der Startseite, Stationen als Text. */
 const ST = [
-  { id: 'einleitung', n: '00', rail: 'Einleitung', title: 'Hinein in den Strom', line: 'Jedes Gerät hinterlässt im Strom seine eigene Signatur, wie einen Herzschlag.', sub: 'QRS.AI hört diesen Puls rund um die Uhr ab und merkt, wenn etwas aus dem Takt gerät. Kommen Sie mit: Ein Wisch bringt Sie zur nächsten Station.' },
+  { id: 'einleitung', n: '00', rail: 'Einleitung', title: 'Hinein in den Strom', line: 'Jedes Gerät hinterlässt im Strom seine eigene Signatur, wie einen Herzschlag.', sub: 'QRS hört diesen Puls rund um die Uhr ab und merkt, wenn etwas aus dem Takt gerät. Kommen Sie mit: Ein Wisch bringt Sie zur nächsten Station.' },
   { id: 'unsichtbar', n: '01', title: 'Unsichtbar', line: 'Heute sieht man erst das Ergebnis: den Ausfall.', sub: 'Störungen im Stromnetz bleiben verborgen, bis eine Maschine stockt oder ein ganzer Bereich dunkel wird.' },
-  { id: 'quelle', n: '02', title: 'Die Quelle', line: 'Ab der Energiequelle hört QRS.AI mit.', sub: 'Ein Sensor legt sich um die Leitung und erfasst, was ins Netz fließt.' },
+  { id: 'quelle', n: '02', title: 'Die Quelle', line: 'Ab der Energiequelle hört QRS mit.', sub: 'Ein Sensor legt sich um die Leitung und erfasst, was ins Netz fließt.' },
   { id: 'nervensystem', n: '03', title: 'Das Nervensystem', line: 'Bis zu <b class="rs-count">0</b> Messwerte, wie ein Nervensystem für Ihren Strom.', sub: 'Von der Hauptverteilung bis zum einzelnen Stromkreis.' },
-  { id: 'footprint', n: '04', title: 'Footprint', line: 'QRS.AI lernt, wie Ihre Anlage im gesunden Zustand aussieht.', sub: 'Jedes Gerät hat seine eigene elektrische Signatur. Sie wird als Fußabdruck gespeichert.' },
+  { id: 'footprint', n: '04', title: 'Footprint', line: 'QRS lernt, wie Ihre Anlage im gesunden Zustand aussieht.', sub: 'Jedes Gerät hat seine eigene elektrische Signatur. Sie wird als Fußabdruck gespeichert.' },
   { id: 'erkennen', n: '05', title: 'Erkennen', line: 'Probleme erkennen, bevor sie teuer werden.', cards: [
     { lv: 'warn', dev: 'Pumpe 3', msg: 'Das Lager nutzt sich ab. Austausch einplanen.', at: 3.2 },
     { lv: 'alarm', dev: 'Ladesäule 2', msg: 'Fehlerstrom erkannt. Nur dieser Ladepunkt ist gesperrt, alles andere läuft weiter.', at: 6.6 }] },

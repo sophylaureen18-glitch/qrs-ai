@@ -1,4 +1,4 @@
-# QRS.AI – aufklappbarer Stromsensor (Klappwandler). Einheitsgröße: Innenradius 1, Achse = X (das Kabel läuft entlang X).
+# QRS – aufklappbarer Stromsensor (Klappwandler). Einheitsgröße: Innenradius 1, Achse = X (das Kabel läuft entlang X).
 # Zwei Hälften mit Scharnier oben bei (0, 1.32, 0): „Sensor_Vorne“ (z > 0) und „Sensor_Hinten“ (z < 0); auf der Webseite klappen sie auf und zu.
 import math, sys
 sys.path.insert(0, '/tmp/blender')
