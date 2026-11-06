@@ -860,6 +860,15 @@ function pumpHQ(parent) {
   return { g, bearing, bOuter, update(time, on = 1) { fA.update(time, .45, on); fB.update(time, .45, on); if (sensor) sensor.material.emissiveIntensity = 2.2 + 1.4 * Math.sin(time * 4); } };
 }
 
+/* --- gemeinsame Helfer: Herzschlag-Takt, Lichtkegel (Werkhalle 04/05, Einsatzorte 07) --- */
+const qrsBeat = t => { const p = ((t % 1.2) + 1.2) % 1.2; return Math.exp(-Math.pow((p - .1) / .045, 2)) + .55 * Math.exp(-Math.pow((p - .32) / .06, 2)); };
+const BEAMTEX = canvasTex(4, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+function lightBeam(color, r = .55, h = 2.6, op = .3) {
+  const geo = new THREE.ConeGeometry(r, h, 28, 1, true); geo.translate(0, -h / 2, 0);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, map: BEAMTEX, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  m.renderOrder = 3; return m;
+}
+
 /* ---------- 04 Footprint + 05 Erkennen: eine gemeinsame Maschinenreihe, jede Maschine mit eigenem Herzschlag (QRS-Komplex) ---------- */
 // 04 und 05 sind dieselbe Szene: beim Wechsel fährt nur die Kamera weiter, nichts wird neu aufgebaut.
 function fwWorld(scene) {
@@ -872,13 +881,44 @@ function fwWorld(scene) {
   const main = tube([V(4, .25, -3.2), V(8.5, .25, -3.2), V(13.5, .25, -3.2)], .05, C.teal, .8); G.add(main); const mf = flow(main.userData.curve, 30, C.core, .12, G);
   const feeds = ch.map((c, i) => { const x = 8.5 + i * 2.5; const tb = tube([V(x, .25, -3.2), V(x, .25, -2), V(x, .5, -1.5)], .04, C.teal, .8); G.add(tb); return { tb, fl: flow(tb.userData.curve, 8, C.core, .1, G) }; });
   const pl = new THREE.PointLight(C.cyan, 5, 12, 2); pl.position.set(.2, 3.5, 1.6); G.add(pl);
+  // Werkhalle als Hintergrund (Blender-Modell werkhalle.glb): FTS pendelt, Wandlüfter drehen, Schaltschrank-LEDs blinken,
+  // die Hallenstrahler werfen weiche Lichtkegel; Datenpulse laufen über die Kabelpritsche zu den Schaltschränken
+  const HALL = { leds: [], qrs: [], rund: [], rot: [], agv: null, lv: null }, HALL_K = .55;
+  const trayFlow = flow(new THREE.CatmullRomCurve3([V(7.1, 4.6, -6.75), V(-1, 4.6, -6.75), V(-9, 4.6, -6.75), V(-17, 4.6, -6.75)]), 26, C.cyan, .09, G);
+  loadModel('/assets/models/werkhalle.glb').then(sc => {
+    const m = sc.clone(true); G.add(m); m.updateMatrixWorld(true); const wp = new THREE.Vector3(), lamps = [], seen = new Set();
+    m.traverse(o => {
+      // Halle bleibt Kulisse: Grundfarben gedämpft, kaum Spiegelung, damit Maschinen und Herzschlag-Kurven vorne bleiben
+      if (o.isMesh && !seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(HALL_K); o.material.envMapIntensity = .25; }
+      if (o.isMesh && /Schrank_LED_|Ladeverteiler_LED/.test(o.name)) { o.material = o.material.clone(); HALL.leds.push(o); if (/Ladeverteiler/.test(o.name)) HALL.lv = o; }
+      else if (o.isMesh && /_QRS/.test(o.name)) { o.material = o.material.clone(); HALL.qrs.push(o); }
+      else if (o.isMesh && /Rundum/.test(o.name)) { o.material = o.material.clone(); HALL.rund.push(o); }
+      if (/^Luefter_W\d_Rotor$/.test(o.name)) HALL.rot.push(o);
+      if (o.name === 'AGV') HALL.agv = o;
+      if (/^Lampe_\d+$/.test(o.name)) lamps.push(o.getWorldPosition(wp).clone());
+    });
+    lamps.forEach(p => {
+      const back = p.z < -3, b = lightBeam(0xffe2b0, 2.3, p.y - .05, back ? .05 : .028); b.material.fog = true; b.position.copy(p); G.add(b);
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), new THREE.MeshBasicMaterial({ map: DOT, color: 0xffd9a0, transparent: true, opacity: back ? .09 : .05, blending: THREE.AdditiveBlending, depthWrite: false }));
+      pool.rotation.x = -Math.PI / 2; pool.position.set(p.x, .04, p.z); G.add(pool);
+    });
+  }).catch(() => {});
+  const hallUpdate = (time, fault) => {
+    trayFlow.update(time, .05, 1);
+    if (HALL.agv) HALL.agv.position.x = -10 + 5.5 * Math.sin(time * .11);
+    HALL.rot.forEach((r, i) => { r.rotation.z = -time * (3.2 + i * .6); });
+    HALL.leds.forEach((o, i) => { o.material.emissiveIntensity = i % 4 === 1 ? (Math.sin(time * 3.1 + i) > 0 ? 2.6 : .5) : 2.2 + .3 * Math.sin(time * 1.7 + i * 1.3); });
+    if (HALL.lv) HALL.lv.material.emissive.setHex(fault > .5 ? C.alarm : C.ok);
+    const bt = qrsBeat(time); HALL.qrs.forEach(o => { o.material.emissiveIntensity = 1.4 + 2.2 * bt; });
+    HALL.rund.forEach((o, i) => { o.material.emissiveIntensity = .6 + 3.2 * Math.pow(Math.max(0, Math.sin(time * 5 + i * 2)), 3); });
+  };
   // Geräte mit Ankerpunkt für die Überlagerung (Fingerabdruck, Herzschlag …)
   const DEV = [{ n: 'Lüftung', p: V(-10.4, 2.9, -.8) }, { n: 'Kompressor', p: V(-6.4, 2.75, -.6) }, { n: 'Pumpe 3', p: V(.6, 3.15, 0) }, { n: 'Ladesäule 1', p: V(8.5, 2.75, -1.2) }, { n: 'Ladesäule 2', p: V(11, 2.75, -1.2) }, { n: 'Ladesäule 3', p: V(13.5, 2.75, -1.2) }];
   const bearingHome = P.bearing.position.clone();
   const W = {
     G, P, ch, feeds, DEV, holders, bearingHome, PUMP: 2, CH2: 4,
     update(time, fault) {
-      P.update(time); rotorH.rotation.z = -time * 7; mf.update(time, .15, 1);
+      P.update(time); rotorH.rotation.z = -time * 7; mf.update(time, .15, 1); hallUpdate(time, fault);
       feeds.forEach((f, i) => { const off = i === 1 ? fault : 0; f.tb.material.opacity = .8 * (1 - off * .9); f.fl.update(time + i, .4, 1 - off); });
       ch.forEach((c, i) => { const bad = i === 1 ? fault : 0; c.screen.material.color.setHex(bad > .5 ? C.alarm : C.ok); if (c.led) { c.led.material.emissive.setHex(bad > .5 ? C.alarm : C.ok); c.led.material.emissiveIntensity = bad > .5 ? 1.6 + 1.2 * Math.sin(time * 6) : 2.2; } });
     },
