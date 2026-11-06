@@ -1241,7 +1241,7 @@ function stUeberall(scene) {
   const A = { waves: null, beams: [], qrs: [], led: [], blink: [], kalt: null, heli: null, flame: null, vit: null, crane: null, dolly: null, banner: null, led1: null, scr: null };
   let loading = false;
   function canvasPlane(w, h, cw, ch) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); return { m, c, x: c.getContext('2d'), t }; }
-  const logo = new Image(); logo.src = '/assets/logo/qrs-ai-abzeichen-dunkel.svg';
+  const logo = new Image(); logo.src = '/assets/logo/qrs-logo.webp';
   function load() {
     if (loading) return; loading = true;
     loadModel('/assets/models/einsatzorte.glb').then(sc => {

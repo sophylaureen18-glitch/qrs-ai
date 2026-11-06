@@ -62,7 +62,7 @@ figure.ph-photo svg{width:34px;height:26px;max-width:none;fill:none;stroke:var(-
 .top.scrolled{background:rgba(5,13,26,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(207,230,255,.08)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.3125rem;font-stretch:88%;letter-spacing:.01em;flex:none}
 .brand svg{width:34px;height:22px}
-/* Logo: Sechseck mit Schriftzug, hängt etwas unter die Kopfleiste; beim Scrollen kleiner */
+/* Logo: Kreis mit Leiterbahnen und „QRS“ (Kundenlogo), hängt etwas unter die Kopfleiste; beim Scrollen kleiner */
 .brand .logo{display:block;height:96px;width:auto;margin-top:26px;transition:height .3s,margin .3s}
 .top.scrolled .brand .logo{height:72px;margin-top:14px}
 .brand:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:6px}

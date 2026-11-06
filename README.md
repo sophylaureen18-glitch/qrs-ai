@@ -52,7 +52,7 @@ Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** mark
 - [ ] Freigabe der Formulierung zu DGUV Vorschrift 3 / TRBS 1201
 - [ ] Freigabe der Angabe „Oberschwingungen bis 9 kHz“
 - [ ] Begriff „Endverteiler (EVT)“ bestätigen
-- [ ] Offizielles Logo (aktuell Wortmarke „QRS.AI“ als Platzhalter)
+- [x] Offizielles Logo eingebaut (Kundenlogo, 06.11.2026): `assets/logo/qrs-logo.png` (Original freigestellt), `qrs-logo.webp`, `qrs-logo-kopfzeile.webp`, Favicons in `assets/`
 - [ ] Fotos: Foto-Platzhalter nur mit eigenem oder lizenziertem Bildmaterial füllen
 - [ ] Empfängeradresse für das Anfrage-Formular festlegen und das Formular freischalten (siehe oben)
 - [ ] Antwortzeit für die Bestätigung nach dem Absenden festlegen (Platzhalter im Formular)
