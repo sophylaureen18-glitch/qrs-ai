@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Signature SDB 3",
     464: "Power quality",
     465: "Last 24 h",
+    466: "Your power distribution speaks up before anything fails.",
+    467: "Three steps to a grid that checks itself",
+    468: "Attach",
+    469: "Choose a level and follow the current through a typical installation.",
   }
 });

@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Podpis SDB 3",
     464: "Kakovost omrežja",
     465: "Zadnjih 24 ur",
+    466: "Vaš razvod elektrike se oglasi, preden kaj odpove.",
+    467: "V treh korakih do omrežja, ki preverja samo sebe",
+    468: "Namestitev",
+    469: "Izberite raven in sledite toku skozi tipično napravo.",
   }
 });

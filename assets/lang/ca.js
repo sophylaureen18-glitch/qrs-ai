@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Signatura SDB 3",
     464: "Qualitat de la xarxa",
     465: "Últimes 24 h",
+    466: "La vostra distribució elèctrica avisa abans que res falli.",
+    467: "En tres passos cap a una xarxa que es revisa a si mateixa",
+    468: "Instal·lar",
+    469: "Trieu un nivell i seguiu el corrent per una instal·lació típica.",
   }
 });

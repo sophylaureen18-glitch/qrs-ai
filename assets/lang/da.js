@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Signatur SDB 3",
     464: "Netkvalitet",
     465: "Seneste 24 t",
+    466: "Din elfordeling giver besked, før noget går ned.",
+    467: "Tre trin til et elnet, der tjekker sig selv",
+    468: "Monter",
+    469: "Vælg et niveau, og følg strømmen gennem et typisk anlæg.",
   }
 });

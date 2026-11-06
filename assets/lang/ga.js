@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Síniú SDB 3",
     464: "Cáilíocht an ghréasáin",
     465: "Na 24 uair dheireanacha",
+    466: "Cuireann do dháileadh leictreachais in iúl duit sula dteipeann ar aon rud.",
+    467: "Trí chéim chuig gréasán a sheiceálann é féin",
+    468: "Feistiú",
+    469: "Roghnaigh leibhéal agus lean an sruth trí shuiteáil thipiciúil.",
   }
 });

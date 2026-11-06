@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Signatur SDB 3",
     464: "Pouer quality",
     465: "Last 24 h",
+    466: "Yer pouer distribution speaks up afore onything fails.",
+    467: "Three steps tae a grid that checks itsel",
+    468: "Attach",
+    469: "Pick a level an follae the current through a typical installation.",
   }
 });

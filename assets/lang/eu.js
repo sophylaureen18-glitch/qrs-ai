@@ -470,5 +470,9 @@ QRS_PACK({
     463: "SDB 3 sinadura",
     464: "Sarearen kalitatea",
     465: "Azken 24 orduak",
+    466: "Zure banaketa elektrikoak abisatzen du zerbait hondatu aurretik.",
+    467: "Hiru urratsetan bere burua egiaztatzen duen sarera",
+    468: "Instalatu",
+    469: "Aukeratu maila bat eta jarraitu korronteari instalazio tipiko batean zehar.",
   }
 });

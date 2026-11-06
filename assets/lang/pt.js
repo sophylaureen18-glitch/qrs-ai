@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Assinatura SDB 3",
     464: "Qualidade da rede",
     465: "Últimas 24 h",
+    466: "A sua distribuição elétrica avisa antes de algo falhar.",
+    467: "Em três passos até uma rede que se verifica a si própria",
+    468: "Instalar",
+    469: "Escolha um nível e siga a corrente através de uma instalação típica.",
   }
 });

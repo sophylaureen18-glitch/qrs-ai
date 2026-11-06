@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Llofnod SDB 3",
     464: "Ansawdd y grid",
     465: "Y 24 awr diwethaf",
+    466: "Mae eich system dosbarthu trydan yn rhoi gwybod cyn i unrhyw beth fethu.",
+    467: "Tri cham at grid sy’n gwirio’i hun",
+    468: "Gosod",
+    469: "Dewiswch lefel a dilynwch y cerrynt drwy osodiad nodweddiadol.",
   }
 });

@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Firma SDB 3",
     464: "Calidad de la red",
     465: "Últimas 24 h",
+    466: "Su distribución eléctrica avisa antes de que algo falle.",
+    467: "En tres pasos hacia una red que se revisa a sí misma",
+    468: "Instalar",
+    469: "Elija un nivel y siga la corriente a través de una instalación típica.",
   }
 });

@@ -469,5 +469,9 @@ QRS_PACK({
     463: "SDB 3 signatuur",
     464: "Võrgu kvaliteet",
     465: "Viimased 24 h",
+    466: "Teie elektrijaotus annab märku enne, kui midagi rikki läheb.",
+    467: "Kolme sammuga võrguni, mis kontrollib ennast ise",
+    468: "Paigaldamine",
+    469: "Valige tasand ja järgige voolu läbi tüüpilise paigaldise.",
   }
 });

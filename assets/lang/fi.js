@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Tunniste SDB 3",
     464: "Sähkön laatu",
     465: "Viimeiset 24 h",
+    466: "Sähkönjakelusi ilmoittaa itsestään ennen kuin jokin vikaantuu.",
+    467: "Kolmessa vaiheessa sähköverkkoon, joka tarkastaa itse itsensä",
+    468: "Asenna",
+    469: "Valitse taso ja seuraa virtaa tyypillisen laitteiston läpi.",
   }
 });

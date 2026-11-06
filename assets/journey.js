@@ -21,10 +21,25 @@ const Journey=(function(){
   const names=['Einspeisung','Hauptverteilung','Unterverteilung','Endverteilung','Verbraucher'];
   const steps=$$('.step'), cap=$('#jcap');
   let cur=0;
-  function setLevel(n){ if(n===cur) return; cur=n; for(let i=1;i<=5;i++){ L[i].classList.toggle('lit',i<=n); L[i].classList.toggle('now',i===n); } steps.forEach(s=>s.classList.toggle('now',+s.dataset.level===n)); cap.textContent='Ebene '+n+' von 5: '+names[n-1]; }
+  function setLevel(n){ if(n===cur) return; cur=n; for(let i=1;i<=5;i++){ L[i].classList.toggle('lit',i<=n); L[i].classList.toggle('now',i===n); }
+    steps.forEach(s=>{ const on=+s.dataset.level===n; s.classList.toggle('now',on); const b=$('.step-h',s); if(b) b.setAttribute('aria-expanded',String(on)); });
+    cap.textContent='Ebene '+n+' von 5: '+names[n-1]; }
   setLevel(1);
-  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) setLevel(+e.target.dataset.level); }); },{rootMargin:'-45% 0px -45% 0px'});
-  steps.forEach(s=>io.observe(s));
+  // Ebenen zum Anklicken (kein Scroll-Effekt): Knopf in der Liste oder Ebene im Schema
+  steps.forEach(s=>{ const b=$('.step-h',s); if(b) b.addEventListener('click',()=>setLevel(+s.dataset.level)); });
+  for(let i=1;i<=5;i++){ L[i].style.cursor='pointer'; L[i].addEventListener('click',()=>setLevel(i)); }
   return {reset(){ cur=0; setLevel(1); }};
 })();
+
+/* ---------- 3D-Clips: laden erst, wenn sie ins Bild kommen; ohne Bewegungswunsch bleibt das Standbild ---------- */
+(function(){
+  const vids=$$('video[data-src]'); if(!vids.length) return;
+  const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(still) return;
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ const v=e.target;
+    if(e.isIntersecting){ if(!v.src) v.src=v.dataset.src; const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
+    else if(!v.paused) v.pause(); }); },{rootMargin:'120px 0px'});
+  vids.forEach(v=>io.observe(v));
 })();
+})();
+

@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Sygnatura SDB 3",
     464: "Jakość sieci",
     465: "Ostatnie 24 h",
+    466: "Twoja instalacja elektryczna daje znać, zanim coś ulegnie awarii.",
+    467: "Trzy kroki do sieci, która sama się sprawdza",
+    468: "Montaż",
+    469: "Wybierz poziom i podążaj za prądem przez typową instalację.",
   }
 });

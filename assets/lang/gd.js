@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Ainm-sgrìobhte SDB 3",
     464: "Càileachd an lìonra",
     465: "Na 24 uairean mu dheireadh",
+    466: "Bheir an sgaoileadh dealain agad fios mus fàillig dad.",
+    467: "Ann an trì ceumannan gu lìonra a nì sgrùdadh air fhèin",
+    468: "Stàladh",
+    469: "Tagh ìre agus lean an sruth tro ionad àbhaisteach.",
   }
 });

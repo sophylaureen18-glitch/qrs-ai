@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Firma SDB 3",
     464: "Kwalità tan-netwerk",
     465: "L-aħħar 24 siegħa",
+    466: "Id-distribuzzjoni tal-elettriku tiegħek tinfurmak qabel ma xi ħaġa tfalli.",
+    467: "Fi tliet passi lejn netwerk li jiċċekkja lilu nnifsu",
+    468: "Waħħal",
+    469: "Agħżel livell u segwi l-kurrent minn installazzjoni tipika.",
   }
 });

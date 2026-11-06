@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Semnătura SDB 3",
     464: "Calitatea rețelei",
     465: "Ultimele 24 h",
+    466: "Distribuția dumneavoastră electrică vă anunță înainte ca ceva să se defecteze.",
+    467: "În trei pași spre o rețea care se verifică singură",
+    468: "Montare",
+    469: "Alegeți un nivel și urmăriți curentul printr-o instalație tipică.",
   }
 });

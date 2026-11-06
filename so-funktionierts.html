@@ -59,13 +59,24 @@
 
 <section class="view-sub" id="view-so-funktionierts" aria-labelledby="h-sf">
   <div class="wrap">
-    <header class="page-head">
-      <h1 id="h-sf">So funktioniert’s</h1>
-      <p class="lede big">Hier erfahren Sie, warum Ihr Stromnetz eine eigene Intelligenz braucht und wie QRS Ihre Anlage von der Einspeisung bis zur Steckdose im Blick behält.</p>
+    <header class="sf-hero">
+      <div class="sf-hero-t">
+        <p class="kick">So funktioniert’s</p>
+        <h1 id="h-sf">Ihre Stromverteilung meldet sich, bevor etwas ausfällt.</h1>
+        <p class="lede big">QRS hört rund um die Uhr hin, erkennt Probleme, bevor etwas ausfällt, und sagt Ihnen verständlich, was zu tun ist.</p>
+        <div class="cta-row">
+          <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+          <a class="btn ghost" href="/leitstand">Leitstand ansehen</a>
+        </div>
+        <ul class="assure">
+          <li><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="7" width="16" height="11" rx="2"/><path d="M8 7V3M14 7V3M7 12.5h8"/></svg><span>Plug &amp; Play: passt in jede bestehende Anlage</span></li>
+          <li><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1 12h5l2-5 3 10 3-12 2 7h5"/></svg><span>Bis zu 5.000 Messwerte in Echtzeit</span></li>
+          <li><span class="tl3" aria-hidden="true"><i style="background:var(--ok)"></i><i style="background:var(--warn)"></i><i style="background:var(--alarm)"></i></span><span>Klare Ampel: Grün, Gelb, Rot</span></li>
+        </ul>
+      </div>
+      <!-- 3D-Animation aus der eigenen Szene (Station 03), kein Fremdmaterial -->
+      <figure class="sf-media sf-hero-m"><video muted loop playsinline preload="none" aria-hidden="true" poster="/assets/media/sf-nerven.jpg"></video></figure>
     </header>
-
-    <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
-    <figure class="ph ph-photo wide sf-open" role="img" aria-label="Platzhalter: Foto – QRS im Einsatz, z. B. Verteiler mit Sensorik (eigenes oder lizenziertes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – QRS im Einsatz, z. B. Verteiler mit Sensorik (eigenes oder lizenziertes Bild)</span></figure>
 
     <section class="blk split" aria-labelledby="h-why">
       <div class="sh">
@@ -81,6 +92,35 @@
         </ul>
         <p>Klassische Prüfungen sind Momentaufnahmen, gemacht bei abgeschalteter Anlage. Wiederholungsprüfungen erfordern oft eine Abschaltung, und ohne Aufzeichnung lässt sich ein Schaden im Nachhinein kaum nachvollziehen.</p>
       </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-3s">
+      <div class="sh">
+        <h2 id="h-3s">In drei Schritten zum Netz, das sich selbst prüft</h2>
+      </div>
+      <ol class="steps3">
+        <li>
+          <figure class="sf-media"><video muted loop playsinline preload="none" aria-hidden="true" poster="/assets/media/sf-anbringen.jpg"></video></figure>
+          <span class="n">01</span>
+          <h3>Anbringen</h3>
+          <p class="k">Ein Sensor legt sich um die Leitung und erfasst, was ins Netz fließt.</p>
+          <p>QRS lässt sich in Ihre bestehende Anlage einbinden.</p>
+        </li>
+        <li>
+          <figure class="sf-media"><video muted loop playsinline preload="none" aria-hidden="true" poster="/assets/media/sf-lernen.jpg"></video></figure>
+          <span class="n">02</span>
+          <h3>Lernen</h3>
+          <p class="k">QRS lernt, wie Ihre Anlage im gesunden Zustand aussieht.</p>
+          <p>Jedes Gerät hat seine eigene elektrische Signatur. Sie wird als Fußabdruck gespeichert.</p>
+        </li>
+        <li>
+          <figure class="sf-media"><video muted loop playsinline preload="none" aria-hidden="true" poster="/assets/media/sf-melden.jpg"></video></figure>
+          <span class="n">03</span>
+          <h3>Melden</h3>
+          <p class="k">Ihre ganze Anlage in einer klaren Ampel-Übersicht.</p>
+          <p>Zeigt genau, welcher Stromkreis und welches Gerät betroffen ist und warum.</p>
+        </li>
+      </ol>
     </section>
 
     <section class="blk" aria-labelledby="h-nerv">
@@ -99,7 +139,7 @@
     <section class="blk" aria-labelledby="h-reise">
       <div class="sh">
         <h2 id="h-reise">Von der Energiequelle bis zur letzten Steckdose</h2>
-        <p class="lede">Scrollen Sie weiter und folgen Sie dem Strom durch die fünf Ebenen einer typischen Anlage.</p>
+        <p class="lede">Wählen Sie eine Ebene und folgen Sie dem Strom durch eine typische Anlage.</p>
       </div>
       <div class="journey">
         <figure class="j-fig">
@@ -107,36 +147,41 @@
           <figcaption class="j-cap" id="jcap">Ebene 1 von 5: Einspeisung</figcaption>
         </figure>
         <div class="j-steps">
-          <article class="step" data-level="1">
-            <span class="n">01</span>
-            <h3>Einspeisung</h3>
-            <p>Hier kommt der Strom in Ihre Anlage, in unserem Beispiel über vier Anschlüsse mit je 500 kVA. QRS misst schon an dieser Stelle, was hereinkommt, und meldet, wenn etwas vom Normalwert abweicht.</p>
-            <span class="spec">4 × 500 kVA</span>
+          <article class="step now" data-level="1">
+            <h3><button class="step-h" type="button" aria-expanded="true" aria-controls="lv-1"><span class="n">01</span><span>Einspeisung</span></button></h3>
+            <div class="step-b" id="lv-1">
+              <p>Hier kommt der Strom in Ihre Anlage, in unserem Beispiel über vier Anschlüsse mit je 500 kVA. QRS misst schon an dieser Stelle, was hereinkommt, und meldet, wenn etwas vom Normalwert abweicht.</p>
+              <span class="spec">4 × 500 kVA</span>
+            </div>
           </article>
           <article class="step" data-level="2">
-            <span class="n">02</span>
-            <h3>Hauptverteilung</h3>
-            <p>Die Niederspannungshauptverteilung (NSHV) ist der zentrale Stromverteiler Ihres Gebäudes. Hier laufen alle Anschlüsse zusammen. QRS sieht an dieser Stelle das Gesamtbild: wie stark das Netz belastet ist und ob Spannung und Frequenz stimmen.</p>
-            <span class="spec">NSHV</span>
+            <h3><button class="step-h" type="button" aria-expanded="false" aria-controls="lv-2"><span class="n">02</span><span>Hauptverteilung</span></button></h3>
+            <div class="step-b" id="lv-2">
+              <p>Die Niederspannungshauptverteilung (NSHV) ist der zentrale Stromverteiler Ihres Gebäudes. Hier laufen alle Anschlüsse zusammen. QRS sieht an dieser Stelle das Gesamtbild: wie stark das Netz belastet ist und ob Spannung und Frequenz stimmen.</p>
+              <span class="spec">NSHV</span>
+            </div>
           </article>
           <article class="step" data-level="3">
-            <span class="n">03</span>
-            <h3>Unterverteilung</h3>
-            <p>Von dort geht der Strom in die Unterverteilungen (UVT), eine pro Bereich, zum Beispiel Halle, Büro oder Serverraum. Jede bekommt ihre eigene Ampel. So sehen Sie sofort, in welchem Bereich etwas nicht stimmt.</p>
-            <span class="spec">4 × 600 A / 400 V</span>
+            <h3><button class="step-h" type="button" aria-expanded="false" aria-controls="lv-3"><span class="n">03</span><span>Unterverteilung</span></button></h3>
+            <div class="step-b" id="lv-3">
+              <p>Von dort geht der Strom in die Unterverteilungen (UVT), eine pro Bereich, zum Beispiel Halle, Büro oder Serverraum. Jede bekommt ihre eigene Ampel. So sehen Sie sofort, in welchem Bereich etwas nicht stimmt.</p>
+              <span class="spec">4 × 600 A / 400 V</span>
+            </div>
           </article>
           <article class="step" data-level="4">
-            <span class="n">04</span>
-            <h3>Endverteilung</h3>
-            <!-- PLATZHALTER: Bedeutung der Abkürzung EVT vom Kunden bestätigen lassen -->
-            <p>In den <span class="ph-t" data-ph="Platzhalter: Begriff bestätigen">Endverteilern (EVT)</span> teilt sich der Strom auf die einzelnen Stromkreise auf. QRS überwacht jeden davon. Zieht ein Stromkreis zu viel Strom, kommt sofort eine Vorwarnung, mit genauer Angabe, wo.</p>
-            <span class="spec">z. B. Warnung ab 16 A je Stromkreis</span>
+            <h3><button class="step-h" type="button" aria-expanded="false" aria-controls="lv-4"><span class="n">04</span><span>Endverteilung</span></button></h3>
+            <div class="step-b" id="lv-4">
+              <!-- PLATZHALTER: Bedeutung der Abkürzung EVT vom Kunden bestätigen lassen -->
+              <p>In den <span class="ph-t" data-ph="Platzhalter: Begriff bestätigen">Endverteilern (EVT)</span> teilt sich der Strom auf die einzelnen Stromkreise auf. QRS überwacht jeden davon. Zieht ein Stromkreis zu viel Strom, kommt sofort eine Vorwarnung, mit genauer Angabe, wo.</p>
+              <span class="spec">z. B. Warnung ab 16 A je Stromkreis</span>
+            </div>
           </article>
           <article class="step" data-level="5">
-            <span class="n">05</span>
-            <h3>Verbraucher</h3>
-            <p>Am Ende hängen die Geräte: Ladesäulen, Kantine, Beleuchtung, IT, Produktion und Objektschutz. Löst ein Fehlerstromschutzschalter (FI) aus, wissen Sie sofort, wo. Und am Stromverbrauch jedes Geräts erkennt QRS, ob es noch richtig arbeitet.</p>
-            <span class="spec">z. B. FI-Auslösung ab 28 mA Fehlerstrom</span>
+            <h3><button class="step-h" type="button" aria-expanded="false" aria-controls="lv-5"><span class="n">05</span><span>Verbraucher</span></button></h3>
+            <div class="step-b" id="lv-5">
+              <p>Am Ende hängen die Geräte: Ladesäulen, Kantine, Beleuchtung, IT, Produktion und Objektschutz. Löst ein Fehlerstromschutzschalter (FI) aus, wissen Sie sofort, wo. Und am Stromverbrauch jedes Geräts erkennt QRS, ob es noch richtig arbeitet.</p>
+              <span class="spec">z. B. FI-Auslösung ab 28 mA Fehlerstrom</span>
+            </div>
           </article>
         </div>
       </div>
@@ -148,7 +193,7 @@
         <p class="lede">QRS blickt zurück, sieht, was gerade passiert, und erkennt, was sich anbahnt.</p>
       </div>
       <div class="tl-axis" aria-hidden="true"><b></b><i></i><b class="now"></b><i></i><b></b></div>
-      <ol class="trio">
+      <ol class="trio cards">
         <li>
           <h3>Vergangenheit</h3>
           <p class="what">Lückenlos zurückschauen</p>
@@ -169,9 +214,28 @@
       </ol>
     </section>
 
+    <section class="blk partners-blk" aria-labelledby="pt-h">
+      <h2 id="pt-h">Partner</h2>
+      <p class="lede">QRS ist ein Gemeinschaftsprojekt mit:</p>
+      <!-- Partnernennung freigegeben (02.11.2026). Nur Namen, keine Logos. -->
+      <ul class="partners">
+        <li>A. Eberle</li><li>Bender</li><li>INDU Electric Gerber</li><li>Schneider Electric</li><li>Siemens</li><li>Statworx KI Service</li><li>Vibrations German Electronic Solutions</li>
+      </ul>
+    </section>
+
+    <section class="sf-cta" aria-labelledby="h-cta">
+      <div>
+        <h2 id="h-cta">Ihr Stromnetz hat einen Puls.</h2>
+        <p class="lede">Wir zeigen Ihnen QRS gerne persönlich und beantworten Ihre Fragen.</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+        <a class="btn ghost" href="/leitstand">Leitstand ansehen</a>
+      </div>
+    </section>
+
     <nav class="next" aria-label="Weiterlesen">
       <a class="next-l" href="/footprint"><span>Weiter:</span> Footprint-Technologie</a>
-      <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
     </nav>
   </div>
 </section>

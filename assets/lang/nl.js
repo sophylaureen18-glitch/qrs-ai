@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Signatuur SDB 3",
     464: "Netkwaliteit",
     465: "Laatste 24 u",
+    466: "Uw stroomverdeling meldt zich voordat er iets uitvalt.",
+    467: "In drie stappen naar een net dat zichzelf controleert",
+    468: "Aanbrengen",
+    469: "Kies een niveau en volg de stroom door een typische installatie.",
   }
 });

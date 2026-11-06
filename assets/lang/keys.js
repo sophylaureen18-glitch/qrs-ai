@@ -464,5 +464,9 @@ window.QRS_KEYS = ["Zum Inhalt springen",
 "Ampel Endverteiler",
 "Signatur UV 3",
 "Netzqualität",
-"Verlauf 24 h"];
+"Verlauf 24 h",
+"Ihre Stromverteilung meldet sich, bevor etwas ausfällt.",
+"In drei Schritten zum Netz, das sich selbst prüft",
+"Anbringen",
+"Wählen Sie eine Ebene und folgen Sie dem Strom durch eine typische Anlage."];
 window.QRS_PACK = function (p) { window.QRS_P = p; };

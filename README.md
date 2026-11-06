@@ -22,6 +22,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 - `assets/reise.js` (Steuerung Startseite), `assets/reise-3d.js` (3D, gebaut aus `src/reise3d.js`), `assets/pulse3d.js` (2D-Rückfall ohne WebGL)
 - `assets/pulse.js` (alte 2D-Startseite, derzeit unbenutzt), `journey.js`, `footprint.js`, `leitstand.js`, `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
 - `api/anfrage.js` – Vercel-Funktion, die Formular-Anfragen per E-Mail weiterleitet
+- `assets/media/` – Bilder und kurze 3D-Schleifen aus den eigenen 3D-Szenen (z. B. für „So funktioniert’s“), kein Fremdmaterial
 - `assets/fonts.css` + `assets/fonts/` – Schriften Saira und Hanken Grotesk, selbst gehostet (SIL Open Font License, keine Verbindung zu Google)
 - `vercel.json` – saubere Adressen ohne `.html` (`cleanUrls`)
 - Alte Entwurfs-Adressen wie `/#leitstand` leiten automatisch auf die neue Seite um.

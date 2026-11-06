@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Signatur SDB 3",
     464: "Elkvalitet",
     465: "Senaste 24 h",
+    466: "Din elfördelning hör av sig innan något går sönder.",
+    467: "Tre steg till ett elnät som kontrollerar sig självt",
+    468: "Montera",
+    469: "Välj en nivå och följ strömmen genom en typisk anläggning.",
   }
 });

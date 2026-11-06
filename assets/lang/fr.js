@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Signature SDB 3",
     464: "Qualité du réseau",
     465: "Dernières 24 h",
+    466: "Votre distribution électrique vous alerte avant toute panne.",
+    467: "Trois étapes vers un réseau qui se contrôle lui-même",
+    468: "Installer",
+    469: "Choisissez un niveau et suivez le courant à travers une installation typique.",
   }
 });

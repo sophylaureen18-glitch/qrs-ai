@@ -469,5 +469,9 @@ QRS_PACK({
     463: "SDB 3 jelalakja",
     464: "Hálózati minőség",
     465: "Utolsó 24 óra",
+    466: "Az Ön villamos elosztója jelez, mielőtt bármi meghibásodna.",
+    467: "Három lépésben egy önmagát ellenőrző hálózatig",
+    468: "Felszerelés",
+    469: "Válasszon egy szintet, és kövesse az áramot egy tipikus rendszeren keresztül.",
   }
 });

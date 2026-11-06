@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Paraksts SDB 3",
     464: "Tīkla kvalitāte",
     465: "Pēdējās 24 h",
+    466: "Jūsu elektrosadale ziņo, pirms kaut kas sabojājas.",
+    467: "Trīs soļos līdz tīklam, kas pārbauda pats sevi",
+    468: "Uzstādīt",
+    469: "Izvēlieties līmeni un sekojiet strāvai cauri tipiskai iekārtai.",
   }
 });

@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Sinadur SDB 3",
     464: "Kalite ar rouedad",
     465: "24 eurvezh diwezhañ",
+    466: "Ho tasparzh tredan a gemenn deoc'h a-raok ma c'hoarvezo ur gudenn.",
+    467: "E tri fazenn betek ur rouedad a wir anezhi hec'h-unan",
+    468: "Staliañ",
+    469: "Dibabit ul live ha heuliit ar red dre ur staliadur boutin.",
   }
 });

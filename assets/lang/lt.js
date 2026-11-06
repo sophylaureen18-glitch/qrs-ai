@@ -469,5 +469,9 @@ QRS_PACK({
     463: "SDB 3 parašas",
     464: "Tinklo kokybė",
     465: "Paskutinės 24 val.",
+    466: "Jūsų elektros skirstymo sistema praneša dar prieš ką nors sugendant.",
+    467: "Trimis žingsniais iki tinklo, kuris tikrina pats save",
+    468: "Pritvirtinti",
+    469: "Pasirinkite lygį ir sekite srovę per tipinę įrangą.",
   }
 });

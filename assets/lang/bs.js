@@ -470,5 +470,9 @@ QRS_PACK({
     463: "Potpis SDB 3",
     464: "Kvalitet mreže",
     465: "Posljednja 24 h",
+    466: "Vaša razvodna mreža javlja se prije nego što nešto otkaže.",
+    467: "U tri koraka do mreže koja sama sebe provjerava",
+    468: "Postavljanje",
+    469: "Odaberite nivo i pratite struju kroz tipično postrojenje.",
   }
 });

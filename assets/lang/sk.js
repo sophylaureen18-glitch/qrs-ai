@@ -469,5 +469,9 @@ QRS_PACK({
     463: "Podpis SDB 3",
     464: "Kvalita siete",
     465: "Posledných 24 h",
+    466: "Váš rozvod elektriny sa ozve skôr, než niečo zlyhá.",
+    467: "V troch krokoch k sieti, ktorá sa kontroluje sama",
+    468: "Pripevniť",
+    469: "Vyberte úroveň a sledujte prúd typickým zariadením.",
   }
 });
