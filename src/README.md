@@ -31,6 +31,9 @@ Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, des
 - `pumpe.py` → `assets/models/pumpe.glb` (Station 04/05: Kreiselpumpe mit Motor, Kupplungsschutz, Spiralgehäuse, Armaturen, QRS-Sensor)
 - `ladepark.py` → `assets/models/ladepark.glb` (Station 04/05: Ladesäule mit Kabel und Elektroauto)
 - `maschinen.py` → `assets/models/maschinen.glb` (Station 04/05: Kompressor, Lüftung mit eigenem Rotor `Luefter_Rotor`, Datenspeicher)
+- `quelle_land.py` → `assets/models/quelle_land.glb` (Station 02, Teil 1: Landschaft bei Nacht – Windpark mit drehenden Rotoren `Wind_*_Rotor` und Warnlichtern, Umspannwerk, Solarpark, Dorf mit erleuchteten Fenstern am Ende des Hauptkabels, Bäume, Zaun am Kabelendverschluss)
+- `kabeltrasse.py` → `assets/models/kabeltrasse.glb` (Station 02, Teil 2: Kabelkeller im Makro-Maßstab – drei Phasen L1/L2/L3 mit QRS-Messklemmen, Steuerleitungen, Wand mit Leuchten und Verteilerkasten)
+- `verteilung.py` → `assets/models/verteilung.glb` (Station 03: die Anlage unter dem Nervennetz – Hauptverteilung als Schrankring, vier Unterverteilungen, zwölf Stromkreise mit Geräten, Kabelkanäle als Nervenbahnen; Winkel passend zum Netz)
 - `werkhalle.py` → `assets/models/werkhalle.glb` (Station 04/05: Werkhalle als Hintergrund – Schaltschränke mit LED-Leisten `Halle_Schrank_LED_*`, Druckbehälter, Rohrbrücke mit Sammler der Pumpe, Kabelpritsche, Rolltor mit Ladeverteiler, Hochregal, Hallenstrahler mit Leeren `Lampe_*` für die Lichtkegel, Wandlüfter mit Rotor `Luefter_W*_Rotor`, fahrerloses Transportfahrzeug `AGV`; Farben dämpft die Webseite, damit die Maschinen vorne bleiben)
 - `leitwarte.py` → `assets/models/leitwarte.glb` (Station 06: Kontrollraum mit Videowand, Pult, sechs Monitoren, Stühlen; Bildschirminhalte zeichnet die Webseite live, Leere `Videowand` und `Monitor_0…5` geben ihre Lage vor)
 - `einsatzorte.py` → `assets/models/einsatzorte.glb` (Station 07: sechs Einsatzorte als Dioramen auf Sechseck-Sockeln – Festivalbühne, Filmset, Rechenzentrum, Baustelle, Bohrinsel, Messestand – mit Zentrale in der Mitte; Wurzeln `Ort_*`, bewegliche Teile und Leuchtpunkte als eigene Knoten)
@@ -40,3 +43,7 @@ Oberlichter `Oberlicht_*` und `LED_Status` werden auf der Webseite animiert, des
 - `halle.py` → `assets/models/halle.glb` (Station 01: Produktionshalle mit Förderband, Industrieroboter, Hallenlampen)
 - `untergrund.py` → `assets/models/untergrund.glb` (Station 01: Bodenplatte, Erde und Kabelnetz unter der Halle)
 - Gemeinsame Bausteine: `qrs_lib.py`. Bauen und exportieren: `python build.py <skript> <Sammlung> <ziel.glb>` (mit dem Python-Modul `bpy`), danach `gltf-transform meshopt`.
+
+## Weltkarte (Station 07)
+
+`src/weltkarte.mjs` erzeugt `assets/models/weltkarte.bin` (Punktraster der Landflächen, mittabstandstreue Projektion mit Deutschland in der Mitte, 180° = 40 m; Int16-Paare x·100, z·100). Benötigt die npm-Pakete `world-atlas`, `topojson-client` und `d3-geo`: `node src/weltkarte.mjs` im Ordner mit `node_modules` ausführen.

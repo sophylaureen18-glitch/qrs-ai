@@ -542,6 +542,20 @@ function stQuelle(scene) {
   const MAIN = new THREE.CatmullRomCurve3([V(EX, .32, EZ + 1.2), V(5.6, .32, -6), V(4.2, .34, -2), V(2.4, .34, 1.4), V(0, .34, 3.6), V(-3, .34, 5), V(-8, .34, 6.2), V(-11.2, .34, 6.5)]);
   const mainFlow = flow(MAIN, 16, C.core, .26, WA);
   loadModel('/assets/models/mast.glb').then(sc => { const tpl = {}; sc.children.forEach(c => { tpl[c.name] = c; }); holders.forEach(h => h.add(tpl.Mast.clone(true))); WA.add(tpl.Anlage.clone(true)); }).catch(() => {});
+  // Landschaft (Blender-Modell quelle_land.glb): Windpark als Energiequelle, Umspannwerk, Solarpark, Dorf am Ende des Hauptkabels, Bäume.
+  // Die Windräder stehen weit weg: ohne Nebel, dafür dunkler, damit sie als Silhouetten mit roten Warnlichtern sichtbar bleiben.
+  const LAND = { rot: [], red: [] };
+  later(() => loadModel('/assets/models/quelle_land.glb').then(sc => {
+    const m = sc.clone(true), seen = new Set(); WA.add(m);
+    m.traverse(o => {
+      if (!o.isMesh) { if (/^Wind_\d+_Rotor$/.test(o.name)) LAND.rot.push(o); return; }
+      let far = false; for (let q = o.parent; q; q = q.parent) if (/^Wind_\d+$/.test(q.name)) far = true;
+      if (far) { o.material = o.material.clone(); o.material.fog = false; o.material.color.setHex(0x16233a); o.material.envMapIntensity = .15; if (/Licht/.test(o.name)) LAND.red.push(o); else o.material.emissiveIntensity = 0; }
+      else if (!seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(.7); o.material.envMapIntensity = .3; }
+    });
+  }).catch(() => {}));
+  [[11.6, 7.1, -19.5], [30.4, 7.1, -19.5], [11.6, 7.1, -34.5]].forEach(p => { const d = glowDot(0xffd9a0, 3.2, .5); d.position.set(...p); WA.add(d); });
+  [-36, -30, -24, -18, -12].forEach(x => { const d = glowDot(0xffd9a0, 2.4, .45); d.position.set(x, 4.25, 1.45); WA.add(d); });
   const arcN = 12, arcGeo = new THREE.BufferGeometry(), arcPos = new Float32Array(arcN * 3); arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
   const arc = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); WA.add(arc);
   const arcL = new THREE.PointLight(0x9fe9ff, 0, 16, 2); WA.add(arcL); let arcK = -1;
@@ -554,6 +568,17 @@ function stQuelle(scene) {
   ground(WB);
   const Y = 1.2; let copper = null;
   loadModel('/assets/models/kabel.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && /Kupfer$/.test(o.name)) { o.material = o.material.clone(); copper = o; } }); WB.add(m); }).catch(() => {});
+  // Hintergrund im Makro (Blender-Modell kabeltrasse.glb): weitere Kabeltrassen im selben Großmaßstab, die drei Phasen haben eigene QRS-Messklemmen
+  const TR = { qrs: [], led: [] };
+  later(() => loadModel('/assets/models/kabeltrasse.glb').then(sc => {
+    const m = sc.clone(true), seen = new Set(); WB.add(m);
+    m.traverse(o => { if (!o.isMesh) return;
+      if (!seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(.7); o.material.envMapIntensity = .22; }
+      if (/QRS/.test(o.name)) { o.material = o.material.clone(); TR.qrs.push(o); } else if (/LED/.test(o.name)) { o.material = o.material.clone(); TR.led.push(o); } });
+  }).catch(() => {}));
+  for (let i = 0; i < 8; i++) { const d = glowDot(i % 3 === 1 ? 0xffd9a0 : 0xcfe6ff, 4.5, .22); d.position.set(-13 + i * 6, 6.2, -8.7); WB.add(d); }
+  const NMD = 140, mdPos = new Float32Array(NMD * 3), mdS = Array.from({ length: NMD }, () => [Math.random() * 16 - 2, Math.random() * 4.5, Math.random() * 9 - 6, .05 + Math.random() * .12]);
+  const mdGeo = new THREE.BufferGeometry(); mdGeo.setAttribute('position', new THREE.BufferAttribute(mdPos, 3)); const mdust = new THREE.Points(mdGeo, pointsMat(0xcfe6ff, .05, .45)); WB.add(mdust);
   const RN = 9, rings = Array.from({ length: RN }, () => { const r = new THREE.Mesh(new THREE.TorusGeometry(.8, .022, 8, 80), glowMat(C.teal, 0)); r.rotation.y = Math.PI / 2; WB.add(r); return r; });
   const SX = 3.4, SP = V(SX, Y, 0), sens = qrsSensor(WB, .64), fx = snapFx(WB), hol = holo(WB, V(SX + .9, Y + 2.15, .4), 2.4, 1.1, .85), rise = riser(WB, 70);
   const data = flow(new THREE.CatmullRomCurve3([V(SX, Y + 1.25, 0), V(SX + 3, Y + 1.0, 0), V(SX + 10, Y + .9, 0), V(SX + 26, Y + .9, 0)]), 26, C.cyan, .12, WB);
@@ -568,6 +593,7 @@ function stQuelle(scene) {
       // Licht-Rausch beim Eintauchen ins Kabel (Streifen + heller Schleier verdecken den Wechsel)
       out.warp = 0; out.fov = 0; out.veil = Math.max(0, 1 - Math.abs(tau - DIVE) / .4) * .5; // sanfte Überblendung von Kabel zu Kabel
       if (!inB) {
+        LAND.rot.forEach((r, i) => { r.rotation.z = time * (.55 + i * .04) + i; }); const blink = (time % 1.6) < .5 ? 4 : .25; LAND.red.forEach(o => { o.material.emissiveIntensity = blink; });
         pulses.forEach((p, i) => p.update(time + i * .37, .1, 1)); downs.forEach((d, i) => d.f.update(time + i * .5, .22, 1)); mainFlow.update(time, .08, sm(tau, 1, 2));
         lines.forEach((m, i) => { m.material.opacity = .33 + .12 * Math.sin(time * 2 + i); });
         const ak = Math.floor(time / 1.8), af = (time / 1.8) % 1;
@@ -577,6 +603,8 @@ function stQuelle(scene) {
       }
       const tb = tau - DIVE, on = sm(tau, CLICK, CLICK + .15);
       if (copper) copper.material.emissiveIntensity = .12 + .1 * Math.abs(Math.sin(time * Math.PI));
+      const tbt = qrsBeat(time); TR.qrs.forEach(o => { o.material.emissiveIntensity = 1 + 2.4 * tbt; }); TR.led.forEach((o, i) => { o.material.emissiveIntensity = Math.sin(time * 3 + i) > 0 ? 2.4 : .7; });
+      mdS.forEach(([x, y, z, sp], i) => { mdPos[i * 3] = x + Math.sin(time * .3 + i) * .3; mdPos[i * 3 + 1] = (y + time * sp) % 4.5; mdPos[i * 3 + 2] = z; }); mdGeo.attributes.position.needsUpdate = true;
       rings.forEach((r, i) => { const u = ((time * .09 + i / RN) % 1), x = .4 + u * 14; r.position.set(x, Y, 0); const near = Math.exp(-((x - SX) ** 2) / .12) * on; r.scale.setScalar(1 + u * .25 - near * .15); r.material.opacity = (.55 * Math.sin(Math.PI * u) + 1.2 * near) * sm(tb, .1, .9); r.material.color.setHex(near > .3 ? 0xe6fffb : C.teal); });
       const d = sm(tau, CLICK - 1.6, CLICK - .25), open = 1 - sm(tau, CLICK - .3, CLICK);
       sens.root.position.copy(SP).add(V(0, (1 - d) * 3.2, (1 - d) * 1.4)); sens.root.rotation.z = (1 - d) * .6; sens.root.rotation.x = (1 - d) * -.4; sens.set(open, on, time);
@@ -806,6 +834,26 @@ function stNerven(scene) {
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = .03; T.add(pool);
   // Beschriftungen gut lesbar groß; liegt eine gerade hinter dem Text, wird sie ausgeblendet
   const tags = N.tags.map(([t, p, at]) => { const l = label(t, { size: 1.9 }); l.position.copy(p); T.add(l); return [l, at, l.scale.clone(), { vis: 1 }]; });
+  // Die echte Anlage unter dem Netz (Blender-Modell verteilung.glb): Hauptverteilung in der Mitte, vier Unterverteilungen,
+  // zwölf Stromkreise mit Geräten; Pulse laufen durch die Kabelkanäle wie Reize durch die Nervenbahnen
+  const AN = { qrs: [], led: [], rad: [], st: [] }, NAZ = [0, 1, 2, 3].map(k => k * Math.PI / 2 + .4), PR = (r, a, y = .1) => V(r * Math.cos(a), y, r * Math.sin(a));
+  const chan = []; NAZ.forEach((az, k) => { chan.push(flow(new THREE.CatmullRomCurve3([PR(2.95, az), PR(4.75, az)]), 3, C.cyan, .22, T)); for (let j = 0; j < 3; j++) chan.push(flow(new THREE.CatmullRomCurve3([PR(5.95, az), PR(8.35, az + (j - 1) * .45)]), 3, C.lav, .2, T)); });
+  later(() => loadModel('/assets/models/verteilung.glb').then(sc => {
+    const m = sc.clone(true), seen = new Set(); T.add(m);
+    m.traverse(o => {
+      if (o.isMesh && !seen.has(o.material)) { seen.add(o.material); o.material.color.multiplyScalar(.75); o.material.envMapIntensity = .35; }
+      if (o.isMesh && /QRS/.test(o.name)) { o.material = o.material.clone(); AN.qrs.push(o); }
+      else if (o.isMesh && /LED/.test(o.name)) { o.material = o.material.clone(); AN.led.push(o); }
+      else if (o.isMesh && /Status_/.test(o.name)) { o.material = o.material.clone(); AN.st.push(o); }
+      if (/_Rad$/.test(o.name)) AN.rad.push(o);
+    });
+  }).catch(() => {}));
+  // ringsum: Messwerte als Balken-Skala (bis zu 5.000 Werte), dazu feiner Messstaub, der langsam aufsteigt
+  const NB = 200, bars = new THREE.InstancedMesh(new THREE.BoxGeometry(.09, 1, .09).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: C.teal, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }), NB);
+  bars.frustumCulled = false; G.add(bars); const bm = new THREE.Matrix4(), bq = new THREE.Quaternion(), bs = new THREE.Vector3(), bp = new THREE.Vector3(), bc = new THREE.Color();
+  for (let i = 0; i < NB; i++) bars.setColorAt(i, bc.setHex(i % 7 === 0 ? C.lav : C.teal));
+  const NDUST = 260, dPos = new Float32Array(NDUST * 3), dSeed = []; for (let i = 0; i < NDUST; i++) { const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 20; dSeed.push([a, r, Math.random() * 14, .15 + Math.random() * .35]); }
+  const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3)); const dust = new THREE.Points(dGeo, pointsMat(0xb9c8ff, .16, .55)); G.add(dust);
   let cam = null; const _v = new THREE.Vector3();
   const behind = (l, time) => { const L = textLines(time); if (!cam || !L.length) return false; l.getWorldPosition(_v); const dist = _v.distanceTo(cam.position); _v.project(cam);
     const ppu = innerHeight / (2 * dist * Math.tan(cam.fov * Math.PI / 360)), hw = l.scale.x * ppu / 2, hh = l.scale.y * ppu / 2, x = (_v.x + 1) / 2 * innerWidth, y = (1 - _v.y) / 2 * innerHeight, m = 12;
@@ -817,6 +865,14 @@ function stNerven(scene) {
       const g = sm(tau, .15, 3.8) * 1.2; U.uGrow.value = g; U.uTime.value = time; U.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * (innerWidth / innerHeight < .8 ? .8 : 1.05);
       nuc.forEach(c => { const f = Math.pow(Math.max(0, Math.sin((time * .8 + c.ph) * Math.PI)), 12); c.n.material.opacity = (.22 + .35 * f) * sm(tau, 0, .8); c.o.material.opacity = (.6 + .4 * f) * sm(tau, 0, .8); c.n.scale.setScalar(1 + .08 * f); });
       core.scale.setScalar(1 + .12 * Math.sin(time * 3)); ring.scale.setScalar(1 + .25 * ((time * .6) % 1)); ring.material.opacity = .7 * (1 - (time * .6) % 1); pool.material.opacity = .3 * sm(tau, 2.6, 4.4);
+      const on = sm(tau, .4, 2); chan.forEach((c, i) => c.update(time + i * .23, .35, on));
+      const bt = qrsBeat(time); AN.qrs.forEach(o => { o.material.emissiveIntensity = 1.2 + 2.4 * bt; });
+      AN.led.forEach((o, i) => { o.material.emissiveIntensity = i % 3 === 0 ? (Math.sin(time * 3 + i) > 0 ? 2.4 : .6) : 2 + .4 * Math.sin(time * 2 + i); });
+      AN.st.forEach((o, i) => { o.material.emissiveIntensity = .7 + 1.1 * Math.pow(Math.max(0, Math.sin(time * 1.6 - i * .52)), 4); });
+      AN.rad.forEach((r, i) => { r.rotation.z = -time * (5 + i); });
+      bq.identity(); for (let i = 0; i < NB; i++) { const a = i / NB * Math.PI * 2 + time * .02, h = (.25 + 1.6 * Math.pow(Math.abs(Math.sin(i * .37 + time * 1.7) * Math.sin(i * .11 - time * .9)), 1.5)) * on; bp.set(Math.cos(a) * 13.6, 0, Math.sin(a) * 13.6); bs.set(1, Math.max(.01, h), 1); bm.compose(bp, bq, bs); bars.setMatrixAt(i, bm); }
+      bars.instanceMatrix.needsUpdate = true;
+      dSeed.forEach(([a, r, y0, sp], i) => { const y = (y0 + time * sp) % 14, aa = a + time * .02; dPos[i * 3] = Math.cos(aa) * r; dPos[i * 3 + 1] = y; dPos[i * 3 + 2] = Math.sin(aa) * r; }); dGeo.attributes.position.needsUpdate = true; dust.material.opacity = .5 * on;
       const lk = innerWidth / innerHeight < .8 ? 1.3 : 1; tags.forEach(([l, at, s0, st], i) => { st.vis += ((behind(l, time) ? 0 : 1) - st.vis) * Math.min(1, dt * 6); l.material.opacity = sm(g, at, at + .12) * sm(tau, 2.2 + i * .5, 2.8 + i * .5) * st.vis; l.scale.copy(s0).multiplyScalar(lk); });
     },
     cam(tau, time) {
@@ -831,6 +887,8 @@ function stNerven(scene) {
 /* ---------- Blender-Modelle (GLB) ---------- */
 // Jedes Modell wird nur einmal geladen und dann pro Szene geklont. Bis es da ist, bleibt die einfache Form sichtbar.
 const GLB = {}; let glbLoader = null;
+// Hintergrund-Modelle erst kurz nach dem Seitenstart laden, damit die ersten Bilder schnell da sind
+const later = f => setTimeout(f, 2500);
 function loadModel(url) {
   if (!GLB[url]) { if (!glbLoader) { glbLoader = new GLTFLoader(); glbLoader.setMeshoptDecoder(MeshoptDecoder); } GLB[url] = new Promise((res, rej) => glbLoader.load(url, g => res(g.scene), undefined, rej)); }
   return GLB[url];
@@ -885,7 +943,7 @@ function fwWorld(scene) {
   // die Hallenstrahler werfen weiche Lichtkegel; Datenpulse laufen über die Kabelpritsche zu den Schaltschränken
   const HALL = { leds: [], qrs: [], rund: [], rot: [], agv: null, lv: null }, HALL_K = .55;
   const trayFlow = flow(new THREE.CatmullRomCurve3([V(7.1, 4.6, -6.75), V(-1, 4.6, -6.75), V(-9, 4.6, -6.75), V(-17, 4.6, -6.75)]), 26, C.cyan, .09, G);
-  loadModel('/assets/models/werkhalle.glb').then(sc => {
+  later(() => loadModel('/assets/models/werkhalle.glb').then(sc => {
     const m = sc.clone(true); G.add(m); m.updateMatrixWorld(true); const wp = new THREE.Vector3(), lamps = [], seen = new Set();
     m.traverse(o => {
       // Halle bleibt Kulisse: Grundfarben gedämpft, kaum Spiegelung, damit Maschinen und Herzschlag-Kurven vorne bleiben
@@ -902,7 +960,7 @@ function fwWorld(scene) {
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), new THREE.MeshBasicMaterial({ map: DOT, color: 0xffd9a0, transparent: true, opacity: back ? .09 : .05, blending: THREE.AdditiveBlending, depthWrite: false }));
       pool.rotation.x = -Math.PI / 2; pool.position.set(p.x, .04, p.z); G.add(pool);
     });
-  }).catch(() => {});
+  }).catch(() => {}));
   const hallUpdate = (time, fault) => {
     trayFlow.update(time, .05, 1);
     if (HALL.agv) HALL.agv.position.x = -10 + 5.5 * Math.sin(time * .11);
@@ -1104,6 +1162,31 @@ function stUeberall(scene) {
   }
   const core = glowDot(C.teal, 2.2, .5); core.position.y = .9; RING.add(core);
   if (typeof QRS_PREVIEW !== 'undefined') window.__qrsSites = sites;
+  // Weltkarte als Punktraster am Boden (mittabstandstreue Projektion, Mitte = Deutschland unter der Zentrale): QRS.AI ist überall im Einsatz.
+  // Ein Messimpuls läuft als Welle von der Mitte nach außen; Bögen verbinden Städte, an den Städten pulsieren Ortungsringe.
+  const WM = { pts: null, u: { uTime: { value: 0 }, uOp: { value: 0 }, uScale: { value: 400 }, uTex: { value: DOT } } };
+  const CITIES = [['New York', -11.33, -5.24], ['São Paulo', -15.24, 12.8], ['Dubai', 9.01, 3.18], ['Singapur', 20.25, -1.35], ['Tokio', 11.58, -14.27], ['Sydney', 31.4, -9.16], ['Lagos', -1.61, 9.83], ['Mumbai', 12.81, 1.96], ['Los Angeles', -12.18, -14.02], ['Kapstadt', 2.3, 18.8], ['Mexiko-Stadt', -17.14, -8.63]];
+  const CP = n => { const c = CITIES.find(q => q[0] === n); return V(c[1], .06, c[2]); };
+  const ARCS = [['Los Angeles', 'Mexiko-Stadt'], ['Mexiko-Stadt', 'São Paulo'], ['New York', 'Los Angeles'], ['New York', 'São Paulo'], ['São Paulo', 'Kapstadt'], ['Kapstadt', 'Lagos'], ['Dubai', 'Mumbai'], ['Mumbai', 'Singapur'], ['Singapur', 'Sydney'], ['Singapur', 'Tokio'], ['Tokio', 'Los Angeles'], ['Lagos', 'New York']];
+  const arcFlows = [], pings = [];
+  ARCS.forEach(([a, b], i) => { const A0 = CP(a), B0 = CP(b), d = A0.distanceTo(B0), M = A0.clone().lerp(B0, .5); M.y = 1 + d * .26;
+    const cu = new THREE.QuadraticBezierCurve3(A0, M, B0), col = i % 3 === 1 ? C.magenta : i % 3 === 2 ? C.violet : C.teal;
+    const tb = new THREE.Mesh(new THREE.TubeGeometry(cu, 48, .028, 5, false), glowMat(col, .32)); tb.material.fog = false; G.add(tb);
+    const f = flow(cu, 3, C.core, .3, G); f.p.material.fog = false; arcFlows.push(f); });
+  CITIES.forEach(([n, x, z], i) => { const col = i % 2 ? C.magenta : C.teal; const d = glowDot(col, 1.1, .8); d.material.fog = false; d.position.set(x, .3, z); G.add(d);
+    const r = new THREE.Mesh(new THREE.RingGeometry(.9, 1.05, 48), glowMat(col, .5)); r.material.fog = false; r.rotation.x = -Math.PI / 2; r.position.set(x, .05, z); G.add(r); pings.push({ r, ph: i * .37 }); });
+  function loadMap() {
+    if (WM.pts) return; WM.pts = true;
+    fetch('/assets/models/weltkarte.bin').then(r => r.arrayBuffer()).then(buf => {
+      const a = new Int16Array(buf), n = a.length / 2, pos = new Float32Array(n * 3), rr = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const x = a[i * 2] / 100, z = a[i * 2 + 1] / 100; pos[i * 3] = x; pos[i * 3 + 1] = .035; pos[i * 3 + 2] = z; rr[i] = Math.hypot(x, z); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aR', new THREE.BufferAttribute(rr, 1));
+      const m = new THREE.ShaderMaterial({ uniforms: WM.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: 'attribute float aR; uniform float uTime; uniform float uScale; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float w = fract(aR / 40.0 - uTime * .07); float wave = smoothstep(0.0, .03, w) * (1.0 - smoothstep(.03, .16, w)); vA = (.3 + 1.2 * wave) * (1.0 - smoothstep(27.0, 36.5, aR)); gl_PointSize = (.15 + .08 * wave) * uScale / -mv.z; }',
+        fragmentShader: 'uniform sampler2D uTex; uniform float uOp; varying float vA; void main(){ float t = texture2D(uTex, gl_PointCoord).a; gl_FragColor = vec4(.3, .9, .86, t * vA * uOp); }' });
+      const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 1; G.add(p); WM.p = p;
+    }).catch(() => {});
+  }
   // Modell (wird erst kurz vor Station 07 geladen, damit der Seitenstart schnell bleibt)
   const A = { waves: null, beams: [], qrs: [], led: [], blink: [], kalt: null, heli: null, flame: null, vit: null, crane: null, dolly: null, banner: null, led1: null, scr: null };
   let loading = false;
@@ -1181,8 +1264,11 @@ function stUeberall(scene) {
   return {
     group: G,
     update(tau, time) {
-      load();
+      load(); loadMap();
       RING.rotation.y = time * .12; flows.forEach((f, i) => f.update(time + i * .2, .22, 1));
+      const wo = sm(tau, .3, 2.2); WM.u.uTime.value = time; WM.u.uOp.value = wo; WM.u.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * .5;
+      arcFlows.forEach((f, i) => f.update(time + i * .31, .12, wo));
+      pings.forEach(({ r, ph }) => { const u = (time * .45 + ph) % 1; r.scale.setScalar(.4 + 1.1 * u); r.material.opacity = .42 * (1 - u) * wo; });
       labs.forEach((l, i) => { l.material.opacity = sm(tau, .6 + i * .3, 1.1 + i * .3); });
       const bt = qrsBeat(time);
       A.qrs.forEach(q => { q.m.emissiveIntensity = q.b * (.45 + .9 * bt); });
