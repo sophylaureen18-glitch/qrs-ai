@@ -15,14 +15,7 @@
 <!-- Sprache: gespeicherte Wahl, sonst nach Browsersprache (Deutsch oder Englisch); Englisch wird beim Laden übersetzt -->
 <script>try{var q=localStorage.getItem('qrs-lang'),h=document.documentElement;if(!q){var n=navigator.languages||[navigator.language||'de'];q=n.some(function(x){return /^de/i.test(x)})?'de':'en'}if(/^[a-z]{2,3}$/.test(q)&&q!=='de'){h.lang=q;h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},3000);document.write('<script src="/assets/lang/keys.js"><\/script><script src="/assets/lang/'+q+'.js"><\/script>')}}catch(e){}</script>
 <script src="/assets/i18n.js" defer></script>
-<!--
-  SCHRIFTEN: Für den Entwurf werden Saira und Hanken Grotesk von Google Fonts geladen.
-  Vor dem Go-live bitte lokal hosten (DSGVO, vgl. Urteil LG München I vom 20.01.2022 zu Google Fonts):
-  woff2-Dateien herunterladen, neben die Seite legen und per @font-face einbinden, dann diese <link>-Tags entfernen.
--->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body class="p-footprint">
@@ -147,9 +140,8 @@
     <nav aria-label="Rechtliches und Domains">
       <a href="https://www.qrs-ai.com">qrs-ai.com</a>
       <a href="https://www.qrs-ai.de">qrs-ai.de</a>
-      <!-- PLATZHALTER: Impressum und Datenschutz verlinken -->
-      <a class="ph" href="#impressum">Impressum</a>
-      <a class="ph" href="#datenschutz">Datenschutz</a>
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
     </nav>
   </div>
 </footer>

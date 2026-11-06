@@ -15,11 +15,14 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 | Leistungen | `leistungen.html` | `/leistungen` |
 | Einsatzgebiete | `einsatzgebiete.html` | `/einsatzgebiete` |
 | Kontakt mit Anfrage-Formular | `kontakt.html` | `/kontakt` (Formular: `/kontakt#anfrage`) |
+| Impressum (Firmendaten noch Platzhalter) | `impressum.html` | `/impressum` |
+| Datenschutzerklärung (Firmendaten noch Platzhalter) | `datenschutz.html` | `/datenschutz` |
 
 - `assets/site.css` – alle Stile · `assets/site.js` – Header, Menü, Kontaktdaten (`CONFIG`), Hilfsfunktionen
 - `assets/reise.js` (Steuerung Startseite), `assets/reise-3d.js` (3D, gebaut aus `src/reise3d.js`), `assets/pulse3d.js` (2D-Rückfall ohne WebGL)
 - `assets/pulse.js` (alte 2D-Startseite, derzeit unbenutzt), `journey.js`, `footprint.js`, `leitstand.js`, `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
 - `api/anfrage.js` – Vercel-Funktion, die Formular-Anfragen per E-Mail weiterleitet
+- `assets/fonts.css` + `assets/fonts/` – Schriften Saira und Hanken Grotesk, selbst gehostet (SIL Open Font License, keine Verbindung zu Google)
 - `vercel.json` – saubere Adressen ohne `.html` (`cleanUrls`)
 - Alte Entwurfs-Adressen wie `/#leitstand` leiten automatisch auf die neue Seite um.
 
@@ -45,7 +48,8 @@ Die Funktion prüft alle Angaben erneut auf dem Server, hat einen versteckten Sp
 
 Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** markiert; im Code als `<!-- PLATZHALTER: … -->`, Kontaktdaten im `CONFIG`-Block in `assets/site.js`.
 
-- [ ] Betreiber der Seite (Impressum, Datenschutz, Footer)
+- [ ] Betreiber der Seite: Firmendaten in `impressum.html`, `datenschutz.html` und im Footer eintragen (Seiten stehen, Angaben sind gestrichelte Platzhalter); Firmenname, Telefon und E-Mail zusätzlich im `CONFIG`-Block in `assets/site.js`
+- [ ] Verträge zur Auftragsverarbeitung (AVV) mit Vercel und Resend auf den Kunden abschließen; Impressum und Datenschutz vor dem Livegang fachlich prüfen lassen
 - [ ] Ansprechpartner (Name, Funktion, Foto) und Kontaktdaten (E-Mail, Telefon)
 - [ ] Showroom (ob es einen gibt, wo, wessen)
 - [ ] Referenzen – Namen und Details nur nach Freigabe der Kunden
@@ -56,8 +60,8 @@ Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** mark
 - [ ] Fotos: Foto-Platzhalter nur mit eigenem oder lizenziertem Bildmaterial füllen
 - [ ] Empfängeradresse für das Anfrage-Formular festlegen und das Formular freischalten (siehe oben)
 - [ ] Antwortzeit für die Bestätigung nach dem Absenden festlegen (Platzhalter im Formular)
-- [ ] Datenschutzerklärung um das Anfrage-Formular und den E-Mail-Dienstleister (Resend, Auftragsverarbeitungsvertrag/AVV) ergänzen
-- [ ] Schriften (Saira, Hanken Grotesk) **selbst hosten** statt über Google Fonts laden (DSGVO)
+- [x] Datenschutzerklärung enthält Anfrage-Formular und E-Mail-Dienstleister Resend (06.11.2026)
+- [x] Schriften (Saira, Hanken Grotesk) selbst gehostet statt über Google Fonts (06.11.2026)
 - [ ] Beim Livegang `<meta name="robots" content="noindex, nofollow">` aus **allen** Seiten entfernen (verhindert im Entwurf, dass die Seite bei Google auftaucht)
 
 Erledigt: Partnernennung (A. Eberle, Bender, INDU Electric Gerber, Schneider Electric, Siemens, Statworx KI Service, Vibrations German Electronic Solutions) ist freigegeben.

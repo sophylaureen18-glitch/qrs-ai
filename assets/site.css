@@ -553,3 +553,22 @@ html.i18n-wait body{visibility:hidden}
 .lang-more li button svg{grid-column:2;grid-row:1/span 2;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 html.nav-tight .nav{gap:14px}html.nav-tight .nav a{font-size:.8125rem}
 html.nav-compact .top{display:flex}html.nav-compact .nav,html.nav-compact .top-cta{display:none}html.nav-compact .menu-btn{display:inline-flex}
+
+/* Rechtliches: Impressum und Datenschutz (ruhige Leseseite) */
+.legal{max-width:46em}
+.legal h2{font-size:clamp(1.5rem,2.4vw,1.95rem);font-stretch:85%;margin:2.4em 0 .7em;color:var(--text)}
+.legal h2:first-child{margin-top:0}
+.legal h3{font-size:1.125rem;font-stretch:90%;margin:1.7em 0 .45em;color:var(--text)}
+.legal p,.legal li{color:var(--muted)}
+.legal p{margin:0 0 1em}
+.legal ul{margin:0 0 1.1em;padding-left:1.2em;display:grid;gap:.35em}
+.legal strong{color:var(--text);font-weight:600}
+.legal a{color:var(--ice);text-underline-offset:3px}
+.legal a:hover{color:var(--teal)}
+.legal address{font-style:normal;color:var(--text);line-height:1.75;margin:0 0 1em}
+.legal .kv{display:grid;grid-template-columns:max-content 1fr;gap:.35em 1.4em;margin:0 0 1em}
+.legal .kv dt{color:var(--dim)}
+.legal .kv dd{margin:0;color:var(--text)}
+.legal .ph{line-height:1.5}
+.legal .stand{margin-top:3em;font-size:.9375rem;color:var(--dim)}
+@media (max-width:560px){.legal .kv{grid-template-columns:1fr;gap:.1em}.legal .kv dd{margin-bottom:.6em}}
