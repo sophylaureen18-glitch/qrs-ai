@@ -570,11 +570,9 @@ function stQuelle(scene) {
   const arcN = 12, arcGeo = new THREE.BufferGeometry(), arcPos = new Float32Array(arcN * 3); arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
   const arc = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); WA.add(arc);
   const arcL = new THREE.PointLight(0x9fe9ff, 0, 16, 2); WA.add(arcL); let arcK = -1;
-  // Kamerafahrt von Kabel zu Kabel: Leiterseil → Mast → Abspannung → Kabelendverschluss → Hauptkabel am Boden
-  const LINE = new THREE.CatmullRomCurve3(catenary(toW(-1, 6, 9.15), toW(0, 6, 9.15), 2.4)), DN = downs[1].c;
-  const side = (u, d, h) => { const p = MAIN.getPointAt(u), t = MAIN.getTangentAt(u); return p.add(V(t.z * d, h, -t.x * d)); };
-  const CP = new THREE.CatmullRomCurve3([LINE.getPointAt(.3).add(V(-1.4, -1.3, 1.2)), LINE.getPointAt(.75).add(V(-1.6, -1.1, 1.4)), DN.getPointAt(.25).add(V(-1.6, .2, 1.6)), DN.getPointAt(.8).add(V(-1.6, .3, 1.8)), V(EX - 2.5, 3.1, EZ + 3.4), side(.04, 1.2, 1.05), side(.16, 1.0, .65), side(.3, .95, .55)]);
-  const CL = new THREE.CatmullRomCurve3([LINE.getPointAt(.7), toW(0, 6, 8.6), DN.getPointAt(.7), V(EX, 5.6, EZ), V(EX, 1.6, EZ + 1), MAIN.getPointAt(.12).add(V(0, .2, 0)), MAIN.getPointAt(.27).add(V(0, .15, 0)), MAIN.getPointAt(.42).add(V(0, .12, 0))]);
+  // eine ruhige Seitwärtsfahrt von rechts nach links: am Mast vorbei, sanft hinunter bis neben das Hauptkabel (Blick zum Schluss am Kabel entlang)
+  const CP = new THREE.CatmullRomCurve3([V(17, 8.5, 3), V(11.5, 6, 2.6), V(6.2, 3.2, 4.2), V(2.6, 1.45, 5.6)]);
+  const CL = new THREE.CatmullRomCurve3([V(8.55, 8.5, -12.89), V(2.22, 4.05, -7.7), V(-2.5, 1.46, -0.42), V(-4.5, 0.7, 5.4)]);
   // ===== Teil 2: Makro am Kabel =====
   ground(WB);
   const Y = 1.2; let copper = null;
@@ -596,7 +594,7 @@ function stQuelle(scene) {
   const data = flow(new THREE.CatmullRomCurve3([V(SX, Y + 1.25, 0), V(SX + 3, Y + 1.0, 0), V(SX + 10, Y + .9, 0), V(SX + 26, Y + .9, 0)]), 26, C.cyan, .12, WB);
   const pl = new THREE.PointLight(0xff9a4d, 3, 6, 2); pl.position.set(-1.6, Y + .6, 1.2); WB.add(pl);
   const tl = new THREE.PointLight(C.teal, 0, 7, 2); tl.position.set(SX, Y + 1.4, 1); WB.add(tl);
-  const DIVE = 5.2, CLICK = DIVE + 2.7, tmp = new THREE.Vector3(); let camRef = null;
+  const DIVE = 3.6, CLICK = DIVE + 1.9, tmp = new THREE.Vector3(); let camRef = null;
   const out = { warp: 0, veil: 0, fov: 0 };
   return {
     group: G, fx: out,
@@ -627,10 +625,10 @@ function stQuelle(scene) {
       if (tau < DIVE) {
         // ruhig am Strom entlang: vom Leiterseil über Mast und Abspannung hinunter zum Hauptkabel
         const u = clamp(tau / DIVE, 0, 1), k = u * u * (3 - 2 * u) * .85 + u * .15;
-        return { p: CP.getPointAt(k), l: CL.getPointAt(k) };
+        return { p: CP.getPoint(k), l: CL.getPoint(k) };
       }
       // am Makro-Kabel entlang weiter bis zum Sensor
-      const e = sm(tau - DIVE, 0, 3.4), s = Math.sin(time * .2) * .1;
+      const e = sm(tau - DIVE, 0, 2.5), s = Math.sin(time * .2) * .1;
       return { p: V(lerp(10.5, 5.2, e), lerp(1.8, 2.4, e) + s, lerp(1.15, 4.4, e)), l: V(lerp(6, 2.6, e), lerp(1.3, 1.7, e), 0) };
     },
     setCam(c) { camRef = c; }
