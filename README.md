@@ -1,6 +1,6 @@
-# QRS – Webseite (Entwurf)
+# QRSAI – Webseite (Entwurf)
 
-Webseite für **QRS – Quick Recording System AI** – „das erste Stromnetz, das sich selbst prüft“.
+Webseite für **QRSAI – Quick Recording System Artificial Intelligence** (Kundenwunsch 09.11.2026: Name überall „QRSAI“ ausschreiben) – „das erste Stromnetz, das sich selbst prüft“.
 
 ## Aufbau
 
@@ -11,7 +11,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 | Startseite (3D-Erlebnis: Stromkabel, Einstieg per Wisch, 8 Stationen) | `index.html` | `/` |
 | So funktioniert’s | `so-funktionierts.html` | `/so-funktionierts` |
 | Footprint-Technologie (Demo mit Beispieldaten) | `footprint.html` | `/footprint` |
-| Leitstand (Demo mit Beispieldaten) | `leitstand.html` | `/leitstand` |
+| Leitstand (Simulation mit Beispieldaten, drei Reiter: Vergangenheit, Gegenwart, Zukunft) | `leitstand.html` | `/leitstand` |
 | Leistungen | `leistungen.html` | `/leistungen` |
 | Einsatzgebiete | `einsatzgebiete.html` | `/einsatzgebiete` |
 | Kontakt mit Anfrage-Formular | `kontakt.html` | `/kontakt` (Formular: `/kontakt#anfrage`) |
@@ -20,7 +20,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 
 - `assets/site.css` – alle Stile · `assets/site.js` – Header, Menü, Kontaktdaten (`CONFIG`), Hilfsfunktionen
 - `assets/reise.js` (Steuerung Startseite), `assets/reise-3d.js` (3D, gebaut aus `src/reise3d.js`), `assets/pulse3d.js` (2D-Rückfall ohne WebGL)
-- `assets/pulse.js` (alte 2D-Startseite, derzeit unbenutzt), `journey.js`, `footprint.js`, `leitstand.js`, `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
+- `assets/pulse.js` (alte 2D-Startseite, derzeit unbenutzt), `journey.js`, `footprint.js`, `leitstand.js` (Reiter „Gegenwart“), `zeitreise.js` (Reiter „Vergangenheit“ und „Zukunft“), `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
 - `api/anfrage.js` – Vercel-Funktion, die Formular-Anfragen per E-Mail weiterleitet
 - `assets/media/` – Bilder und kurze 3D-Schleifen aus den eigenen 3D-Szenen (z. B. für „So funktioniert’s“), kein Fremdmaterial
 - `assets/fonts.css` + `assets/fonts/` – Schriften Saira und Hanken Grotesk, selbst gehostet (SIL Open Font License, keine Verbindung zu Google)
@@ -65,7 +65,7 @@ Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** mark
 - [x] Schriften (Saira, Hanken Grotesk) selbst gehostet statt über Google Fonts (06.11.2026)
 - [ ] Beim Livegang `<meta name="robots" content="noindex, nofollow">` aus **allen** Seiten entfernen (verhindert im Entwurf, dass die Seite bei Google auftaucht)
 
-Erledigt: Partnernennung (A. Eberle, Bender, INDU Electric Gerber, Schneider Electric, Siemens, Statworx KI Service, Vibrations German Electronic Solutions) ist freigegeben.
+Erledigt: Partnernennung (A. Eberle, Bender, INDU Electric Gerber, Siemens, Vibrations German Electronic Solutions) ist freigegeben. Schneider Electric und Statworx wurden auf Kundenwunsch entfernt (09.11.2026).
 
 ## Wichtig: Vertraulichkeit und Bildrechte
 

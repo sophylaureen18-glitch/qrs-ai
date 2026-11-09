@@ -618,3 +618,56 @@ body.reise-active .brand-words{opacity:0}
 .p-start .st-act{justify-items:center}
 .p-start .st-act .lede{max-width:36em}
 .p-start .st-act .cta-row{justify-content:center}
+
+/* Leitstand: drei Reiter (Vergangenheit, Gegenwart, Zukunft) */
+.zt-h{margin:28px 0 10px;font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.zt-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.zt-tabs button{appearance:none;font:inherit;color:var(--text);cursor:pointer;text-align:left;padding:12px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;gap:2px;min-width:10em;transition:border-color .2s,background .2s}
+.zt-tabs button b{font-family:var(--display);font-stretch:88%;font-weight:600;font-size:1.0625rem}
+.zt-tabs button span{color:var(--muted);font-size:.875rem}
+.zt-tabs button:hover{border-color:var(--line2)}
+.zt-tabs button[aria-selected=true]{border-color:var(--teal);background:#0b2a36;box-shadow:0 0 0 3px rgba(62,224,210,.14)}
+.zt-tabs button[aria-selected=true] span{color:var(--teal)}
+.zt-tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.zt-p[hidden]{display:none}
+.zt-hint{margin:0;color:var(--muted);font-size:.875rem}
+.c-side.zt-two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.c-side.zt-two>section:first-child{grid-column:auto;border-bottom:0;border-right:1px solid var(--line)}
+.zt-sp{margin-top:18px}
+.zt-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;position:relative}
+.zt-steps li{display:grid;grid-template-columns:6.5em 1fr;gap:10px;font-size:.9063rem;color:var(--text);padding-left:14px;position:relative}
+.zt-steps li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.zt-steps time{color:var(--muted);font-variant-numeric:tabular-nums}
+.zt-proof{margin-top:14px;color:var(--muted);font-size:.875rem}
+.al.sel{border-color:var(--teal)}
+.hist{min-width:640px}
+.hist .h-grid{stroke:var(--line);stroke-width:1}
+.hist .h-ax{fill:var(--dim);font-size:12px}
+.hist .h-area{fill:rgba(185,168,255,.14)}
+.hist .h-line{fill:none;stroke:#b9a8ff;stroke-width:2}
+.hist .h-ev{cursor:pointer;outline:none}
+.hist .h-mark{stroke-width:1.5;stroke-dasharray:4 4;opacity:.7}
+.hist .h-dot{stroke:#071222;stroke-width:3}
+.hist .h-hit{fill:transparent}
+.hist .s-alarm .h-mark{stroke:var(--alarm)} .hist .s-alarm .h-dot{fill:var(--alarm)}
+.hist .s-warn .h-mark{stroke:var(--warn)} .hist .s-warn .h-dot{fill:var(--warn)}
+.hist .h-ev.sel .h-dot,.hist .h-ev:hover .h-dot{r:12;stroke:#fff}
+.hist .h-ev:focus-visible .h-dot{stroke:#fff;stroke-width:4}
+.zt-devs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.zt-devs button{appearance:none;font:inherit;color:var(--text);cursor:pointer;width:100%;text-align:left;display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:rgba(11,27,48,.6);border:1px solid var(--line)}
+.zt-devs button:hover{border-color:var(--line2)}
+.zt-devs button[aria-pressed=true]{border-color:var(--teal);background:#0b2a36}
+.zt-devs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.zt-dn{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.zt-dn b{font-weight:600}
+.zt-dn small{color:var(--muted);font-size:.8125rem;white-space:nowrap}
+.fc{width:100%;height:auto;margin:14px 0 4px}
+.fc .h-grid{stroke:var(--line);stroke-width:1}
+.fc .f-thr{stroke:var(--alarm);stroke-width:1.5;stroke-dasharray:6 5}
+.fc .f-t{fill:var(--dim);font-size:12px}
+.fc .f-past{fill:none;stroke:var(--teal);stroke-width:2.5}
+.fc .f-next{fill:none;stroke:#4d93ff;stroke-width:2.5;stroke-dasharray:8 6}
+.fc .f-now{stroke:var(--ice);stroke-width:1;opacity:.6}
+.fc .f-hit.s-warn{fill:var(--warn)} .fc .f-hit.s-ok{fill:var(--teal)}
+#fBtn{margin-top:14px}
+@media (max-width:700px){.c-side.zt-two{grid-template-columns:minmax(0,1fr)}.c-side.zt-two>section:first-child{border-right:0;border-bottom:1px solid var(--line)}.zt-tabs{gap:6px;flex-wrap:nowrap}.zt-tabs button{flex:1;min-width:0;padding:10px 10px}.zt-tabs button b{font-size:.9375rem}.zt-tabs button span{font-size:.75rem}.zt-steps li{grid-template-columns:5.6em 1fr;font-size:.875rem}.c-scroll svg.hist{min-width:0}}

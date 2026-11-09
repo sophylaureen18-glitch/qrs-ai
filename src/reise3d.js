@@ -500,7 +500,7 @@ function holo(parent, pos, w = 2.4, h = 1.1, scale = 1) {
   const fr = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .01), V(w / 2, -h / 2, .01), V(w / 2, h / 2, .01), V(-w / 2, h / 2, .01)]), new THREE.LineBasicMaterial({ color: C.teal, transparent: true, opacity: 0 })); g.add(fr);
   const N = 120, arr = []; for (let i = 0; i < N; i++) { const u = i / (N - 1); arr.push(-w / 2 + .1 + u * (w - .2), .26 * h * Math.sin(u * Math.PI * 6) - .08, .02); }
   const wave = fatLine(arr, C.cyan, 3, 0); g.add(wave);
-  const chips = ['230 V', '50,0 Hz', 'QRS hört mit'].map((t, i) => { const l = label(t, { size: .45, accent: i === 2 ? '#3ee0d2' : '#5fe8ff' }); g.add(l); return l; });
+  const chips = ['230 V', '50,0 Hz', 'QRSAI hört mit'].map((t, i) => { const l = label(t, { size: .45, accent: i === 2 ? '#3ee0d2' : '#5fe8ff' }); g.add(l); return l; });
   { const gap = .06, tot = chips.reduce((a, l) => a + l.scale.x, 0) + gap * 2; let x = -tot / 2; chips.forEach(l => { l.position.set(x + l.scale.x / 2, h / 2 + .16, .02); x += l.scale.x + gap; }); }
   return { g, update(k, time, cam) {
     g.visible = k > .001; if (cam) g.quaternion.copy(cam.quaternion);
@@ -1147,7 +1147,9 @@ function charger(parent, x, z) {
   loadModel('/assets/models/ladepark.glb').then(sc => { const m = sc.clone(true); m.traverse(o => { if (o.isMesh && o.name.includes('LED_Status')) { o.material = o.material.clone(); res.led = o; } }); b.visible = false; car.visible = false; screen.position.z = .222; g.add(m); }).catch(() => {});
   return res;
 }
-/* ---------- 06 Der Leitstand: Leitwarte mit Videowand, Pult und Monitoren (Blender-Modell leitwarte.glb) ---------- */
+/* ---------- 06 Der Leitstand: Leitwarte mit Videowand, Pult und Monitoren (Blender-Modell leitwarte.glb), dazu Tablet und Smartphone ---------- */
+// Dieselbe Software auf Großbildschirm, Desktop und mobilem Endgerät. Drei Ansichten (Reiter im Textfeld): 0 Vergangenheit (Aufzeichnung),
+// 1 Gegenwart (live, Ampel-Baum), 2 Zukunft (Prognose und Wartung). Die Kamera fährt von der Videowand zum Pult mit Tablet und Handy.
 // Ablauf wie bisher: Ebenen leuchten nacheinander auf (Einspeisung → Hauptverteilung → Unterverteilungen → Endverteiler),
 // dann Vorwarnung (Gelb) und Alarm (Rot).
 const LV_T = { lit: [[.2, .9], [1.1, 1.8], [2, 2.7], [2.9, 3.6]], warn: 4.2, alarm: 5.4 };
@@ -1175,9 +1177,11 @@ function lvWarte(G) {
   const rr = (cx, cy, w, h, r) => { x.beginPath(); x.moveTo(cx - w / 2 + r, cy - h / 2); x.arcTo(cx + w / 2, cy - h / 2, cx + w / 2, cy + h / 2, r); x.arcTo(cx + w / 2, cy + h / 2, cx - w / 2, cy + h / 2, r); x.arcTo(cx - w / 2, cy + h / 2, cx - w / 2, cy - h / 2, r); x.arcTo(cx - w / 2, cy - h / 2, cx + w / 2, cy - h / 2, r); x.closePath(); };
   const hex = c => '#' + new THREE.Color(c).getHexString();
   function draw(tau, time) {
+    if (view === 0) { drawPast(tau, time); tex.needsUpdate = true; return; }
+    if (view === 2) { drawFuture(tau, time); tex.needsUpdate = true; return; }
     const lit = lvLit(tau), w = tau > LV_T.warn, a = tau > LV_T.alarm, st = (lv, i) => (lv === 3 && i === 9 && a) || (lv === 2 && i === 2 && a) ? 'a' : (lv === 3 && i === 3 && w) || (lv === 2 && i === 0 && w) ? 'w' : 'o';
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#071425'); g.addColorStop(1, '#0a1c33'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText(T('QRS  ·  Leitstand  ·  Werk Nord'), 36, 33);
+    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText(T('QRSAI  ·  Leitstand  ·  Werk Nord'), 36, 33);
     x.fillStyle = '#3ee0d2'; x.beginPath(); x.arc(W - 150, 33, 9 * (.75 + .25 * Math.sin(time * 4)), 0, 7); x.fill(); x.fillStyle = '#cfe6ff'; x.fillText('LIVE', W - 128, 33);
     // Verbindungen
     for (let lv = 1; lv < 4; lv++) L0[lv].forEach((_, i) => parent(lv, i).forEach(p => { const on = lit[lv], s = st(lv, i), x0 = nodeX(lv - 1, p), y0 = ROWY[lv - 1] + 26, x1 = nodeX(lv, i), y1 = ROWY[lv] - 26;
@@ -1205,56 +1209,151 @@ function lvWarte(G) {
     const { c, x: m, t } = MC[i], w = c.width, h = c.height; m.fillStyle = '#071425'; m.fillRect(0, 0, w, h);
     m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 36); m.fillStyle = '#93a8c0'; m.font = '600 18px "Hanken Grotesk", system-ui, sans-serif'; m.textBaseline = 'middle'; m.fillText(T(['Signatur UV 1', 'Last je Ebene', 'Ampel Endverteiler', 'Signatur UV 3', 'Netzqualität', 'Verlauf 24 h'][i]), 14, 19);
     const warn = tau > LV_T.warn, alarm = tau > LV_T.alarm;
+    if (view !== 1) { const pv = view === 0; m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 36); m.fillStyle = pv ? '#b9a8ff' : '#4d93ff'; m.fillText(T(pv ? ['Verlauf UV 1', 'Ereignisse', 'Verlauf UV 3', 'Netzqualität 30 Tage', 'Rekonstruktion', 'Verlauf 30 Tage'][i] : ['Zustand Pumpe 3', 'Wartungsplan', 'Prognose UV 3', 'Restlebensdauer', 'Lastprognose', 'Trend 90 Tage'][i]), 14, 19);
+      m.strokeStyle = pv ? '#b9a8ff' : '#4d93ff'; m.lineWidth = 3; m.beginPath(); for (let k = 0; k <= 80; k++) { const u = k / 80, y = pv ? 170 - 70 * HIST[Math.floor(u * (HIST.length - 1))] + 30 : 90 + 140 * (1 - (.86 - .12 * u - .5 * Math.pow(Math.max(0, u - .3 - i * .03), 1.6))); k ? m.lineTo(14 + u * (w - 28), y) : m.moveTo(14, y); } m.stroke();
+      if (!pv) { m.strokeStyle = '#ff4d5e'; m.setLineDash([6, 5]); m.beginPath(); m.moveTo(14, 215); m.lineTo(w - 14, 215); m.stroke(); m.setLineDash([]); }
+      t.needsUpdate = true; return; }
     if (i === 0 || i === 3) { const bad = i === 0 ? warn : alarm; m.strokeStyle = bad ? (i === 3 ? '#ff4d5e' : '#ffcc33') : '#3ee0d2'; m.lineWidth = 3; m.beginPath(); for (let k = 0; k <= 120; k++) { const u = k / 120, y = 165 + Math.sin(u * 22 - time * 3) * 50 * (1 + (bad ? .5 * Math.sin(u * 70 + time * 9) : 0)); k ? m.lineTo(10 + u * (w - 20), y) : m.moveTo(10, y); } m.stroke(); }
     else if (i === 1 || i === 4) { for (let k = 0; k < 8; k++) { const v = .35 + .4 * Math.abs(Math.sin(k * 1.7 + time * (i === 1 ? .9 : .6))), hh = v * 200; m.fillStyle = k === 2 && warn && i === 1 ? '#ffcc33' : '#2a8ad0'; m.fillRect(24 + k * 60, h - 20 - hh, 40, hh); } }
     else if (i === 2) { for (let k = 0; k < 16; k++) { const s = (k === 9 && alarm) ? '#ff4d5e' : (k === 3 && warn) ? '#ffcc33' : '#34e07a'; m.fillStyle = s; m.globalAlpha = sm(tau, 2.9 + k * .03, 3.4 + k * .03); m.beginPath(); m.arc(50 + (k % 8) * 58, 110 + Math.floor(k / 8) * 90, 18, 0, 7); m.fill(); } m.globalAlpha = 1; }
     else { m.strokeStyle = '#4d93ff'; m.lineWidth = 3; m.beginPath(); for (let k = 0; k <= 60; k++) { const u = k / 60, y = 200 - 80 * (Math.sin(u * 5 + 1) * .5 + .5) - 20 * Math.sin(u * 19); k ? m.lineTo(14 + u * (w - 28), y) : m.moveTo(14, y); } m.stroke(); }
     t.needsUpdate = true;
   }
+
+  // ---------- Ansichten Vergangenheit / Zukunft (Videowand) ----------
+  let view = 1, vk = 1, vt = 0; // vt: Zeit seit dem Wechsel (für weiches Einblenden)
+  const head = (cx, w, sub, time) => { cx.fillStyle = '#0d2340'; cx.fillRect(0, 0, w, 64); cx.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; cx.fillStyle = '#cfe6ff'; cx.textBaseline = 'middle'; cx.textAlign = 'left'; cx.fillText(T('QRSAI  ·  Leitstand  ·  Werk Nord'), 36, 33);
+    cx.textAlign = 'right'; cx.fillStyle = '#cfe6ff'; cx.fillText(T(sub[0]), w - 40, 33); const tw = cx.measureText(T(sub[0])).width; cx.textAlign = 'left'; cx.fillStyle = sub[1]; cx.beginPath(); cx.arc(w - 62 - tw, 33, 9 * (.75 + .25 * Math.sin(time * 4)), 0, 7); cx.fill(); };
+  const HIST = Array.from({ length: 240 }, (_, i) => .45 + .18 * Math.sin(i * .26) + .1 * Math.sin(i * 1.7 + 1) + (i > 150 && i < 156 ? .3 : 0) + (i > 200 && i < 203 ? -.25 : 0));
+  function drawPast(tau, time) {
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1430'); g.addColorStop(1, '#0d1a38'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    head(x, W, ['Aufzeichnung · 30 Tage', '#b9a8ff'], time);
+    const X0 = 60, X1 = 1330, Y0 = 130, Y1 = 560, n = HIST.length, ph = (time * .12) % 1, play = Math.floor((1 - ph) * n);
+    x.font = '600 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#7f95b3'; x.fillText(T('Last Hauptverteilung, aufgezeichnet'), X0, Y0 - 26);
+    x.strokeStyle = 'rgba(207,230,255,.08)'; x.lineWidth = 1; for (let k = 0; k <= 4; k++) { const y = Y0 + (Y1 - Y0) * k / 4; x.beginPath(); x.moveTo(X0, y); x.lineTo(X1, y); x.stroke(); }
+    for (let d = 0; d <= 30; d += 5) { const xx = X0 + (X1 - X0) * d / 30; x.fillStyle = '#5d7393'; x.fillText(d === 30 ? T('heute') : d === 0 ? T('-30 Tage') : `-${30 - d}`, xx - 30, Y1 + 34); }
+    const gy = v => Y1 - v * (Y1 - Y0);
+    const fill = x.createLinearGradient(0, Y0, 0, Y1); fill.addColorStop(0, 'rgba(185,168,255,.35)'); fill.addColorStop(1, 'rgba(185,168,255,0)');
+    x.beginPath(); HIST.forEach((v, i) => { const xx = X0 + (X1 - X0) * i / (n - 1); if (i) x.lineTo(xx, gy(v)); else x.moveTo(xx, gy(v)); }); x.lineTo(X1, Y1); x.lineTo(X0, Y1); x.closePath(); x.fillStyle = fill; x.fill();
+    x.beginPath(); HIST.forEach((v, i) => { const xx = X0 + (X1 - X0) * i / (n - 1); if (i) x.lineTo(xx, gy(v)); else x.moveTo(xx, gy(v)); }); x.strokeStyle = '#b9a8ff'; x.lineWidth = 3; x.stroke();
+    [[152, '#ff4d5e'], [201, '#ffcc33'], [96, '#ffcc33']].forEach(([i, c]) => { const xx = X0 + (X1 - X0) * i / (n - 1); x.strokeStyle = c; x.globalAlpha = .7; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(xx, Y0); x.lineTo(xx, Y1); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; x.fillStyle = c; x.beginPath(); x.arc(xx, gy(HIST[i]), 9, 0, 7); x.fill(); });
+    const px = X0 + (X1 - X0) * play / (n - 1); x.strokeStyle = '#e6fffb'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, Y0 - 6); x.lineTo(px, Y1); x.stroke(); x.fillStyle = '#e6fffb'; x.beginPath(); x.moveTo(px - 9, Y0 - 16); x.lineTo(px + 9, Y0 - 16); x.lineTo(px, Y0 - 4); x.fill();
+    const P0 = 1430; x.fillStyle = '#0c2039'; rr(P0 + 290, 360, 580, 560, 18); x.fill();
+    x.fillStyle = '#93a8c0'; x.font = '600 28px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T('Ereignisse, aufgezeichnet'), P0 + 40, 118);
+    [['#ff4d5e', 'Alarm: FI ausgelöst', 'UV 3 · vor 9 Tagen, 03:14'], ['#ffcc33', 'Vorwarnung: Überlast', 'UV 1 · vor 3 Tagen, 14:52'], ['#ffcc33', 'Vorwarnung: Oberschwingungen', 'NSHV · vor 18 Tagen, 09:05']].forEach(([c, a1, a2], i) => { const y = 170 + i * 104; x.fillStyle = '#10284a'; rr(P0 + 290, y + 22, 520, 86, 12); x.fill(); x.fillStyle = c; x.fillRect(P0 + 32, y - 14, 6, 74); x.fillStyle = '#e8f1fb'; x.font = '700 32px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T(a1), P0 + 56, y + 6); x.fillStyle = '#93a8c0'; x.font = '500 25px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T(a2), P0 + 56, y + 44); });
+    x.fillStyle = '#b9a8ff'; x.font = '600 26px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T('Rekonstruktion: Spannungseinbruch 0,4 s vorher'), P0 + 40, 520);
+    x.fillStyle = '#7f95b3'; x.font = '500 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T('Beweissicher protokolliert'), P0 + 40, 560);
+  }
+  const DEVS = [['Pumpe 3', 'Lager nutzt sich ab', .34, 18, '#ffcc33'], ['Server-Netzteil', 'Kondensator altert', .52, 41, '#ffcc33'], ['Ladesäule 2', 'Kontakte erwärmen sich', .68, 75, '#3ee0d2'], ['Hallenbeleuchtung', 'LED-Treiber stabil', .9, 240, '#34e07a']];
+  function drawFuture(tau, time) {
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#071a2a'); g.addColorStop(1, '#0a2033'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    head(x, W, ['Prognose · 90 Tage', '#4d93ff'], time);
+    const X0 = 60, X1 = 1330, Y0 = 130, Y1 = 560, Xn = X0 + (X1 - X0) * .42, gy = v => Y1 - v * (Y1 - Y0);
+    x.font = '600 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#7f95b3'; x.fillText(T('Zustand Pumpe 3, Verlauf und Vorhersage'), X0, Y0 - 26);
+    x.strokeStyle = 'rgba(207,230,255,.08)'; x.lineWidth = 1; for (let k = 0; k <= 4; k++) { const y = Y0 + (Y1 - Y0) * k / 4; x.beginPath(); x.moveTo(X0, y); x.lineTo(X1, y); x.stroke(); }
+    const thr = gy(.28); x.strokeStyle = '#ff4d5e'; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(X0, thr); x.lineTo(X1, thr); x.stroke(); x.setLineDash([]); x.fillStyle = '#ff8a95'; x.fillText(T('Ausfallgrenze'), X0 + 8, thr - 16);
+    const f = u => .86 - .12 * u - .5 * Math.pow(Math.max(0, u - .3), 1.6) + .02 * Math.sin(u * 40);
+    x.beginPath(); for (let k = 0; k <= 100; k++) { const u = k / 100 * .42; const xx = X0 + (X1 - X0) * u; if (k) x.lineTo(xx, gy(f(u))); else x.moveTo(xx, gy(f(u))); } x.strokeStyle = '#3ee0d2'; x.lineWidth = 3; x.stroke();
+    x.beginPath(); for (let k = 0; k <= 60; k++) { const u = .42 + k / 60 * .58; x.lineTo(X0 + (X1 - X0) * u, gy(f(u) + .03 + .12 * (u - .42))); } for (let k = 60; k >= 0; k--) { const u = .42 + k / 60 * .58; x.lineTo(X0 + (X1 - X0) * u, gy(f(u) - .03 - .12 * (u - .42))); } x.closePath(); x.fillStyle = 'rgba(77,147,255,.18)'; x.fill();
+    x.beginPath(); for (let k = 0; k <= 60; k++) { const u = .42 + k / 60 * .58; const xx = X0 + (X1 - X0) * u; if (k) x.lineTo(xx, gy(f(u))); else x.moveTo(xx, gy(f(u))); } x.strokeStyle = '#4d93ff'; x.setLineDash([12, 8]); x.stroke(); x.setLineDash([]);
+    x.strokeStyle = '#e6fffb'; x.lineWidth = 2; x.beginPath(); x.moveTo(Xn, Y0); x.lineTo(Xn, Y1); x.stroke(); x.fillStyle = '#e6fffb'; x.fillText(T('heute'), Xn + 10, Y1 - 14);
+    let uc = .42; while (uc < 1 && f(uc) > .28) uc += .002; const xc = X0 + (X1 - X0) * uc, pul = .6 + .4 * Math.sin(time * 4);
+    x.fillStyle = `rgba(255,204,51,${pul})`; x.beginPath(); x.arc(xc, thr, 12, 0, 7); x.fill(); x.fillStyle = '#ffcc33'; x.font = '700 28px "Hanken Grotesk", system-ui, sans-serif'; x.textAlign = 'right'; x.fillText(T('Wartung in 18 Tagen'), xc - 22, thr + 44); x.textAlign = 'left';
+    const P0 = 1430; x.fillStyle = '#0c2039'; rr(P0 + 290, 360, 580, 560, 18); x.fill();
+    x.fillStyle = '#93a8c0'; x.font = '600 28px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T('Wartung, vorhergesagt'), P0 + 40, 118);
+    DEVS.forEach(([n, d, v, days, c], i) => { const y = 168 + i * 100; x.fillStyle = '#e8f1fb'; x.font = '700 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T(n), P0 + 40, y); x.fillStyle = '#93a8c0'; x.font = '500 23px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T(d), P0 + 40, y + 34);
+      x.fillStyle = '#10284a'; x.fillRect(P0 + 330, y - 12, 190, 18); x.fillStyle = c; x.fillRect(P0 + 330, y - 12, 190 * v, 18); x.fillStyle = '#cfe6ff'; x.font = '600 22px "Hanken Grotesk", system-ui, sans-serif'; x.fillText(T(`in ${days} Tagen`), P0 + 330, y + 34); });
+  }
+  // ---------- Tablet und Smartphone auf dem Pult (gleiche Software, kleines Format) ----------
+  function device(w, h, cw, ch, bez) {
+    const grp = new THREE.Group(); G.add(grp);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w + bez * 2, h + bez * 2, .018), new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: .35, metalness: .6 })); grp.add(body);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); scr.position.z = .0095; grp.add(scr);
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(w * .5, .012, .12), new THREE.MeshStandardMaterial({ color: 0x8ea4c4, roughness: .3, metalness: .9 })); grp.add(stand);
+    return { grp, c, x: c.getContext('2d'), t, stand };
+  }
+  const tab = device(.62, .42, 768, 520, .02), pho = device(.17, .34, 300, 600, .012);
+  const place = (d, px, py, pz, ry, h) => { d.grp.position.set(px, py, pz); d.grp.rotation.set(-.32, ry, 0); d.stand.position.set(0, -h / 2 - .01, .03); d.stand.rotation.x = .32; };
+  tab.grp.scale.setScalar(1.3); pho.grp.scale.setScalar(1.3); place(tab, .26, .81 + .31, 1.9, -.12, .46); place(pho, .98, .81 + .26, 1.94, -.3, .36);
+  function drawSmall(d, phone, tau, time) {
+    const { x: m, c, t } = d, w = c.width, h = c.height, k = phone ? 1 : 1.25;
+    const g = m.createLinearGradient(0, 0, 0, h); g.addColorStop(0, view === 0 ? '#0a1430' : view === 2 ? '#071a2a' : '#071425'); g.addColorStop(1, '#0b1d36'); m.fillStyle = g; m.fillRect(0, 0, w, h);
+    m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 54 * k); m.textBaseline = 'middle'; m.textAlign = 'left'; m.font = `700 ${24 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillStyle = '#e8f1fb'; m.fillText('QRSAI', 18, 28 * k);
+    const tag = [['Aufzeichnung', '#b9a8ff'], ['LIVE', '#3ee0d2'], ['Prognose', '#4d93ff']][view]; m.font = `600 ${17 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillStyle = tag[1]; m.textAlign = 'right'; m.fillText(T(tag[0]), w - 18, 28 * k); m.textAlign = 'left';
+    const y0 = 54 * k + 14;
+    if (view === 1) {
+      const warn = tau > LV_T.warn, alarm = tau > LV_T.alarm, cnt = [['Grün', 21 - (warn ? 1 : 0) - (alarm ? 1 : 0), '#34e07a'], ['Gelb', warn ? 1 : 0, '#ffcc33'], ['Rot', alarm ? 1 : 0, '#ff4d5e']];
+      const cw2 = (w - 36) / 3; cnt.forEach(([n, v, col], i) => { const bx = 18 + i * cw2; m.fillStyle = '#10284a'; m.fillRect(bx + 3, y0, cw2 - 6, 86 * k * (phone ? .9 : .8)); m.fillStyle = col; m.beginPath(); m.arc(bx + 22, y0 + 24 * k, 8 * k, 0, 7); m.fill(); m.fillStyle = '#e8f1fb'; m.font = `700 ${34 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(String(v), bx + 38, y0 + 26 * k); m.fillStyle = '#93a8c0'; m.font = `500 ${15 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(T(n), bx + 14, y0 + 60 * k); });
+      const yy = y0 + 100 * k; m.fillStyle = '#93a8c0'; m.font = `600 ${16 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(T('Unterverteilung'), 18, yy);
+      for (let i = 0; i < 4; i++) { const st2 = i === 2 && alarm ? '#ff4d5e' : i === 0 && warn ? '#ffcc33' : '#34e07a', bx = phone ? 18 : 18 + i * ((w - 36) / 4), by = phone ? yy + 24 + i * 46 * k : yy + 26; const bw = phone ? w - 36 : (w - 36) / 4 - 10;
+        m.fillStyle = '#10284a'; m.fillRect(bx, by, bw, 38 * k); m.fillStyle = st2; m.beginPath(); m.arc(bx + 18, by + 19 * k, 7 * k, 0, 7); m.fill(); m.fillStyle = '#e8f1fb'; m.font = `700 ${17 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(`${T('UV')} ${i + 1}`, bx + 34, by + 20 * k); }
+      const ey = phone ? yy + 24 + 4 * 46 * k + 10 : yy + 26 + 50 * k; if (alarm || warn) { m.fillStyle = '#10284a'; m.fillRect(18, ey, w - 36, 64 * k); m.fillStyle = alarm ? '#ff4d5e' : '#ffcc33'; m.fillRect(18, ey, 5, 64 * k); m.fillStyle = '#e8f1fb'; m.font = `700 ${17 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(T(alarm ? 'Alarm: FI ausgelöst' : 'Vorwarnung: Überlast'), 34, ey + 22 * k); m.fillStyle = '#93a8c0'; m.font = `500 ${14 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(T(alarm ? 'UV 3 · Stromkreis 10' : 'UV 1 · Stromkreis 4'), 34, ey + 46 * k); }
+    } else {
+      const cy0 = y0 + 10, ch = phone ? h * .32 : h * .42, X0 = 18, X1 = w - 18, gy = v => cy0 + ch - v * ch;
+      m.strokeStyle = 'rgba(207,230,255,.1)'; m.lineWidth = 1; for (let i = 0; i <= 3; i++) { m.beginPath(); m.moveTo(X0, cy0 + ch * i / 3); m.lineTo(X1, cy0 + ch * i / 3); m.stroke(); }
+      if (view === 0) { m.beginPath(); HIST.forEach((v, i) => { const xx = X0 + (X1 - X0) * i / (HIST.length - 1); if (i) m.lineTo(xx, gy(v)); else m.moveTo(xx, gy(v)); }); m.strokeStyle = '#b9a8ff'; m.lineWidth = 2.5; m.stroke(); [[152, '#ff4d5e'], [201, '#ffcc33']].forEach(([i, c2]) => { m.fillStyle = c2; m.beginPath(); m.arc(X0 + (X1 - X0) * i / (HIST.length - 1), gy(HIST[i]), 6, 0, 7); m.fill(); }); }
+      else { const f = u => .86 - .12 * u - .5 * Math.pow(Math.max(0, u - .3), 1.6); m.beginPath(); for (let i = 0; i <= 60; i++) { const u = i / 60; if (i) m.lineTo(X0 + (X1 - X0) * u, gy(f(u))); else m.moveTo(X0, gy(f(0))); } m.strokeStyle = '#4d93ff'; m.lineWidth = 2.5; m.stroke(); m.strokeStyle = '#ff4d5e'; m.setLineDash([6, 5]); m.beginPath(); m.moveTo(X0, gy(.28)); m.lineTo(X1, gy(.28)); m.stroke(); m.setLineDash([]); }
+      const L = view === 0 ? [['#ff4d5e', 'Alarm: FI ausgelöst', 'UV 3 · vor 9 Tagen, 03:14'], ['#ffcc33', 'Vorwarnung: Überlast', 'UV 1 · vor 3 Tagen, 14:52']] : [['#ffcc33', 'Pumpe 3', 'Wartung in 18 Tagen'], ['#ffcc33', 'Server-Netzteil', 'Wartung in 41 Tagen']];
+      L.slice(0, phone ? 2 : 2).forEach(([c2, a1, a2], i) => { const y = cy0 + ch + 18 + i * 74 * (phone ? 1.05 : 1.05) * (phone ? 1 : 1.1); m.fillStyle = '#10284a'; m.fillRect(18, y, w - 36, 64 * k); m.fillStyle = c2; m.fillRect(18, y, 5, 64 * k); m.fillStyle = '#e8f1fb'; m.font = `700 ${17 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(T(a1), 34, y + 22 * k); m.fillStyle = '#93a8c0'; m.font = `500 ${14 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillText(T(a2), 34, y + 46 * k); });
+    }
+    t.needsUpdate = true;
+  }
+  // Beschriftungen der drei Geräteklassen
+  const tags = [[label('Großbildschirm', { accent: '#5fe8ff', size: 1.15 }), V(2.6, 4.95, -5.8), .8], [label('Desktop', { accent: '#b9a8ff', size: .3 }), V(-1.2, 1.93, 1.2), 3.8], [label('Mobil', { accent: '#3ee0d2', size: .3 }), V(.62, 1.52, 1.95), 4.8]];
+  tags.forEach(([l, p]) => { l.position.copy(p); G.add(l); });
   let fr = 0;
   return {
-    update(tau, time) { draw(tau, time); fr++; for (let i = 0; i < 6; i++) if ((fr + i) % 2 === 0) drawMon(i, tau, time); red.intensity = tau > LV_T.alarm ? 10 * (.5 + .5 * Math.sin(time * 6)) : 0; },
-    cam(tau, time) { const e = sm(tau, 0, 6), por = innerWidth / innerHeight < .8, s = Math.sin(time * .15) * .25;
-      return por ? { p: V(lerp(0, .3, e) + s, lerp(2.2, 2.6, e), lerp(11, 8.2, e)), l: V(.3, lerp(2.3, 2.5, e), -6) } : { p: V(lerp(-3.0, -3.6, e) + s, lerp(2.4, 2.85, e), lerp(9.8, 6.6, e)), l: V(lerp(-2.6, -3.1, e), lerp(2.35, 2.45, e), -6) }; }
+    setView(k) { view = k; },
+    update(tau, time) { draw(tau, time); fr++; for (let i = 0; i < 6; i++) if ((fr + i) % 2 === 0) drawMon(i, tau, time); if (fr % 2 === 0) drawSmall(tab, false, tau, time); else drawSmall(pho, true, tau, time); red.intensity = view === 1 && tau > LV_T.alarm ? 10 * (.5 + .5 * Math.sin(time * 6)) : 0;
+      tags.forEach(([l, , at]) => { l.material.opacity = sm(tau, at, at + .8); }); },
+    // erst die Videowand (Großbildschirm), dann zum Pult: Monitore (Desktop), Tablet und Smartphone (mobil) im Vordergrund
+    cam(tau, time) { const e = sm(tau, 2.2, 6.2), por = innerWidth / innerHeight < .8, s = Math.sin(time * .15) * .18;
+      if (por) return { p: V(lerp(.4, .55, e) + s * .5, lerp(2.4, 2.0, e), lerp(11, 4.6, e)), l: V(lerp(.4, .2, e), lerp(2.5, 1.5, e), lerp(-6, -2, e)) };
+      return { p: V(lerp(-1.6, -.45, e) + s * .5, lerp(2.5, 2.02, e), lerp(10.5, 5.5, e)), l: V(lerp(-2.4, -1.5, e), lerp(2.45, 1.66, e), lerp(-6, -2.4, e)) }; }
   };
 }
 
 function stLeitstand(scene) {
   const G = new THREE.Group(); scene.add(G); const S = lvWarte(G);
-  return { group: G, update(tau, time) { S.update(tau, time); }, cam: (tau, time) => S.cam(tau, time) };
+  return { group: G, view(k) { S.setView(k); }, update(tau, time) { S.update(tau, time); }, cam: (tau, time) => S.cam(tau, time) };
 }
 
-/* ---------- 07 Überall einsetzbar: sechs Einsatzorte als Dioramen auf Sechseck-Sockeln (Blender-Modell einsatzorte.glb) ---------- */
-// Festivalbühne, Filmset, Rechenzentrum, Baustelle, Bohrinsel, Messestand. In jedem Ort sitzt ein QRS-Modul, alle leuchten im selben
-// Herzschlag; die Daten fließen von allen Orten zur Zentrale in der Mitte. Der Ring dreht sich am Ende einfach immer weiter.
+/* ---------- 07 The World of QRSAI: neun Einsatzorte als Dioramen auf Sechseck-Sockeln (Blender-Modell einsatzorte.glb) ---------- */
+// Baustelle, Rechenzentrum, Industrieanlage, Feldlager (Militär), Festivalbühne, Bohrinsel, Messestand, Kreuzfahrtschiff, Fernsehstudio.
+// In jedem Ort sitzt ein QRSAI-Modul, alle leuchten im selben Herzschlag; die Daten fließen von allen Orten zur Zentrale in der Mitte.
+// Der Ring dreht sich langsam; ein Klick auf einen Ort (oder auf seinen Namen im Textfeld) dreht ihn nach vorne und die Kamera fährt heran.
 const WAVES = canvasTex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; for (let r = 0; r < 9; r++) { x.beginPath(); for (let i = 0; i <= 64; i++) { const u = i / 64, y = (r + .5) * h / 9 + Math.sin(u * Math.PI * 4 + r * 1.7) * 4; if (i) x.lineTo(u * w, y); else x.moveTo(u * w, y); } x.globalAlpha = .35 + .5 * ((r * 7) % 3) / 2; x.stroke(); } x.globalAlpha = 1; });
 WAVES.wrapS = WAVES.wrapT = THREE.RepeatWrapping; WAVES.repeat.set(2.5, 2.5);
 function glowDot(color, size, op = 1) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.set(size, size, 1); s.renderOrder = 4; return s; }
 function stUeberall(scene) {
   const G = new THREE.Group(); scene.add(G); ground(G); const RING = new THREE.Group(); G.add(RING);
-  const N = 6, R = 9, AP = 2.38; // Abstand Mitte → gerade Sockelkante
-  const KEYS = ['Ort_Festival', 'Ort_Film', 'Ort_RZ', 'Ort_Bau', 'Ort_Offshore', 'Ort_Messe'];
-  const names = ['Events & Festivals', 'TV & Film', 'Rechenzentren', 'Baustellen', 'Offshore', 'Messen'];
-  const siteCol = [C.magenta, C.violet, C.cyan, C.amber, C.volt, C.teal];
-  const dir = i => { const a = i / N * Math.PI * 2; return V(Math.cos(a), 0, Math.sin(a)); };
-  const sites = [], labs = [];
+  const N = 9, R = 10.6, AP = 2.38; // Abstand Mitte → gerade Sockelkante
+  // Reihenfolge = Knöpfe im Textfeld (assets/reise.js, SITES)
+  const KEYS = ['Ort_Bau', 'Ort_RZ', 'Ort_Industrie', 'Ort_Mil', 'Ort_Festival', 'Ort_Offshore', 'Ort_Messe', 'Ort_Schiff', 'Ort_TV'];
+  const names = ['Baustellen', 'Rechenzentren', 'Industrieanlagen', 'Militär', 'Events & Festivals', 'Offshore', 'Messen', 'Schifffahrt & Kreuzfahrt', 'Film- und TV-Studios'];
+  const siteCol = [C.amber, C.cyan, C.coral, C.ok, C.magenta, C.volt, C.teal, 0x7fb6ff, C.violet];
+  const ang = i => i / N * Math.PI * 2, dir = i => V(Math.cos(ang(i)), 0, Math.sin(ang(i)));
+  const sites = [], labs = [], hits = [];
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   for (let i = 0; i < N; i++) {
     const g = new THREE.Group(); g.position.copy(dir(i).multiplyScalar(R)); g.lookAt(0, 0, 0); g.rotateY(Math.PI); RING.add(g); sites.push(g); // Vorderseite nach außen, zur Kamera
-    const halo = new THREE.Mesh(new THREE.CircleGeometry(3.4, 6), glowMat(siteCol[i], .07)); halo.rotation.x = -Math.PI / 2; halo.position.y = .02; g.add(halo);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(3.4, 6), glowMat(siteCol[i], .07)); halo.rotation.x = -Math.PI / 2; halo.position.y = .02; g.add(halo); g.userData.halo = halo;
     const l = label(names[i], { accent: '#' + siteCol[i].toString(16).padStart(6, '0'), size: .9 }); l.position.set(0, 5.3, 0); g.add(l); labs.push(l);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 4.2, 6), hitMat); h.position.y = 2; h.userData.site = i; g.add(h); hits.push(h); // unsichtbare Klickfläche
   }
   // Datenwege: von jedem Ort zur Zentrale (in Ortsfarbe) und zwischen den Nachbarn (hell)
   const flows = [], y0 = .09;
   for (let i = 0; i < N; i++) {
     const a = dir(i), b = dir((i + 1) % N), A = a.clone().multiplyScalar(R), Bv = b.clone().multiplyScalar(R);
-    const ab = Bv.clone().sub(A).normalize(), p0 = A.clone().addScaledVector(ab, AP), p1 = Bv.clone().addScaledVector(ab, -AP), mid = p0.clone().add(p1).multiplyScalar(.5).multiplyScalar(.93);
-    const tb = tube([V(p0.x, y0, p0.z), V(mid.x, y0, mid.z), V(p1.x, y0, p1.z)], .035, C.teal, .55); RING.add(tb); flows.push(flow(tb.userData.curve, 6, C.core, .12, RING));
+    const ab = Bv.clone().sub(A).normalize(), p0 = A.clone().addScaledVector(ab, AP), p1 = Bv.clone().addScaledVector(ab, -AP), mid = p0.clone().add(p1).multiplyScalar(.5).multiplyScalar(.95);
+    const tb = tube([V(p0.x, y0, p0.z), V(mid.x, y0, mid.z), V(p1.x, y0, p1.z)], .035, C.teal, .55); RING.add(tb); flows.push(flow(tb.userData.curve, 5, C.core, .12, RING));
     const s0 = a.clone().multiplyScalar(R - AP), s1 = a.clone().multiplyScalar(1.05);
     const sp = tube([V(s0.x, y0, s0.z), V((s0.x + s1.x) / 2, y0, (s0.z + s1.z) / 2), V(s1.x, y0, s1.z)], .03, siteCol[i], .5); RING.add(sp); flows.push(flow(sp.userData.curve, 8, siteCol[i], .14, RING));
   }
   const core = glowDot(C.teal, 2.2, .5); core.position.y = .9; RING.add(core);
   if (typeof QRS_PREVIEW !== 'undefined') window.__qrsSites = sites;
-  // Weltkarte als Punktraster am Boden (mittabstandstreue Projektion, Mitte = Deutschland unter der Zentrale): QRS ist überall im Einsatz.
+  // Weltkarte als Punktraster am Boden (mittabstandstreue Projektion, Mitte = Deutschland unter der Zentrale): QRSAI ist überall im Einsatz.
   // Ein Messimpuls läuft als Welle von der Mitte nach außen; Bögen verbinden Städte, an den Städten pulsieren Ortungsringe.
   const WM = { pts: null, u: { uTime: { value: 0 }, uOp: { value: 0 }, uScale: { value: 400 }, uTex: { value: DOT } } };
   const CITIES = [['New York', -11.33, -5.24], ['São Paulo', -15.24, 12.8], ['Dubai', 9.01, 3.18], ['Singapur', 20.25, -1.35], ['Tokio', 11.58, -14.27], ['Sydney', 31.4, -9.16], ['Lagos', -1.61, 9.83], ['Mumbai', 12.81, 1.96], ['Los Angeles', -12.18, -14.02], ['Kapstadt', 2.3, 18.8], ['Mexiko-Stadt', -17.14, -8.63]];
@@ -1280,10 +1379,13 @@ function stUeberall(scene) {
     }).catch(() => {});
   }
   // Modell (wird erst kurz vor Station 07 geladen, damit der Seitenstart schnell bleibt)
-  const A = { waves: null, beams: [], qrs: [], led: [], blink: [], kalt: null, heli: null, flame: null, vit: null, crane: null, dolly: null, banner: null, led1: null, scr: null };
+  const A = { waves: [], beams: [], qrs: [], led: [], blink: [], spin: [], swing: [], steam: [], kalt: null, heli: null, flame: null, vit: null, crane: null, banner: null, led1: null, scr: null, tv: null, air: null };
   let loading = false;
   function canvasPlane(w, h, cw, ch) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); return { m, c, x: c.getContext('2d'), t }; }
   const logo = new Image(); logo.src = '/assets/logo/qrs-logo.webp';
+  const waves = m => { const wv = new THREE.Mesh(new THREE.CircleGeometry(2.6, 6), new THREE.MeshBasicMaterial({ map: WAVES, color: 0x7fb8ff, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }));
+    wv.rotation.x = -Math.PI / 2; wv.position.y = .163; wv.renderOrder = 1; m.add(wv); A.waves.push(wv.material.map); };
+  const blinkAt = (o, col, size, f, on) => { if (!o) return; const d = glowDot(col, size); o.add(d); A.blink.push({ d, f, on }); };
   function load() {
     if (loading) return; loading = true;
     loadModel('/assets/models/einsatzorte.glb').then(sc => {
@@ -1297,34 +1399,45 @@ function stUeberall(scene) {
           if (n === 'E_Kante') o.material = kante;
           else if (n === 'E_Glas') { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .2; o.material.depthWrite = false; o.renderOrder = 2; }
           else if (n === 'E_QRS') qrsSet.add(o.material);
-          else if (i === 2 && /^E_LED_[ABC]$/.test(n)) { o.material = o.material.clone(); A.led.push({ m: o.material, b: o.material.emissiveIntensity, ph: Math.random() * 6, f: 2 + Math.random() * 5 }); }
-          else if (i === 2 && n === 'E_Kaltluft') { if (!A.kalt) A.kalt = { m: o.material.clone(), b: o.material.emissiveIntensity }; o.material = A.kalt.m; }
-          else if (i === 4 && n === 'E_LED_B') { if (!A.heli) A.heli = { m: o.material.clone(), b: o.material.emissiveIntensity }; o.material = A.heli.m; }
+          else if (k === 'Ort_RZ' && /^E_LED_[ABC]$/.test(n)) { o.material = o.material.clone(); A.led.push({ m: o.material, b: o.material.emissiveIntensity, ph: Math.random() * 6, f: 2 + Math.random() * 5 }); }
+          else if (k === 'Ort_RZ' && n === 'E_Kaltluft') { if (!A.kalt) A.kalt = { m: o.material.clone(), b: o.material.emissiveIntensity }; o.material = A.kalt.m; }
+          else if (k === 'Ort_Offshore' && n === 'E_LED_B') { if (!A.heli) A.heli = { m: o.material.clone(), b: o.material.emissiveIntensity }; o.material = A.heli.m; }
         });
         const get = nm => m.getObjectByName(nm);
-        if (i === 0) {
+        if (k === 'Ort_Festival') {
           for (let k2 = 0; k2 < 5; k2++) { const mk = get('Fest_Strahler_' + k2); if (!mk) continue; const b = lightBeam([C.magenta, C.cyan, C.amber, C.violet, C.magenta][k2], .5, 2.7, .28); mk.add(b); A.beams.push({ b, k: k2 }); }
           const mk = get('Fest_LED'); if (mk) { A.led1 = canvasPlane(2.8, 1.56, 512, 286); A.led1.m.position.z = .002; mk.add(A.led1.m); }
         }
-        if (i === 1) {
-          A.dolly = get('Film_Dolly'); const sp = get('Film_SpotLicht'); if (sp) { const b = lightBeam(C.lamp, .75, 2.4, .14); b.quaternion.setFromUnitVectors(V(0, -1, 0), V(0, .5, -.62).sub(sp.position).normalize()); sp.add(b); }
-          const rec = get('Film_Rec'); if (rec) { const d = glowDot(C.alarm, .35); rec.add(d); A.blink.push({ d, f: 1.2, on: .55 }); }
+        if (k === 'Ort_TV') {
+          const w = get('TV_Wand'); if (w) { A.tv = canvasPlane(2.96, 1.48, 768, 384); A.tv.m.position.z = .001; w.add(A.tv.m); }
+          const oa = get('TV_OnAir'); if (oa) { A.air = canvasPlane(.56, .16, 256, 72); A.air.m.position.z = .001; oa.add(A.air.m); const { x, c, t } = A.air; x.fillStyle = '#1a0306'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#ff4d5e'; x.font = '700 50px "Hanken Grotesk", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ON AIR', c.width / 2, c.height / 2 + 2); t.needsUpdate = true; }
+          for (let k2 = 0; k2 < 5; k2++) { const mk = get('TV_Spot_' + k2); if (!mk) continue; const b = lightBeam(k2 < 3 ? C.lamp : k2 === 3 ? C.cyan : C.violet, .55, 2.6, k2 < 3 ? .12 : .16); mk.add(b); }
+          for (let k2 = 0; k2 < 2; k2++) { const cm = get('TV_Kamera_' + k2); if (cm) A.swing.push({ o: cm, b: cm.rotation.y, a: .12, f: .25 + k2 * .07, ph: k2 * 2 }); blinkAt(get('TV_Tally_' + k2), C.alarm, .3, .5, k2 === 0 ? 1 : .0); }
         }
-        if (i === 3) {
-          A.crane = get('Bau_Drehteil'); const bl = get('Bau_Blink'); if (bl) { const d = glowDot(C.amber, .9); bl.add(d); A.blink.push({ d, f: 1.5, on: .3 }); }
-          const kl = get('Bau_KranLicht'); if (kl) { const d = glowDot(C.alarm, .5); kl.add(d); A.blink.push({ d, f: .7, on: .5 }); }
+        if (k === 'Ort_Bau') {
+          A.crane = get('Bau_Drehteil'); blinkAt(get('Bau_Blink'), C.amber, .9, 1.5, .3); blinkAt(get('Bau_KranLicht'), C.alarm, .5, .7, .5);
         }
-        if (i === 4) {
-          const wv = new THREE.Mesh(new THREE.CircleGeometry(2.6, 6), new THREE.MeshBasicMaterial({ map: WAVES, color: 0x7fb8ff, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }));
-          wv.rotation.x = -Math.PI / 2; wv.position.y = .163; wv.renderOrder = 1; m.add(wv); A.waves = wv.material.map;
+        if (k === 'Ort_Offshore') {
+          waves(m);
           const fl = get('Off_Flamme'); if (fl) { const a1 = glowDot(0xff7a2a, .9), a2 = glowDot(0xffd27a, .45); a2.position.y = -.05; fl.add(a1); fl.add(a2); A.flame = [a1, a2]; }
-          const bl = get('Off_Blink'); if (bl) { const d = glowDot(C.alarm, .55); bl.add(d); A.blink.push({ d, f: .8, on: .5 }); }
+          blinkAt(get('Off_Blink'), C.alarm, .55, .8, .5);
         }
-        if (i === 5) {
+        if (k === 'Ort_Messe') {
           A.banner = get('Messe_Banner'); const v = get('Messe_Vitrine'); if (v) { A.vit = glowDot(C.teal, .9, .5); v.add(A.vit); }
-          const s = get('Messe_Screen'); if (s) { A.scr = canvasPlane(2.24, 1.26, 640, 360); A.scr.m.position.z = .002; s.add(A.scr.m); }
+          const sc2 = get('Messe_Screen'); if (sc2) { A.scr = canvasPlane(2.24, 1.26, 640, 360); A.scr.m.position.z = .002; sc2.add(A.scr.m); }
           const r = get('Messe_Rueck'); if (r) { const p = canvasPlane(2.5, 1.4, 500, 280); p.m.position.z = .001; r.add(p.m); const dr = () => { const { x, c, t } = p; x.fillStyle = '#0a1426'; x.fillRect(0, 0, c.width, c.height); if (logo.naturalWidth) x.drawImage(logo, 150, 40, 200, 200); t.needsUpdate = true; }; dr(); logo.addEventListener('load', dr); }
         }
+        if (k === 'Ort_Industrie') {
+          const rb = get('Ind_Roboter'); if (rb) A.swing.push({ o: rb, b: rb.rotation.y, a: 1.1, f: .45, ph: 0 });
+          blinkAt(get('Ind_Blink'), C.alarm, .55, .9, .45);
+          const bl = get('Ind_Blink'); if (bl) { const sm2 = steamSystem(m, 0, 0, 0, 26, 0xb7c4d8), st = m.children[m.children.length - 1], p = bl.position; st.position.set(p.x - .1, p.y - .1, p.z); st.scale.setScalar(.3); st.material.size = .55; st.material.opacity = .12; A.steam.push(t => sm2(t)); }
+        }
+        if (k === 'Ort_Mil') {
+          const rd = get('Mil_Radar'); if (rd) A.spin.push({ o: rd, v: .9 });
+          blinkAt(get('Mil_Licht'), C.alarm, .45, .6, .5);
+          const fl = get('Mil_Flutlicht'); if (fl) { const b = lightBeam(0xe4eeff, .7, 2.2, .1); fl.add(b); }
+        }
+        if (k === 'Ort_Schiff') { waves(m); blinkAt(get('Ship_Blink'), C.ok, .35, 1.1, .5); }
       });
       if (tpl.Zentrale) RING.add(tpl.Zentrale.clone(true));
       qrsSet.forEach(mt => A.qrs.push({ m: mt, b: mt.emissiveIntensity }));
@@ -1344,24 +1457,57 @@ function stUeberall(scene) {
     }
     x.fillStyle = `rgba(255,95,210,${.12 * bt})`; x.fillRect(0, 0, w, h); t.needsUpdate = true;
   }
+  function pulseLine(x, x0, x1, y, amp, time, col, lw) {
+    x.strokeStyle = col; x.lineWidth = lw; x.lineJoin = 'round'; x.beginPath();
+    for (let k = 0; k <= 120; k++) { const u = k / 120, px = x0 + u * (x1 - x0), ph = (u * 2 - time * .5) % 1, q = ((ph % 1) + 1) % 1; const yy = y - amp * (Math.exp(-Math.pow((q - .5) / .02, 2)) - .3 * Math.exp(-Math.pow((q - .46) / .02, 2)) - .3 * Math.exp(-Math.pow((q - .54) / .02, 2))); if (k) x.lineTo(px, yy); else x.moveTo(px, yy); }
+    x.stroke();
+  }
   function drawScreen(time) {
     const { x, c, t } = A.scr, w = c.width, h = c.height;
     const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#071a2c'); g.addColorStop(1, '#0b1030'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     if (logo.complete && logo.naturalWidth) x.drawImage(logo, w * .5 - 95, 30, 190, 190);
-    x.strokeStyle = '#3ee0d2'; x.lineWidth = 4; x.lineJoin = 'round'; x.beginPath();
-    for (let k = 0; k <= 120; k++) { const u = k / 120, px = 60 + u * (w - 120), ph = (u * 2 - time * .5) % 1, q = ((ph % 1) + 1) % 1; const y = 268 - 36 * (Math.exp(-Math.pow((q - .5) / .02, 2)) - .3 * Math.exp(-Math.pow((q - .46) / .02, 2)) - .3 * Math.exp(-Math.pow((q - .54) / .02, 2))); if (k) x.lineTo(px, y); else x.moveTo(px, y); }
-    x.stroke();
+    pulseLine(x, 60, w - 60, 268, 36, time, '#3ee0d2', 4);
     x.fillStyle = '#e8f1fb'; x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(T('Make your grid smart.'), w / 2, 330); t.needsUpdate = true;
   }
+  // Videowand im Fernsehstudio: Sendung mit Logo, Live-Kennung, Pulslinie und Laufband
+  function drawTv(time) {
+    const { x, c, t } = A.tv, w = c.width, h = c.height;
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0b1a3a'); g.addColorStop(.6, '#14104a'); g.addColorStop(1, '#2a0b3a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.globalAlpha = .18; x.strokeStyle = '#5fe8ff'; x.lineWidth = 1; for (let i = 0; i < 14; i++) { x.beginPath(); x.moveTo(0, i * 30 + ((time * 12) % 30)); x.lineTo(w, i * 30 + ((time * 12) % 30)); x.stroke(); } x.globalAlpha = 1;
+    if (logo.complete && logo.naturalWidth) x.drawImage(logo, 60, 70, 170, 170);
+    x.fillStyle = '#e8f1fb'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '700 52px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('QRSAI', 260, 120);
+    x.font = '500 28px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#b9c8e8'; x.fillText(T('Make your grid smart.'), 262, 168);
+    pulseLine(x, 260, w - 50, 230, 34, time, '#3ee0d2', 4);
+    const on = Math.sin(time * 3) > 0; x.fillStyle = on ? '#ff4d5e' : '#7a1f2a'; x.beginPath(); x.arc(w - 120, 52, 10, 0, 7); x.fill(); x.fillStyle = '#e8f1fb'; x.font = '700 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('LIVE', w - 100, 53);
+    x.fillStyle = '#ff5fd2'; x.fillRect(0, h - 64, 150, 64); x.fillStyle = '#0a0a2a'; x.fillRect(150, h - 64, w - 150, 64);
+    x.fillStyle = '#fff'; x.font = '700 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('QRSAI', 32, h - 31);
+    x.save(); x.beginPath(); x.rect(150, h - 64, w - 150, 64); x.clip(); x.font = '500 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff';
+    const tick = T('Studio-Netz: alle Werte im grünen Bereich') + '   •   ' + T('Licht, Kameras und Sendetechnik überwacht') + '   •   ';
+    const tw = x.measureText(tick).width, off = (time * 60) % tw; x.fillText(tick + tick, 170 - off, h - 31); x.restore();
+    t.needsUpdate = true;
+  }
+  // Auswahl: ein Ort wird nach vorne gedreht, die Kamera fährt heran
+  let spin = .2, orbit = .4, foc = -1, fk = 0, ring0 = 0;
+  const CR = 24, CY = 10;
+  const _hp = new THREE.Vector3();
+  function wrapTo(target, cur) { const T2 = Math.PI * 2; return target + Math.round((cur - target) / T2) * T2; }
   return {
     group: G,
-    update(tau, time) {
+    enter() { foc = -1; fk = 0; },
+    focus(i) { foc = i; },
+    pick(ray) { const r = ray.intersectObjects(hits, false); return r.length ? r[0].object.userData.site : -1; },
+    update(tau, time, dt = .016) {
       load(); loadMap();
-      RING.rotation.y = time * .12; flows.forEach((f, i) => f.update(time + i * .2, .22, 1));
-      const wo = sm(tau, .3, 2.2); WM.u.uTime.value = time; WM.u.uOp.value = wo; WM.u.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * .5;
+      // ohne Auswahl dreht sich der Ring weiter, die Kamera kreist langsam; mit Auswahl steht der Ort vorne
+      if (foc < 0) { spin += dt * .1; orbit += dt * .04; }
+      else { const tgt = wrapTo(ang(foc) - Math.PI / 2 + orbit, spin); spin += (tgt - spin) * Math.min(1, dt * 2.6); }
+      fk += ((foc >= 0 ? 1 : 0) - fk) * Math.min(1, dt * 2.2);
+      RING.rotation.y = spin; flows.forEach((f, i) => f.update(time + i * .2, .22, 1));
+      const wo = sm(tau, .3, 2.2); WM.u.uTime.value = time; WM.u.uOp.value = wo * (1 - .5 * fk); WM.u.uScale.value = innerHeight * Math.min(window.devicePixelRatio || 1, 1.5) * .5;
       arcFlows.forEach((f, i) => f.update(time + i * .31, .12, wo));
       pings.forEach(({ r, ph }) => { const u = (time * .45 + ph) % 1; r.scale.setScalar(.4 + 1.1 * u); r.material.opacity = .42 * (1 - u) * wo; });
-      labs.forEach((l, i) => { l.material.opacity = sm(tau, .6 + i * .3, 1.1 + i * .3); });
+      labs.forEach((l, i) => { const base = sm(tau, .6 + i * .2, 1.1 + i * .2); l.material.opacity = base * (foc < 0 || foc === i ? 1 : 1 - .75 * fk); });
+      sites.forEach((g, i) => { g.userData.halo.material.opacity = foc === i ? .07 + .1 * fk * (.7 + .3 * Math.sin(time * 3)) : .07; });
       const bt = qrsBeat(time);
       A.qrs.forEach(q => { q.m.emissiveIntensity = q.b * (.45 + .9 * bt); });
       core.material.opacity = .25 + .45 * bt; core.scale.setScalar(1.8 + .8 * bt);
@@ -1370,16 +1516,27 @@ function stUeberall(scene) {
       if (A.kalt) A.kalt.m.emissiveIntensity = A.kalt.b * (.7 + .3 * Math.sin(time * 1.3));
       if (A.heli) A.heli.m.emissiveIntensity = A.heli.b * (.4 + .6 * (Math.sin(time * 3) > 0 ? 1 : .3));
       A.blink.forEach(o => { const p = (time * o.f) % 1; o.d.material.opacity = p < o.on ? 1 : .08; });
+      A.spin.forEach(o => { o.o.rotation.y = time * o.v; });
+      A.swing.forEach(o => { o.o.rotation.y = o.b + Math.sin(time * o.f + o.ph) * o.a; });
+      A.steam.forEach(f => f(time));
       if (A.flame) { const f = .85 + .2 * Math.sin(time * 13) + .12 * Math.sin(time * 7.3); A.flame[0].scale.set(.7 * f, 1.1 * f, 1); A.flame[1].scale.setScalar(.4 * f); }
       if (A.vit) { A.vit.material.opacity = .25 + .45 * bt; }
       if (A.crane) A.crane.rotation.y = Math.sin(time * .22) * .55;
-      if (A.dolly) A.dolly.position.x = Math.sin(time * .3) * .75 - .1;
       if (A.banner) A.banner.rotation.y = time * .25;
-      if (A.waves) { A.waves.offset.set(time * .01, time * .035); }
-      if (A.led1) drawLed(time);
-      if (A.scr) drawScreen(time);
+      A.waves.forEach(w => w.offset.set(time * .01, time * .035));
+      if (A.air) A.air.m.material.color.setScalar(.55 + .45 * (Math.sin(time * 2.2) * .5 + .5));
+      const fr = Math.floor(time * 30); if (fr !== ring0) { ring0 = fr; if (A.led1) drawLed(time); if (A.scr && fr % 2 === 0) drawScreen(time); if (A.tv && fr % 2 === 1) drawTv(time); }
     },
-    cam(tau, time) { const a = .4 + time * .05; return { p: V(Math.sin(a) * 20, 9, Math.cos(a) * 20), l: V(0, 1.1, 0) }; }
+    cam(tau, time) {
+      const p = V(Math.sin(orbit) * CR, CY, Math.cos(orbit) * CR), l = V(0, 1.1, 0);
+      if (fk > .001) {
+        const e = sm(fk, 0, 1), out = V(Math.sin(orbit), 0, Math.cos(orbit)), right = V(Math.cos(orbit), 0, -Math.sin(orbit)), asp = innerWidth / innerHeight;
+        const P = out.clone().multiplyScalar(R), fp = P.clone().addScaledVector(out, asp < .8 ? 10.5 : 10.8); fp.y = asp < .8 ? 6.6 : 6.4;
+        const fl = P.clone(); fl.y = asp < .8 ? .6 : 1.4; if (asp > 1.15) fl.addScaledVector(right, -3.4 * Math.min(1.3, asp / 1.6));
+        p.lerp(fp, e); l.lerp(fl, e);
+      }
+      return { p, l };
+    }
   };
 }
 
@@ -1435,7 +1592,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   let W = 1, H = 1, baseFov = 50, time = 0, last = 0, raf = 0, running = false;
   let cur = null, curIdx = -9, tau = 0, tr = null, queued = null, cut = 0;
   function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); CAMA = W / H; const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
-  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.cont = false; cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (onStation) onStation(idx); }
+  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.cont = false; cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (cur.enter) cur.enter(); if (onStation) onStation(idx); }
   const look = new THREE.Vector3(), fwd = new THREE.Vector3(), prj = new THREE.Vector3();
   // Zeiger (Maus/Finger) für die Startseite: Wellen biegen sich hin, Antippen schickt einen Herzschlag
   const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), wall = new THREE.Plane(new THREE.Vector3(0, 0, 1), 26), hitP = new THREE.Vector3();
@@ -1514,6 +1671,10 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
       begin(idx, mode);
     },
     busy() { return !!tr; },
+    // Station 06: Ansicht der Bildschirme (0 Vergangenheit, 1 Gegenwart, 2 Zukunft); Station 07: Einsatzort auswählen / anklicken
+    view(k) { scenes.forEach(s => { if (s.view) s.view(k); }); },
+    focus(i) { const s = SC(7); if (s && s.focus) s.focus(i); },
+    pick(x, y) { if (curIdx !== 7 || tr || !cur.pick) return -1; const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return cur.pick(ray); },
     start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); },
     stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     step(dt) { time += dt; render(dt); }, restartStation() { tau = cur ? (cur.startTau || 0) : 0; tr = null; },

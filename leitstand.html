@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- ENTWURF: Suchmaschinen sollen den Entwurf nicht indexieren. Vor dem Livegang ENTFERNEN (auf allen Seiten). -->
 <meta name="robots" content="noindex, nofollow">
-<title>Leitstand | QRS</title>
-<meta name="description" content="Alle Verteiler auf einen Blick: Der QRS-Leitstand zeigt mit einer klaren Ampel, wo alles in Ordnung ist und wo etwas zu tun ist.">
+<title>Leitstand | QRSAI</title>
+<meta name="description" content="Alle Verteiler auf einen Blick: Der QRSAI-Leitstand zeigt mit einer klaren Ampel, wo alles in Ordnung ist und wo etwas zu tun ist.">
 <meta name="theme-color" content="#050d1a">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
 <header class="top" id="top-bar">
-  <a class="brand" href="/" aria-label="QRS, zur Startseite">
+  <a class="brand" href="/" aria-label="QRSAI, zur Startseite">
     <img class="logo" src="/assets/logo/qrs-logo-kopfzeile.webp" alt="" width="96" height="96">
   </a>
   <nav class="nav" aria-label="Hauptnavigation">
@@ -61,16 +61,45 @@
   <div class="wrap">
     <header class="page-head">
       <h1 id="h-ls">Leitstand</h1>
-      <p class="lede big">So sehen Sie Ihre ganze Anlage auf einen Blick. Klicken Sie auf einen Verteiler, um seine Werte zu sehen, oder lösen Sie eine Störung aus und beobachten Sie, was passiert.</p>
+      <p class="lede big">Ihre individuelle Anlagentopographie wird ins QRSAI übernommen. Wählen Sie eine Ansicht und klicken Sie sich durch, so wie später in Ihrer eigenen Anlage.</p>
       <div class="states">
         <span><i style="background:var(--ok)"></i>Grün: alles in Ordnung</span>
         <span><i style="background:var(--warn)"></i>Gelb: Vorwarnung, ein Wert hat seine Warnschwelle erreicht</span>
         <span><i style="background:var(--alarm)"></i>Rot: Alarm, ein Wert liegt außerhalb des erlaubten Bereichs</span>
       </div>
-      <p class="note">Simulation mit Beispieldaten.</p>
+      <p class="note">Simulation mit Beispieldaten. Läuft auf Großbildschirm, Desktop und mobilem Endgerät.</p>
     </header>
 
-    <div class="console">
+    <!-- Drei Reiter: Visuelle Darstellung von Vergangenheit, Gegenwart, Zukunft -->
+    <p class="zt-h" id="zt-h">Visuelle Darstellung von</p>
+    <div class="zt-tabs" role="tablist" aria-labelledby="zt-h">
+      <button type="button" role="tab" id="zt-t0" aria-controls="zt-p0" aria-selected="false" tabindex="-1"><b>Vergangenheit</b><span>aufgezeichnet</span></button>
+      <button type="button" role="tab" id="zt-t1" aria-controls="zt-p1" aria-selected="true"><b>Gegenwart</b><span>live</span></button>
+      <button type="button" role="tab" id="zt-t2" aria-controls="zt-p2" aria-selected="false" tabindex="-1"><b>Zukunft</b><span>vorhergesagt</span></button>
+    </div>
+
+    <div class="console zt-p" id="zt-p0" role="tabpanel" aria-labelledby="zt-t0" hidden>
+      <div class="c-bar">
+        <h2>Aufzeichnung der letzten 30 Tage</h2>
+        <p class="zt-hint">Klicken Sie auf ein Ereignis, um es zu rekonstruieren.</p>
+      </div>
+      <div class="c-map"><div class="c-scroll"><svg class="hist" id="hsvg" viewBox="0 0 1000 300" role="group" aria-label="Aufgezeichnete Last der Hauptverteilung über 30 Tage mit Ereignissen"></svg></div></div>
+      <div class="c-side zt-two">
+        <section aria-live="polite">
+          <div class="d-head"><span class="lampx" id="rLamp"></span><h3 id="rName">–</h3></div>
+          <p class="d-type" id="rWhen"></p>
+          <h3 class="cs-h zt-sp">Rekonstruktion</h3>
+          <ol class="zt-steps" id="rSteps"></ol>
+          <p class="zt-proof" id="rProof"></p>
+        </section>
+        <section>
+          <h3 class="cs-h">Ereignisse, aufgezeichnet</h3>
+          <ul class="alist" id="rList"></ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="console zt-p" id="zt-p1" role="tabpanel" aria-labelledby="zt-t1">
       <div class="c-bar">
         <h2>Übersicht der Anlage</h2>
         <div class="chips" id="chips"></div>
@@ -101,6 +130,26 @@
       </div>
     </div>
 
+    <div class="console zt-p" id="zt-p2" role="tabpanel" aria-labelledby="zt-t2" hidden>
+      <div class="c-bar">
+        <h2>Prognose und Wartung, 90 Tage</h2>
+        <p class="zt-hint">Klicken Sie auf ein Gerät, um die Vorhersage zu sehen.</p>
+      </div>
+      <div class="c-side zt-two">
+        <section>
+          <h3 class="cs-h">Wartung, vorhergesagt</h3>
+          <ul class="zt-devs" id="fList"></ul>
+        </section>
+        <section aria-live="polite">
+          <div class="d-head"><span class="lampx" id="fLamp"></span><h3 id="fName">–</h3></div>
+          <p class="d-type" id="fWhy"></p>
+          <svg class="fc" id="fsvg" viewBox="0 0 520 220" role="img" aria-label="Verlauf und Vorhersage des Gerätezustands"></svg>
+          <p class="d-state" id="fRec"></p>
+          <button class="btn small" type="button" id="fBtn">Wartungstermin vormerken</button>
+        </section>
+      </div>
+    </div>
+
     <nav class="next" aria-label="Weiterlesen">
       <a class="next-l" href="/leistungen"><span>Weiter:</span> Leistungen</a>
       <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
@@ -112,7 +161,7 @@
 
 <footer>
   <div class="wrap foot">
-    <span>© 2026 QRS – Quick Recording System AI</span>
+    <span>© 2026 QRSAI – Quick Recording System AI</span>
     <!-- PLATZHALTER: Firmenname und Adresse im Footer -->
     <span class="ph" data-cfg="companyAddress">Platzhalter: Firmenname, Adresse</span>
     <nav aria-label="Rechtliches und Domains">
@@ -126,5 +175,6 @@
 
 <script src="/assets/site.js" defer></script>
 <script src="/assets/leitstand.js" defer></script>
+<script src="/assets/zeitreise.js" defer></script>
 </body>
 </html>

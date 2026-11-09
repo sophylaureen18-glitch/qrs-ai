@@ -73,6 +73,41 @@ body.reise-active .rs-panel.in{pointer-events:auto}
 .rs-time li.now{border-color:rgba(62,224,210,.5)}
 .rs-time li.now span{color:var(--teal)}
 .rs-claim{margin:6px 0 0;font-family:var(--display);font-stretch:72%;font-weight:300;font-size:clamp(2.6rem,6vw,5rem);line-height:.9;color:var(--text)}
+/* 05: Vergangenheit, Gegenwart, Zukunft (erscheinen nacheinander) */
+.rs-zeit{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;width:100%;position:relative}
+.rs-zeit::before{content:"";position:absolute;left:5px;top:12px;bottom:12px;width:2px;background:linear-gradient(180deg,rgba(185,168,255,.5),var(--teal),rgba(77,147,255,.5));border-radius:2px}
+.rs-zeit li{position:relative;padding:9px 14px 10px 26px;border-radius:12px;background:rgba(8,21,39,.86);border:1px solid rgba(207,230,255,.13);display:grid;gap:2px;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.rs-zeit li::before{content:"";position:absolute;left:1px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--navy);border:2px solid var(--teal)}
+.rs-zeit li:nth-child(1)::before{border-color:#b9a8ff}.rs-zeit li:nth-child(3)::before{border-color:#4d93ff}
+.rs-zeit li.on{opacity:1;transform:none}
+.rs-zeit b{font-family:var(--display);font-stretch:88%;font-weight:600;font-size:1.0625rem}
+.rs-zeit span{color:#b6c8dc;font-size:.9063rem;line-height:1.45}
+/* 06: drei Reiter */
+.rs-view{display:grid;gap:10px;justify-items:start;width:100%;margin-top:4px}
+.rs-view-h{margin:0;font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rs-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.rs-tabs button{appearance:none;font:inherit;color:var(--text);cursor:pointer;text-align:left;padding:10px 14px;border-radius:12px;background:rgba(8,21,39,.88);border:1px solid rgba(207,230,255,.16);display:grid;gap:2px;min-width:8.5em;transition:border-color .2s,background .2s,transform .2s}
+.rs-tabs button b{font-family:var(--display);font-stretch:88%;font-weight:600}
+.rs-tabs button span{color:var(--muted);font-size:.875rem}
+.rs-tabs button:hover{border-color:rgba(62,224,210,.45);transform:translateY(-1px)}
+.rs-tabs button[aria-selected=true]{border-color:var(--teal);background:rgba(10,40,52,.92);box-shadow:0 0 0 3px rgba(62,224,210,.14)}
+.rs-tabs button[aria-selected=true] span{color:var(--teal)}
+.rs-tabs button:focus-visible,.rs-sites button:focus-visible,.rs-x:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.rs-tabp{margin:0;color:#b6c8dc;max-width:28em;min-height:3em;text-shadow:0 2px 14px rgba(5,13,26,.9)}
+/* 07: Einsatzorte zum Anklicken */
+.rs-sites{display:flex;flex-wrap:wrap;gap:6px;max-width:30rem}
+.rs-sites button{appearance:none;font:inherit;font-size:.875rem;color:#cfe0f4;cursor:pointer;padding:6px 11px;border-radius:999px;background:rgba(8,21,39,.86);border:1px solid rgba(207,230,255,.18);transition:border-color .2s,background .2s,color .2s}
+.rs-sites button:hover{border-color:rgba(62,224,210,.55);color:var(--text)}
+.rs-sites button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#04131a;font-weight:600}
+.rs-info{display:flex;gap:12px;align-items:flex-start;width:100%;max-width:30rem;padding:12px 12px 12px 16px;border-radius:14px;background:rgba(8,21,39,.92);border:1px solid rgba(62,224,210,.45);animation:rs-pop .35s cubic-bezier(.16,.84,.24,1)}
+.rs-info[hidden]{display:none}
+.rs-info strong{display:block;font-family:var(--display);font-stretch:88%;font-weight:600;font-size:1.125rem;margin-bottom:3px}
+.rs-info p{margin:0;color:#b6c8dc;font-size:.9375rem;line-height:1.5}
+.rs-x{appearance:none;flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(207,230,255,.2);background:transparent;color:var(--text);cursor:pointer;display:grid;place-items:center}
+.rs-x svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@keyframes rs-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rs-card.rs-open .rs-claim{font-size:clamp(2rem,3.6vw,3rem)}
+
 .rs-dot{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:var(--ok);margin-left:.06em;animation:beat 2.4s infinite}
 
 /* Stationsleiste */
@@ -96,6 +131,12 @@ body.reise-active .reise-rail{opacity:1;visibility:visible;transition:opacity .3
   .rs-card.rs-long h2{font-size:clamp(1.55rem,6.6vw,1.95rem)}
   .rs-long .rs-line{font-size:1rem}
   .rs-long .rs-sub{font-size:.875rem;line-height:1.48}
+  .rs-zeit{gap:6px}.rs-zeit li{padding:7px 12px 8px 24px}.rs-zeit b{font-size:.9375rem}.rs-zeit span{font-size:.8125rem;line-height:1.38}
+  .rs-tabs{gap:6px;flex-wrap:nowrap;width:100%}.rs-tabs button{min-width:0;flex:1;padding:8px 10px}.rs-tabs button b{font-size:.9375rem}.rs-tabs button span{font-size:.75rem}
+  .rs-tabp{font-size:.875rem;min-height:0}
+  .rs-sites{gap:5px}.rs-sites button{font-size:.8125rem;padding:5px 9px}
+  .rs-info p{font-size:.875rem}
+  .rs-card.rs-open .rs-claim,.rs-card.rs-open .rs-line{display:none}
   .reise-rail{top:auto;bottom:10px;left:8px;right:8px;transform:none;flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
   .reise-rail ol{display:flex;padding:3px;gap:0}
   .reise-rail button{padding:6px 5px;font-size:.75rem}
@@ -105,7 +146,7 @@ body.reise-active .reise-rail{opacity:1;visibility:visible;transition:opacity .3
 }
 @media (max-width:420px){.reise-rail button{padding:6px 3px;font-size:.7rem}.reise-rail .rr-n{min-width:1.5em}.rr-skip{padding:6px 8px!important}}
 @media (max-width:560px){.reise-start{left:var(--gutter);transform:none;bottom:8px}}
-@media (prefers-reduced-motion:reduce){.reise-start svg,.rs-dot{animation:none}.rs-card>*,.rs-alert,.rs-time,.reise-stage,.p-reise #pulse{transition:none!important;filter:none!important}body.reise-active #pulse{transform:none}}
+@media (prefers-reduced-motion:reduce){.reise-start svg,.rs-dot,.rs-info{animation:none}.rs-card>*,.rs-alert,.rs-zeit li,.reise-stage,.p-reise #pulse{transition:none!important;filter:none!important}body.reise-active #pulse{transform:none}}
 
 /* 3D-Startseite: die Kabel liegen in derselben 3D-Bühne wie die Reise (hinter dem Text) */
 html.hero3d .p-reise .view-start{background:none}

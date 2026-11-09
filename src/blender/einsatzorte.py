@@ -1,5 +1,6 @@
-# QRS – Station 07 „Überall einsetzbar“: sechs Einsatzorte als kleine Dioramen auf Sechseck-Sockeln (Blender-Modell).
-# Festivalbühne, Filmset, Rechenzentrum, Baustelle mit Turmdrehkran, Bohrinsel, Messestand – dazu die Zentrale in der Mitte.
+# QRSAI – Station 07 „The World of QRSAI“: neun Einsatzorte als kleine Dioramen auf Sechseck-Sockeln (Blender-Modell).
+# Festivalbühne, Fernsehstudio, Rechenzentrum, Baustelle mit Turmdrehkran, Bohrinsel, Messestand, Industrieanlage,
+# Feldlager (Militär), Kreuzfahrtschiff am Kai (Schifffahrt) – dazu die Zentrale in der Mitte.
 # Jeder Ort ist um seinen eigenen Ursprung gebaut (Vorderseite = +Z, zeigt zur Mitte des Rings).
 # Bewegliche Teile und Lichtpunkte sind eigene Knoten (Kran, Kamerawagen, Strahler, Blinklichter, Bildschirme);
 # die Webseite hängt dort Lichtkegel, Flamme und Bildschirminhalte an und bewegt sie.
@@ -44,6 +45,15 @@ mat("E_HeliDeck", 0x234a38, .7, .1)
 mat("E_Glas", 0x8fb8e0, .05, .1)                       # Webseite macht es durchsichtig
 mat("E_Reifen", 0x101216, .8, 0)
 mat("E_Banner", 0x15214a, .5, .2)
+mat("E_Oliv", 0x46523a, .75, .15)
+mat("E_OlivDunkel", 0x2e3626, .8, .1)
+mat("E_Sand", 0x8c7d5c, .95, 0)
+mat("E_Tarn", 0x3b4a30, .95, 0)
+mat("E_Weiss", 0x9eaabb, .55, .1)
+mat("E_Rumpf", 0x14284a, .45, .3, coat=.5)
+mat("E_Deck", 0x8a6a4a, .7, 0)
+mat("E_Tank", 0x7f8ca2, .4, .7)
+mat("E_Pool", 0x1f8fb0, .2, 0, 0x2fb8d8, .6)
 mat("E_Messewand", 0x9eabbf, .6, .1)
 # Leuchten
 mat("E_QRS", 0x0b3b38, .3, .1, 0x3ee0d2, 2.4)          # QRS-Modul: pulsiert auf der Webseite im Herzschlag
@@ -242,117 +252,99 @@ def festival():
     c.finish()
 
 # =====================================================================
-# 2  TV & Film – Filmset mit Greenscreen
+# 2  Film- und TV-Studios – Fernsehstudio (Nachrichtenstudio mit Videowand, Moderationstisch, Studiokameras, Lichtrost)
 # =====================================================================
-def film():
-    K = Kit(coll, "Ort_Film", "Film_"); sockel(K, "E_Studio")
-    # Hohlkehle (Greenscreen)
-    cy, cz, r = GY + .51, -1.05, .5
-    inner = [(GY + .01, -.25)] + [(cy - r * math.cos(t), cz - r * math.sin(t)) for t in [i * math.pi / 2 / 10 for i in range(11)]] + [(2.95, -1.55)]
-    outer = [(2.95, -1.6)] + [(cy - (r + .05) * math.cos(t), cz - (r + .05) * math.sin(t)) for t in [i * math.pi / 2 / 10 for i in range(10, -1, -1)]] + [(GY - .02, -.25)]
-    extrude_x(K.bt("Gruen", "E_Gruen"), inner + outer, -1.7, 1.7)
-    ho = K.bt("Holz", "E_Holz")
-    for x in (-1.5, -.5, .5, 1.5):     # Stützrahmen hinten
-        ho.box((x, GY + 1.4, -1.65), (.06, 2.5, .06))
-    for y in (.8, 2.6): ho.box((0, y, -1.65), (3.2, .06, .05))
-    for x in (-1.2, 0, 1.2):
-        ho.beam((x, 2.35, -1.66), (x, GY + .02, -2.05), .05)
-        K.bt("Stoff", "E_Stoff", .015).box((x, GY + .05, -2.05), (.18, .1, .12))
-    # Sitzecke auf dem Set
-    K.bt("Teppich", "E_Teppich").cyl((0, GY + .014, -.62), .78, .78, .008, 40, 'y')
+def tvstudio():
+    K = Kit(coll, "Ort_TV", "TV_"); sockel(K, "E_Studio")
+    bk = K.bt("Schwarz", "E_Schwarz"); al = K.bt("Alu", "E_Alu")
+    # Podest mit Leuchtring
+    K.bt("Podest", "E_Gehaeuse", .01).cyl((0, GY + .03, -.75), 1.45, 1.45, .06, 56, 'y')
+    K.bt("LED_A", "E_LED_A").torus((0, GY + .062, -.75), 1.45, .012, 'y', 72, 6)
+    # Videowand hinten (Bild zeichnet die Webseite) + zwei schräge Seitenwände
+    bk.box((0, GY + 1.3, -1.6), (3.12, 1.62, .1))
+    K.bt("Schirm", "E_Schirm").box((0, GY + 1.3, -1.548), (3.0, 1.5, .004))
+    marker(K, "TV_Wand", 0, GY + 1.3, -1.544)
     for s in (-1, 1):
-        P = sub(K, f"Film_Sessel_{'L' if s < 0 else 'R'}", f"Film_S{s}_", s * .55, GY, -.7, ry=-s * 1.15)
-        po = P.bt("Polster", "E_Polster", .03)
-        po.box((0, .26, 0), (.5, .16, .48)); po.box((0, .52, -.2), (.5, .42, .1))
-        for k in (-1, 1): po.box((k * .23, .4, .02), (.07, .2, .44))
-        for dx in (-.2, .2):
-            for dz in (-.18, .18): P.bt("Alu", "E_Alu").beam((dx, 0, dz), (dx, .18, dz), .02)
+        x, z, ry = s * 1.86, -1.08, -s * .95
+        bk.box((x, GY + 1.2, z), (.96, 1.42, .08), ry=ry)
+        K.bt("Seite", "E_LED_A" if s < 0 else "E_Violett").box((x + math.cos(ry) * 0 + math.sin(ry) * .045, GY + 1.2, z + math.cos(ry) * .045), (.88, 1.34, .004), ry=ry)
+        bk.box((x, GY + .25, z), (.6, .5, .3), ry=ry)
+    # Moderationstisch (Bogen nach vorne) mit Leuchtstreifen
+    sector(K.bt("Tisch", "E_Gehaeuse", .006), 0, -1.45, .92, 1.08, GY + .06, GY + .78, math.radians(48), math.radians(132), 32)
+    sector(K.bt("Hell", "E_Hell", .006), 0, -1.45, .86, 1.16, GY + .78, GY + .82, math.radians(45), math.radians(135), 32)
+    sector(K.bt("LED_A", "E_LED_A"), 0, -1.45, 1.08, 1.088, GY + .16, GY + .19, math.radians(48), math.radians(132), 32)
+    sector(K.bt("LED_A", "E_LED_A"), 0, -1.45, 1.08, 1.088, GY + .62, GY + .64, math.radians(48), math.radians(132), 32)
+    for x in (-.32, .32):   # Laptops und Mikrofone auf dem Tisch
+        K.bt("Alu", "E_Alu").box((x, GY + .83, -.52), (.26, .012, .18))
+        K.bt("Alu", "E_Alu").box((x, GY + .92, -.6), (.26, .17, .012), rx=-.25)
+        K.bt("Schirm", "E_Schirm").box((x, GY + .92, -.592), (.23, .14, .004), rx=-.25)
+        bk.beam((x + .18, GY + .82, -.42), (x + .2, GY + .98, -.4), .012)
+    # zwei Stühle hinter dem Tisch
+    for x in (-.4, .4):
+        P = sub(K, f"TV_Stuhl_{'L' if x < 0 else 'R'}", f"TV_S{int(x*10)}_", x, GY + .06, -.98)
+        po = P.bt("Polster", "E_Polster", .02)
+        po.box((0, .5, 0), (.38, .08, .36)); po.box((0, .82, -.16), (.38, .5, .06))
+        P.bt("Alu", "E_Alu").cyl((0, .26, 0), .025, .025, .46, 10, 'y')
+        P.bt("Schwarz", "E_Schwarz").cyl((0, .02, 0), .18, .18, .03, 16, 'y')
         P.finish()
-    K.bt("Alu", "E_Alu").cyl((0, GY + .2, -.62), .03, .03, .38, 10, 'y')
-    K.bt("Hell", "E_Hell", .006).cyl((0, GY + .4, -.62), .2, .2, .025, 28, 'y')
-    K.bt("Stoff", "E_Stoff").cyl((0, GY + .01, -.62), .12, .12, .02, 20, 'y')
-    # Stehlampe
-    K.bt("Alu", "E_Alu").beam((-1.05, GY, -1.0), (-1.05, GY + 1.1, -1.0), .02)
-    K.bt("Warm", "E_Warmlicht").lathe((-1.05, GY + 1.05, -1.0), [(.13, 0), (.09, .2)], 20)
-    K.bt("Schwarz", "E_Schwarz").cyl((-1.05, GY + .01, -1.0), .12, .12, .02, 18, 'y')
-    # Kameraschienen
-    for z in (.95, 1.27): K.bt("Alu", "E_Alu").box((-.1, GY + .045, z), (3.0, .03, .035))
-    for i in range(13): K.bt("Holz", "E_Holz").box((-1.55 + i * .242, GY + .017, 1.11), (.07, .025, .48))
-    # Kamerawagen (bewegt die Webseite entlang X)
-    D = sub(K, "Film_Dolly", "Film_D_", 0, GY + .06, 1.11)
-    D.bt("Gehaeuse", "E_Gehaeuse", .01).box((0, .1, 0), (.62, .07, .5))
-    for dx in (-.24, .24):
-        for dz in (-.16, .16): D.bt("Reifen", "E_Reifen").cyl((dx, .02, dz), .05, .05, .04, 14, 'z')
-    D.bt("Schwarz", "E_Schwarz").cyl((0, .55, 0), .05, .05, .85, 14, 'y')
-    D.bt("Schwarz", "E_Schwarz").cyl((0, .16, 0), .14, .14, .06, 18, 'y')
-    D.bt("Gehaeuse", "E_Gehaeuse", .01).box((0, 1.0, 0), (.16, .08, .16))
-    D.bt("Kamera", "E_Schwarz", .012).box((0, 1.16, .02), (.2, .23, .44))
-    D.bt("Kamera", "E_Schwarz", .012).cyl((0, 1.16, -.33), .075, .075, .26, 18, 'z')
-    D.bt("Alu", "E_Alu").cyl((0, 1.16, -.47), .08, .08, .03, 18, 'z')
-    D.bt("Kamera", "E_Schwarz").box((0, 1.16, -.6), (.3, .22, .02))
-    for s in (-1, 1):
-        D.bt("Kamera", "E_Schwarz").box((s * .15, 1.16, -.555), (.01, .22, .1))
-        D.bt("Kamera", "E_Schwarz").box((0, 1.16 + s * .11, -.555), (.3, .01, .1))
-    D.bt("Alu", "E_Alu").beam((-.08, 1.32, .14), (.08, 1.32, .14), .02); D.bt("Alu", "E_Alu").beam((0, 1.28, -.08), (0, 1.32, .14), .02)
-    D.bt("Gehaeuse", "E_Gehaeuse", .006).box((-.16, 1.24, -.05), (.07, .07, .14))
-    D.bt("Gehaeuse", "E_Gehaeuse", .006).box((.17, 1.24, .1), (.02, .13, .2), ry=.5)
-    D.bt("Schirm", "E_Schirm").box((.182, 1.24, .1), (.004, .11, .17), ry=.5)
-    D.bt("Schwarz", "E_Schwarz").box((0, 1.16, .28), (.14, .16, .1))
-    D.bt("Alu", "E_Alu").cyl((.1, 1.12, -.3), .045, .045, .03, 16, 'x')
-    D.bt("Rot", "E_Rot").cyl((0, 1.285, -.12), .016, .016, .01, 10, 'y')
-    D.bt("Schwarz", "E_Schwarz").beam((-.12, 1.1, .26), (-.36, 1.02, .5), .025)
-    marker(D, "Film_Rec", 0, 1.29, -.12); D.finish()
-    # Stufenlinsen-Scheinwerfer links (zeigt aufs Set)
-    def stand(S):
+    # Bodenmonitor (Rückschau für die Moderation)
+    K.bt("Gehaeuse", "E_Gehaeuse", .006).box((0, GY + .14, .3), (.5, .2, .2), rx=.5)
+    K.bt("Schirm", "E_Schirm").box((0, GY + .175, .23), (.44, .16, .004), rx=.5)
+    # Studiokameras auf Pumpstativen (schwenkt die Webseite leicht)
+    for i, (x, z) in enumerate(((-1.05, 1.2), (1.1, 1.05))):
+        ang = math.atan2(x - 0, z - (-.75))
+        Cm = sub(K, f"TV_Kamera_{i}", f"TV_C{i}_", x, GY, z, ry=ang)
+        Cm.bt("Gehaeuse", "E_Gehaeuse", .01).cyl((0, .05, 0), .3, .3, .07, 6, 'y')
         for k in range(3):
-            a = k * 2 * math.pi / 3 + .3
-            S.bt("Schwarz", "E_Schwarz").beam((.32 * math.cos(a), .01, .32 * math.sin(a)), (0, .45, 0), .022)
-        S.bt("Alu", "E_Alu").cyl((0, 1.15, 0), .022, .022, 1.4, 10, 'y')
-    sx, sz = -1.45, -.05; ang = math.atan2(.6, 1.45)
-    L = sub(K, "Film_Spot", "Film_L_", sx, GY, sz, ry=ang)
-    stand(L)
-    L.bt("Schwarz", "E_Schwarz").box((0, 1.86, 0), (.04, .02, .4))
-    for s in (-1, 1): L.bt("Schwarz", "E_Schwarz").box((0, 1.98, s * .19), (.03, .26, .02))
-    L.bt("Lampe", "E_Schwarz", .012).cyl((0, 2.0, 0), .16, .17, .34, 20, 'x', R=rot(0, 0, -.25))
-    L.bt("Warm", "E_Warmlicht").cyl((.17 * math.cos(-.25), 2.0 + .17 * math.sin(-.25), 0), .13, .13, .01, 20, 'x', R=rot(0, 0, -.25))
-    for dy, dz, w, h in ((.19, 0, .02, .1), (-.19, 0, .02, .1)):
-        L.bt("Schwarz", "E_Schwarz").box((.2, 2.0 + dy - .05, dz), (.14, .008, .34), rz=-.25 + (.5 if dy > 0 else -.5))
-    for dz in (-.19, .19):
-        L.bt("Schwarz", "E_Schwarz").box((.2, 1.95, dz), (.14, .3, .008), rz=-.25)
-    L.finish()
-    marker(K, "Film_SpotLicht", sx + math.cos(ang) * .2, GY + 1.95, sz - math.sin(ang) * .2)
-    # Softbox rechts
-    sx, sz = 1.5, -.15; ang = math.pi - math.atan2(.55, 1.5)
-    S = sub(K, "Film_Softbox", "Film_SB_", sx, GY, sz, ry=ang)
-    stand(S)
-    S.single("Trichter", "E_Schwarz", lambda b: frustum_x(b, -.12, .22, .14, .12, .62, .46, 1.9, 0))
-    S.bt("Weiss", "E_Weisslicht").box((.225, 1.9, 0), (.006, .44, .6))
-    S.finish()
-    # Videowagen mit Monitor + Regiestuhl
-    vx, vz = 1.72, .55
-    V = sub(K, "Film_Video", "Film_V_", vx, GY, vz, ry=-.6)
-    for dx in (-.2, .2):
-        for dz in (-.14, .14): V.bt("Schwarz", "E_Schwarz").beam((dx, .04, dz), (dx, .8, dz), .02)
-    for y in (.3, .78): V.bt("Gehaeuse", "E_Gehaeuse", .006).box((0, y, 0), (.46, .03, .34))
-    V.bt("Schwarz", "E_Schwarz", .008).box((0, 1.0, 0), (.5, .32, .04))
-    V.bt("Schirm", "E_Schirm").box((0, 1.0, .021), (.46, .28, .004))
-    V.bt("Schwarz", "E_Schwarz").beam((0, .79, 0), (0, .86, 0), .03)
-    V.bt("Gehaeuse", "E_Gehaeuse", .006).box((0, .4, 0), (.36, .16, .26))
-    V.finish(); marker(K, "Film_Monitor", vx, GY + 1.0, vz, ry=-.6)
-    R = sub(K, "Film_Regie", "Film_R_", 1.45, GY, 1.45, ry=-.9)
-    for s in (-1, 1):
-        R.bt("Holz", "E_Holz").beam((s * .2, 0, -.18), (s * .2, .42, .18), .025); R.bt("Holz", "E_Holz").beam((s * .2, 0, .18), (s * .2, .42, -.18), .025)
-        R.bt("Holz", "E_Holz").beam((s * .21, .42, -.18), (s * .21, .9, -.2), .025)
-        R.bt("Holz", "E_Holz").box((s * .21, .6, 0), (.03, .025, .38))
-    R.bt("Stoff", "E_Stoff").box((0, .44, 0), (.4, .015, .34))
-    R.bt("Stoff", "E_Stoff").box((0, .78, -.19), (.4, .16, .012))
+            a = k * 2 * math.pi / 3
+            Cm.bt("Reifen", "E_Reifen").cyl((.27 * math.cos(a), .03, .27 * math.sin(a)), .05, .05, .04, 12, 'x')
+        Cm.bt("Alu", "E_Alu").cyl((0, .45, 0), .07, .07, .8, 16, 'y')
+        Cm.bt("Schwarz", "E_Schwarz").cyl((0, .62, 0), .1, .1, .32, 16, 'y')
+        Cm.bt("Alu", "E_Alu").torus((0, .72, 0), .2, .012, 'y', 28, 6)
+        Cm.bt("Schwarz", "E_Schwarz").box((0, .92, 0), (.14, .08, .14))
+        Cm.bt("Kamera", "E_Hell", .012).box((0, 1.08, .04), (.22, .24, .46))
+        Cm.bt("Kamera", "E_Schwarz", .01).cyl((0, 1.08, -.27), .07, .075, .2, 18, 'z')
+        Cm.bt("Prompter", "E_Schwarz", .01).box((0, 1.08, -.5), (.34, .3, .28))
+        Cm.bt("Schirm", "E_Schirm").box((0, 1.08, -.642), (.3, .26, .004))
+        Cm.bt("Sucher", "E_Schwarz", .006).box((0, 1.26, .12), (.2, .12, .16))
+        Cm.bt("Schirm", "E_Schirm").box((0, 1.26, .201), (.17, .09, .004))
+        for s in (-1, 1): Cm.bt("Alu", "E_Alu").beam((s * .06, .95, .1), (s * .2, .9, .62), .022)
+        Cm.bt("Rot", "E_Rot").box((0, 1.215, -.36), (.06, .025, .03))
+        marker(Cm, f"TV_Tally_{i}", 0, 1.24, -.36)
+        Cm.finish()
+    # Lichtrost unter der Decke mit Stufenlinsen-Scheinwerfern
+    Y = GY + 2.95
+    for z in (-1.35, .55): lattice(al, (-1.55, Y, z), (1.55, Y, z), .12, 14, .02, .01)
+    for x in (-1.55, 1.55): lattice(al, (x, Y, -1.35), (x, Y, .55), .12, 9, .02, .01)
+    lattice(al, (0, Y, -1.35), (0, Y, .55), .12, 9, .02, .01)
+    for x, z in ((-1.55, -1.35), (1.55, -1.35), (-1.55, .55), (1.55, .55)):
+        al.beam((x, Y, z), (x, Y + .9, z), .02)
+    spots = [(-1.0, .55, .9, 0xffd9a0), (0, .55, .9, 0xffd9a0), (1.0, .55, .9, 0xffd9a0), (-.8, -1.35, -.7, 0x5fe8ff), (.8, -1.35, -.7, 0x9b7bff)]
+    for k, (x, z, rx, col) in enumerate(spots):
+        bk.beam((x, Y - .06, z), (x, Y - .2, z), .02)
+        K.bt("Lampe", "E_Schwarz", .01).cyl((x, Y - .3, z), .1, .11, .24, 18, 'y', R=rot(rx, 0, 0))
+        lm = "E_Warmlicht" if col == 0xffd9a0 else ("E_LED_A" if col == 0x5fe8ff else "E_Violett")
+        K.bt("Linse" + lm, lm).cyl((x, Y - .3 - .125 * math.cos(rx), z - .125 * math.sin(rx)), .085, .085, .008, 18, 'y', R=rot(rx, 0, 0))
+        marker(K, f"TV_Spot_{k}", x, Y - .3 - .13 * math.cos(rx), z - .13 * math.sin(rx), rx=rx)
+    # ON-AIR-Schild über der Videowand (Schrift zeichnet die Webseite)
+    bk.box((-.95, GY + 2.36, -1.6), (.62, .2, .08))
+    marker(K, "TV_OnAir", -.95, GY + 2.36, -1.554)
+    # Regieplatz vorne rechts
+    R = sub(K, "TV_Regie", "TV_R_", 1.72, GY, .55, ry=-.75)
+    R.bt("Gehaeuse", "E_Gehaeuse", .008).box((0, .38, 0), (.7, .76, .36))
+    R.bt("Schwarz", "E_Schwarz").box((0, .77, .04), (.7, .03, .4), rx=-.1)
+    for k in (-1, 0, 1):
+        R.bt("Schwarz", "E_Schwarz", .006).box((k * .23, 1.0, -.1), (.21, .15, .02), ry=-k * .25)
+        R.bt("Schirm", "E_Schirm").box((k * .23 + (.004 if k else 0), 1.0, -.088), (.19, .13, .004), ry=-k * .25)
+    for k in range(10): R.bt("LED_" + "ABC"[k % 3], ["E_LED_A", "E_LED_B", "E_LED_C"][k % 3]).box((-.28 + k * .062, .795, .12), (.03, .01, .03))
     R.finish()
     K.finish()
-    qrs_box(K, -1.78, GY, .62, ry=.5, w=.34, h=.48, d=.3)
-    c = Kit(coll, None, "Film_K_"); c.root = K.root
-    cable(c.bt("Kabel", "E_Schwarz"), [(-1.7, GY + .03, .76), (-1.4, GY + .025, .7), (-1.45, GY + .025, .1), (-1.45, GY + .03, -.02)])
-    cable(c.bt("Kabel", "E_Schwarz"), [(-1.65, GY + .03, .74), (-.9, GY + .025, .6), (.3, GY + .025, .7), (1.2, GY + .025, .4), (1.48, GY + .03, -.1)])
-    cable(c.bt("Kabel", "E_Schwarz"), [(-1.68, GY + .03, .8), (-1.7, GY + .025, 1.3), (-1.2, GY + .025, 1.5), (-.4, GY + .03, 1.45)])
+    qrs_box(K, -1.92, GY, .38, ry=.7, w=.34, h=.62, d=.28)
+    c = Kit(coll, None, "TV_K_"); c.root = K.root
+    cable(c.bt("Kabel", "E_Schwarz"), [(-1.82, GY + .03, .5), (-1.5, GY + .025, .9), (-1.1, GY + .025, 1.05), (-1.05, GY + .03, 1.12)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-1.8, GY + .03, .45), (-.8, GY + .025, 1.55), (.6, GY + .025, 1.45), (1.06, GY + .03, 1.0)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-1.85, GY + .03, .3), (-1.4, GY + .025, -.2), (-.9, GY + .07, -.6)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-1.78, GY + .03, .42), (.2, GY + .025, 1.0), (1.4, GY + .025, .75), (1.6, GY + .03, .6)])
     c.finish()
 
 # =====================================================================
@@ -695,6 +687,247 @@ def messe():
     Z = qrs_box(K, 1.55, FY, -1.3, ry=-.4, w=.3, h=.9, d=.22)
 
 # =====================================================================
+# 7  Industrieanlagen – Werkhalle mit Sheddach, Tanks, Schornstein, Rohrbrücke, Roboterzelle, Trafo
+# =====================================================================
+def industrie():
+    K = Kit(coll, "Ort_Industrie", "Ind_"); sockel(K, "E_Hallenboden")
+    st = K.bt("Stahl", "E_Stahl"); bk = K.bt("Schwarz", "E_Schwarz")
+    # Werkhalle mit Sheddach (Fenster leuchten)
+    x0, x1, z0, z1, H = -1.55, .35, -1.72, -.5, GY + .95
+    K.bt("Halle", "E_Container", .006).box(((x0 + x1) / 2, (GY + H) / 2, (z0 + z1) / 2), (x1 - x0, H - GY, z1 - z0))
+    n = 4; w = (x1 - x0) / n
+    for i in range(n):
+        a = x0 + i * w
+        K.bt("Dach", "E_Hell", .004).prism([(a, H), (a + .02, H + .34), (a + w, H)], z0 - .03, z1 + .03)
+        K.bt("Fenster", "E_Fenster").box((a + .03, H + .17, (z0 + z1) / 2), (.012, .28, z1 - z0 - .06))
+    for i in range(6): K.bt("Fenster", "E_Fenster").box((x0 + .2 + i * .29, GY + .72, z1 + .004), (.16, .07, .006))
+    st.box((-.35, GY + .3, z1 + .006), (.6, .56, .01))
+    for k in range(10): bk.box((-.35, GY + .05 + k * .056, z1 + .013), (.58, .006, .006))
+    K.bt("Gelb", "E_Gelb").box((-.35, GY + .6, z1 + .012), (.66, .03, .012))
+    # Schornstein mit Warnringen
+    K.bt("Hell", "E_Hell", .004).cyl((.62, GY + 1.65, -1.62), .13, .1, 3.3, 20, 'y')
+    for y in (2.6, 3.0): K.bt("Rot", "E_Rot").cyl((.62, GY + y, -1.62), .118, .11, .12, 20, 'y')
+    marker(K, "Ind_Blink", .62, GY + 3.33, -1.62)
+    # zwei Tanks mit Leiter und Laufsteg
+    tanks = ((1.25, -1.15, .4, 1.7), (1.85, -.35, .34, 1.35))
+    for cx, cz, r, h in tanks:
+        K.bt("Tank", "E_Tank", 0, True).lathe((cx, GY, cz), [(r, 0), (r, h), (r * .8, h + .14), (r * .4, h + .22), (.001, h + .24)], 40)
+        for y in (.3, h * .5, h - .1): st.torus((cx, GY + y, cz), r + .008, .012, 'y', 40, 6)
+        lx, lz = cx - (r + .04) * .7, cz + (r + .04) * .7
+        for s in (-1, 1): st.beam((lx + s * .06 * .7, GY, lz + s * .06 * .7), (lx + s * .06 * .7, GY + h + .1, lz + s * .06 * .7), .012)
+        for k in range(int(h / .12)): st.beam((lx - .042, GY + .1 + k * .12, lz - .042), (lx + .042, GY + .1 + k * .12, lz + .042), .008)
+    st.beam((1.25, GY + 1.95, -1.15), (1.85, GY + 1.6, -.35), .05, .015)
+    # Rohrbrücke von der Halle zu den Tanks
+    for x in (.45, .8): st.beam((x, GY, -.95), (x, GY + 1.05, -.95), .05)
+    st.box((.62, GY + 1.05, -.95), (.5, .04, .3))
+    for k, (m, dz) in enumerate((("E_Gelb", -.08), ("E_Alu", 0), ("E_Orange", .08))):
+        K.bt("Rohr" + m, m).tube([(.32, GY + 1.1, -.95 + dz), (.95, GY + 1.1, -.95 + dz), (1.05, GY + 1.1, -1.05 + dz), (1.0, GY + .8, -1.0 + dz) if k == 0 else (1.85 - .34, GY + 1.1, -.42 + dz)], .03, 10)
+    # Roboterzelle vorne: Förderband, Kisten, Schutzzaun
+    bk.box((-.85, GY + .3, .55), (2.0, .06, .42))
+    for i in range(14): K.bt("Alu", "E_Alu").cyl((-1.8 + i * .145, GY + .33, .55), .022, .022, .4, 10, 'z')
+    for x in (-1.75, -.85, .05):
+        for z in (.38, .72): st.beam((x, GY, z), (x, GY + .28, z), .03)
+    for x in (-1.5, -.6, .2): K.bt("Holz", "E_Holz", .006).box((x, GY + .43, .55), (.24, .18, .24))
+    K.bt("LED_B", "E_LED_B").box((-.85, GY + .275, .767), (1.96, .012, .006))
+    Rb = sub(K, "Ind_Roboter", "Ind_R_", -.62, GY, 1.12)
+    o = Rb.bt("Orange", "E_Orange", .01)
+    Rb.bt("Schwarz", "E_Schwarz").cyl((0, .06, 0), .18, .2, .12, 20, 'y')
+    o.cyl((0, .2, 0), .14, .16, .16, 20, 'y')
+    o.box((0, .5, -.05), (.14, .52, .14), rx=-.35)
+    Rb.bt("Schwarz", "E_Schwarz").cyl((0, .74, -.14), .09, .09, .2, 16, 'x')
+    o.box((0, .8, -.36), (.1, .1, .5), rx=.25)
+    Rb.bt("Schwarz", "E_Schwarz").cyl((0, .7, -.62), .05, .05, .1, 12, 'y')
+    for s in (-1, 1): Rb.bt("Alu", "E_Alu").box((s * .03, .62, -.62), (.012, .07, .03))
+    Rb.finish()
+    ge = K.bt("Gelb", "E_Gelb")
+    for i in range(6):
+        x = -1.55 + i * .3
+        ge.beam((x, GY, 1.62), (x, GY + .5, 1.62), .025)
+        if i < 5:
+            for y in (.08, .5): ge.beam((x, GY + y, 1.62), (x + .3, GY + y, 1.62), .015)
+            for k in range(1, 6): K.bt("Gitter", "E_Schwarz").beam((x + k * .05, GY + .08, 1.62), (x + k * .05, GY + .5, 1.62), .005)
+    # Trafostation vorne rechts
+    T = sub(K, "Ind_Trafo", "Ind_T_", 1.42, GY, .85, ry=-.5)
+    T.bt("Body", "E_Gehaeuse", .01).box((0, .32, 0), (.62, .52, .42))
+    for k in range(9): T.bt("Rippen", "E_Stahl").box((-.26 + k * .065, .32, .23), (.02, .42, .06))
+    for k in range(3): T.bt("Isolator", "E_Hell").cyl((-.18 + k * .18, .66, 0), .03, .03, .16, 10, 'y')
+    T.bt("Gelb", "E_Gelb").box((0, .45, -.212), (.14, .12, .006))
+    T.finish()
+    K.finish()
+    qrs_box(K, .75, GY, 1.05, ry=-.2)
+    c = Kit(coll, None, "Ind_K_"); c.root = K.root
+    cable(c.bt("Kabel", "E_Schwarz"), [(.88, GY + .03, 1.0), (1.1, GY + .025, .95), (1.2, GY + .03, .9)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(.66, GY + .03, .98), (.3, GY + .025, .8), (.12, GY + .03, .7)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(.7, GY + .03, .95), (.5, GY + .025, .1), (.2, GY + .025, -.4), (.0, GY + .03, -.48)])
+    c.finish()
+
+# =====================================================================
+# 8  Militär – Feldlager: Zelthallen, Stromerzeuger, Funkmast, Radaranhänger, Satellitenschüssel, Lkw
+# =====================================================================
+def militaer():
+    K = Kit(coll, "Ort_Mil", "Mil_"); sockel(K, "E_Sand")
+    ol = K.bt("Oliv", "E_Oliv", .006); od = K.bt("OlivDunkel", "E_OlivDunkel")
+    def halle(cx, za, zb, r, ribs):
+        arch = [(cx + r * math.cos(math.pi * i / 20), GY + r * math.sin(math.pi * i / 20)) for i in range(21)]
+        K.bt("Zelt", "E_Oliv", 0, True).prism(arch, za, zb)
+        for k in range(ribs):
+            z = za + (zb - za) * (k + .5) / ribs
+            od.torus((cx, GY, z), r + .01, .014, 'z', 24, 6, 0, math.pi)
+        od.prism([(cx + (r + .02) * math.cos(math.pi * i / 20), GY + (r + .02) * math.sin(math.pi * i / 20)) for i in range(21)], zb, zb + .02)
+        bk = K.bt("Tor", "E_Schwarz"); bk.box((cx, GY + r * .38, zb + .025), (r * .9, r * .76, .01))
+        K.bt("Licht", "E_Warmlicht").box((cx, GY + r * .82, zb + .03), (.12, .03, .01))
+    halle(-1.0, -1.85, -.45, .72, 5)
+    halle(.75, -1.65, -.85, .48, 3)
+    # Stromerzeuger-Container mit Auspuff und Statusleuchten
+    for i, (x, z) in enumerate(((-1.45, .45), (-1.45, 1.0))):
+        ol.box((x, GY + .25, z), (.95, .46, .44))
+        for k in range(12): od.box((x - .44 + k * .08, GY + .25, z + .224), (.03, .4, .012))
+        K.bt("Stahl", "E_Stahl").cyl((x + .3, GY + .58, z - .08), .035, .035, .2, 10, 'y')
+        K.bt("LED_B", "E_LED_B").box((x - .35, GY + .4, z + .232), (.05, .03, .006))
+        K.bt("LED_C", "E_LED_C").box((x - .27, GY + .4, z + .232), (.05, .03, .006))
+    # Tarnnetz über den Erzeugern
+    for x, z in ((-1.95, .2), (-.95, .2), (-1.95, 1.25), (-.95, 1.25)): K.bt("Stahl", "E_Stahl").beam((x, GY, z), (x, GY + .75, z), .02)
+    K.bt("Tarn", "E_Tarn").box((-1.45, GY + .78, .72), (1.1, .015, 1.15), rz=.06)
+    # Funkmast mit Antennen und Warnlicht
+    tower(K.bt("Mast", "E_OlivDunkel"), (1.75, GY, -.15), 2.7, .26, .1, 10, .022, .012)
+    for k, a in enumerate((0, 2.1, 4.2)):
+        K.bt("Alu", "E_Alu").beam((1.75 + .06 * math.cos(a), GY + 2.2, -.15 + .06 * math.sin(a)), (1.75 + .06 * math.cos(a), GY + 3.05, -.15 + .06 * math.sin(a)), .015)
+    K.bt("Hell", "E_Hell").box((1.75, GY + 2.4, -.07), (.14, .3, .05))
+    marker(K, "Mil_Licht", 1.75, GY + 3.08, -.15)
+    for a in (.6, 2.7, 4.8): K.bt("Stahl", "E_Stahl").beam((1.75, GY + 1.8, -.15), (1.75 + 1.0 * math.cos(a), GY, -.15 + 1.0 * math.sin(a)), .006)
+    # Radaranhänger (Antenne dreht die Webseite)
+    A = sub(K, "Mil_Anh", "Mil_A_", .85, GY, .65, ry=.4)
+    A.bt("Oliv", "E_Oliv", .006).box((0, .28, 0), (.7, .2, .48))
+    for s in (-1, 1): A.bt("Reifen", "E_Reifen").cyl((s * .16, .12, .27), .11, .11, .08, 16, 'z'); A.bt("Reifen", "E_Reifen").cyl((s * .16, .12, -.27), .11, .11, .08, 16, 'z')
+    A.bt("Stahl", "E_Stahl").beam((.35, .22, 0), (.62, .12, 0), .03)
+    A.bt("Stahl", "E_Stahl").cyl((0, .55, 0), .05, .05, .4, 12, 'y')
+    A.finish()
+    Rd = sub(K, "Mil_Radar", "Mil_R_", .85, GY + .78, .65)
+    Rd.bt("Antenne", "E_OlivDunkel", .006).box((0, .18, 0), (.78, .36, .05), rx=-.3)
+    for k in range(6): Rd.bt("Gitter", "E_Alu").box((-.3 + k * .12, .18, .03), (.012, .32, .012), rx=-.3)
+    Rd.bt("Stahl", "E_Stahl").cyl((0, .0, 0), .07, .07, .08, 12, 'y')
+    Rd.finish()
+    # Satellitenschüssel
+    Sd = sub(K, "Mil_Sat", "Mil_SD_", .05, GY + .35, .25, ry=-.6, rx=-.7)
+    Sd.bt("Schale", "E_Hell", 0, True).lathe((0, 0, 0), [(.001, 0), (.15, .02), (.28, .07), (.36, .12), (.35, .13), (.27, .085), (.14, .035), (.001, .015)], 32)
+    Sd.bt("Stahl", "E_Stahl").beam((0, .02, 0), (0, .36, 0), .015)
+    Sd.bt("Stahl", "E_Stahl").box((0, .38, 0), (.05, .06, .05))
+    Sd.finish()
+    K.bt("Stahl", "E_Stahl").beam((.05, GY, .25), (.05, GY + .35, .25), .04)
+    # Lkw mit Plane
+    L = sub(K, "Mil_Lkw", "Mil_L_", .1, GY, 1.45, ry=-1.35)
+    for zz in (-.38, .02, .3):
+        for s in (-1, 1): L.bt("Reifen", "E_Reifen").cyl((s * .22, .11, zz), .11, .11, .09, 16, 'x')
+    L.bt("Oliv", "E_Oliv", .01).box((0, .22, -.05), (.4, .08, 1.1))
+    L.bt("Oliv", "E_Oliv", .012).box((0, .4, .38), (.42, .34, .26))
+    L.bt("Glas", "E_Fenster").box((0, .48, .513), (.36, .12, .006))
+    L.bt("Plane", "E_Tarn", 0, True).prism([(.21 * math.cos(math.pi * i / 12), .27 + .2 + .2 * math.sin(math.pi * i / 12)) for i in range(13)] + [(-.21, .27), (.21, .27)], -.6, .22)
+    L.finish()
+    # Schutzwall (Gabionen) vorne
+    for i in range(7):
+        x = -1.05 + i * .35
+        K.bt("Sand", "E_Sand", .006).box((x, GY + .2, 1.98), (.33, .4, .3))
+        for y in (.0, .4): K.bt("Gitter", "E_OlivDunkel").box((x, GY + y + .005, 1.98), (.335, .012, .305))
+    # Flutlichtmast
+    K.bt("Stahl", "E_Stahl").beam((-2.15, GY, -.2), (-2.15, GY + 1.9, -.2), .04)
+    K.bt("Schwarz", "E_Schwarz").box((-2.15, GY + 1.95, -.2), (.32, .14, .08), rx=.3)
+    K.bt("Weiss", "E_Weisslicht").box((-2.15, GY + 1.93, -.155), (.28, .1, .006), rx=.3)
+    marker(K, "Mil_Flutlicht", -2.15, GY + 1.9, -.14, rx=.9)
+    K.finish()
+    qrs_box(K, -.55, GY, .62, ry=.3, mat_body="E_Oliv")
+    c = Kit(coll, None, "Mil_K_"); c.root = K.root
+    cable(c.bt("Kabel", "E_Schwarz"), [(-.65, GY + .03, .6), (-.85, GY + .025, .5), (-.97, GY + .03, .45)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-.6, GY + .03, .7), (-.8, GY + .025, 1.0), (-.97, GY + .03, 1.0)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-.48, GY + .03, .55), (-.6, GY + .025, -.1), (-.8, GY + .03, -.4)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-.42, GY + .03, .62), (.4, GY + .025, .55), (.7, GY + .03, .6)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-.45, GY + .03, .66), (.6, GY + .025, .2), (1.6, GY + .025, -.05), (1.7, GY + .03, -.1)])
+    c.finish()
+
+# =====================================================================
+# 9  Schifffahrt & Kreuzfahrt – Kreuzfahrtschiff am Kai mit Landstrom
+# =====================================================================
+def hull(b, x0, x1, zc, ya, yb, wf, n=28, taper=1.0):
+    """Schiffsrumpf entlang X: Querschnitte mit halber Breite wf(u); unten etwas schmaler (taper)."""
+    rows = []
+    for i in range(n + 1):
+        u = i / n; x = x0 + (x1 - x0) * u; w = max(.004, wf(u))
+        rows.append([b.bm.verts.new(B(x, y, zc + s * w * (taper if y == ya else 1))) for y, s in ((ya, -1), (ya, 1), (yb, 1), (yb, -1))])
+    for i in range(n):
+        A_, Bn = rows[i], rows[i + 1]
+        for j in range(4): b.bm.faces.new([A_[j], Bn[j], Bn[(j + 1) % 4], A_[(j + 1) % 4]])
+    b.bm.faces.new(rows[0]); b.bm.faces.new(list(reversed(rows[-1])))
+
+def schiff():
+    K = Kit(coll, "Ort_Schiff", "Ship_"); sockel(K, "E_Wasser")
+    X0, X1, ZC, HW = -2.0, 2.28, -.6, .44
+    def wf(u): return HW if u < .66 else HW * math.sqrt(max(0, 1 - ((u - .66) / .34) ** 2))
+    D = GY + .56
+    K.single("Rumpf", "E_Rumpf", lambda b: hull(b, X0, X1, ZC, GY - .02, GY + .26, wf, 40, .82))
+    K.single("RumpfOben", "E_Weiss", lambda b: hull(b, X0, X1, ZC, GY + .26, D, lambda u: wf(u) * 1.0, 40, 1.0))
+    K.bt("LED_A", "E_LED_A").box(((X0 + X1) / 2 - .2, GY + .265, ZC + HW + .004), (3.4, .012, .006))
+    K.bt("LED_A", "E_LED_A").box(((X0 + X1) / 2 - .2, GY + .265, ZC - HW - .004), (3.4, .012, .006))
+    for s in (-1, 1):   # Bullaugen im Rumpf
+        for i in range(22): K.bt("Fenster", "E_Fenster").box((X0 + .2 + i * .14, GY + .42, ZC + s * (HW + .003)), (.05, .04, .006))
+    K.bt("Deck", "E_Deck").box(((X0 + X1) / 2 + .1, D + .005, ZC), (X1 - X0 - .9, .01, HW * 1.9))
+    # Aufbauten: Decks mit Balkonreihen (Fensterbänder leuchten)
+    for k in range(5):
+        a, e, h = X0 + .15 + .1 * k, 1.35 - .26 * k, .2
+        y = D + .01 + k * h; wz = HW - .03 - .015 * k
+        K.bt("Aufbau", "E_Weiss", .004).box(((a + e) / 2, y + h / 2, ZC), (e - a, h, wz * 2))
+        for s in (-1, 1):
+            K.bt("Fenster", "E_Fenster").box(((a + e) / 2, y + h * .58, ZC + s * (wz + .003)), (e - a - .1, h * .2, .006))
+            K.bt("Balkon", "E_Schwarz").box(((a + e) / 2, y + h * .22, ZC + s * (wz + .01)), (e - a - .06, .018, .02))
+            for i in range(int((e - a) / .16)): K.bt("Balkon", "E_Schwarz").box((a + .1 + i * .16, y + h * .55, ZC + s * (wz + .008)), (.012, h * .5, .012))
+        K.bt("Aufbau", "E_Weiss").box((e - .02, y + h / 2, ZC), (.04, h, wz * 2))
+        K.bt("Fenster", "E_Fenster").box((e + .002, y + h * .58, ZC), (.006, h * .2, wz * 1.7))
+    TOP = D + .01 + 5 * .2
+    # Brücke mit Nocken
+    K.bt("Aufbau", "E_Weiss", .004).box((.55, TOP - .1, ZC), (.32, .2, HW * 2 + .16))
+    K.bt("Bruecke", "E_Schwarz").box((.715, TOP - .08, ZC), (.006, .08, HW * 2 + .14))
+    # Sonnendeck mit Pool und Rutsche
+    K.bt("Deck", "E_Deck").box((-.65, TOP + .005, ZC), (1.9, .01, HW * 1.7))
+    K.bt("Pool", "E_Pool").box((-.2, TOP + .02, ZC), (.5, .02, .3))
+    K.bt("Gelb", "E_Gelb", 0, True).tube([(-1.0, TOP + .45, ZC - .2), (-.85, TOP + .4, ZC + .25), (-.6, TOP + .3, ZC - .2), (-.4, TOP + .18, ZC + .2), (-.3, TOP + .05, ZC + .05)], .03, 10)
+    K.bt("Stahl", "E_Stahl").beam((-1.0, TOP, ZC - .2), (-1.0, TOP + .45, ZC - .2), .02)
+    for i in range(6):   # Liegen
+        K.bt("Hell", "E_Hell").box((-1.45 + i * .16, TOP + .03, ZC + .26), (.07, .02, .16))
+    # Schornstein
+    K.bt("Aufbau", "E_Weiss", .02).box((-1.25, TOP + .32, ZC), (.5, .6, .34), rz=.12)
+    K.bt("Ziegel", "E_Ziegel").box((-1.28, TOP + .5, ZC), (.5, .1, .345), rz=.12)
+    K.bt("Schwarz", "E_Schwarz").box((-1.32, TOP + .64, ZC), (.46, .04, .3), rz=.12)
+    # Mast mit Radar und Positionslicht
+    K.bt("Stahl", "E_Stahl").beam((.4, TOP, ZC), (.4, TOP + .55, ZC), .025)
+    K.bt("Stahl", "E_Stahl").box((.4, TOP + .4, ZC), (.04, .02, .3))
+    marker(K, "Ship_Blink", .4, TOP + .58, ZC)
+    # Rettungsboote
+    for s in (-1, 1):
+        for i in range(6):
+            x = -1.55 + i * .42
+            K.bt("Boot", "E_Orange", .01, True).cyl((x, D + .16, ZC + s * (HW + .07)), .055, .055, .3, 12, 'x')
+            K.bt("Hell", "E_Hell").box((x, D + .2, ZC + s * (HW + .07)), (.26, .02, .1))
+            K.bt("Stahl", "E_Stahl").beam((x - .1, D + .08, ZC + s * (HW - .02)), (x - .1, D + .26, ZC + s * (HW + .07)), .01)
+    # Kai mit Pollern, Containern und Landstrom
+    QZ0, QZ1 = .95, 1.85
+    K.bt("Beton", "E_Beton", .006).box((0, GY + .14, (QZ0 + QZ1) / 2), (3.4, .3, QZ1 - QZ0))
+    K.bt("Gelb", "E_Gelb").box((0, GY + .292, QZ0 + .05), (3.4, .006, .03))
+    for x in (-1.3, -.2, .9):
+        K.bt("Schwarz", "E_Schwarz").cyl((x, GY + .36, QZ0 + .12), .045, .055, .12, 12, 'y')
+        K.bt("Leine", "E_Hell").beam((x, GY + .38, QZ0 + .12), (x + .3, D - .08, ZC + HW), .008)
+    for i, m in enumerate(("E_Container", "E_Orange", "E_Ziegel", "E_Container")):
+        K.bt("C" + m, m, .004).box((-1.35 + (i % 2) * .62, GY + .42 + (i // 2) * .25, 1.55), (.6, .24, .26))
+    # Gangway
+    K.bt("Alu", "E_Alu").beam((-.6, GY + .3, QZ0 + .1), (-.75, D - .1, ZC + HW + .02), .07, .012)
+    # Landstrom-Kabeltrommel und Kabel zum Schiff
+    K.bt("Gelb", "E_Gelb", .006).cyl((.45, GY + .5, 1.35), .17, .17, .14, 20, 'z')
+    K.bt("Stahl", "E_Stahl").box((.45, GY + .38, 1.35), (.3, .16, .24))
+    K.bt("Kabel", "E_Schwarz").tube([(.45, GY + .62, 1.33), (.42, GY + .7, 1.0), (.35, GY + .5, .5), (.3, GY + .35, ZC + HW + .01)], .028, 10)
+    K.finish()
+    qrs_box(K, 1.2, GY + .29, 1.35, ry=-.25, w=.36, h=.62, d=.28, mat_body="E_Gehaeuse")
+    c = Kit(coll, None, "Ship_K_"); c.root = K.root
+    cable(c.bt("Kabel", "E_Schwarz"), [(1.08, GY + .32, 1.4), (.85, GY + .315, 1.45), (.6, GY + .32, 1.38)])
+    c.finish()
+
+# =====================================================================
 # Zentrale in der Mitte
 # =====================================================================
 def zentrale():
@@ -707,4 +940,4 @@ def zentrale():
         for k in range(6): q.beam((P[k][0], .335, P[k][1]), (P[(k + 1) % 6][0], .335, P[(k + 1) % 6][1]), .03)
     K.finish()
 
-festival(); film(); rechenzentrum(); baustelle(); offshore(); messe(); zentrale()
+festival(); tvstudio(); rechenzentrum(); baustelle(); offshore(); messe(); industrie(); militaer(); schiff(); zentrale()
