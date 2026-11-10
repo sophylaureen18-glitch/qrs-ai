@@ -292,7 +292,7 @@ function stHome(scene, env) {
       const wv = por ? V(Math.sin(time * .1) * .2, 2.9, 15.5) : V(Math.sin(time * .1) * .35, .85 + Math.sin(time * .09) * .08, 11.4);
       const wl = por ? V(0, 2.5, 0) : V(0, .45, 0);
       const home = (por ? V(Math.sin(time * .1) * .25, 1.7, 12.6) : V(Math.sin(time * .11) * .45, 1.4 + Math.sin(time * .09) * .1, 9.8)).lerp(wv, 1 - kW);
-      const hl = (por ? V(0, -.1, -2) : V(0, -.42, -4)).lerp(wl, 1 - kW);
+      const hl = (por ? V(0, 2.7, -2) : V(0, .8, -4)).lerp(wl, 1 - kW); // Blick etwas höher: Kabel sitzen unter Logo und Überschrift
       if (p <= 0) return { p: home, l: hl };
       const F = cables[1].F, n = F.n, E = F.P[n], T = F.T[n];
       const front = _w.copy(E).addScaledVector(T, por ? 3.2 : 2.3);
@@ -339,7 +339,18 @@ function einKombi(G, env, hide) {
   function measure() {
     const Wd = innerWidth, Hd = innerHeight, por = Wd / Hd < .8, f = (por ? .07 : .141) * Hd, hw = 1.9 * f;
     let L = 22, R = Wd - 22;
-    if (Wd > 820) { const pn = document.querySelector('.rs-panel'), rl = document.querySelector('.reise-rail ol'); if (pn) L = pn.getBoundingClientRect().right + 24; if (rl && rl.offsetWidth) R = rl.getBoundingClientRect().left - 24; }
+    const pn = document.querySelector('.rs-panel'), rl = document.querySelector('.reise-rail ol');
+    // Desktop mit mittigem Text (Kundenwunsch 10.11.): Gerätekarten links und rechts neben dem Text, Messbildschirm darunter
+    if (Wd > 820 && pn && pn.classList.contains('rs-mid')) {
+      const r = pn.getBoundingClientRect(), railL = rl && rl.offsetWidth ? rl.getBoundingClientRect().left : Wd - 22;
+      const lc0 = r.left / 2 + 10, rc0 = (r.right + railL) / 2, sideW = Math.min(r.left - 30, railL - r.right - 30);
+      const cs = clamp(Math.min(sideW * .66, 230) / (.74 * f), .6, 1.9), half = .74 * cs * f * .62;
+      const lc = Math.max(lc0, half + 16), rc = Math.min(rc0, railL - half - 14), yA = (Hd * .5 - Hd * .4) / f, yB = (Hd * .5 - Hd * .66) / f;
+      const top = r.bottom + 22, bot = Hd - 58, os = clamp(Math.min((bot - top) / (1.75 * f), r.width / (2.15 * f)), .62, 1.9);
+      lay = { mid: true, s: 1, x: 0, cs, slots: [[(lc - Wd / 2) / f, yA], [(rc - Wd / 2) / f, yA], [(lc - Wd / 2) / f, yB], [(rc - Wd / 2) / f, yB]], oy: (Hd * .5 - (top + bot) / 2) / f, os };
+      return;
+    }
+    if (Wd > 820) { if (pn) L = pn.getBoundingClientRect().right + 24; if (rl && rl.offsetWidth) R = rl.getBoundingClientRect().left - 24; }
     const sc = clamp((R - L) / 2 / hw, .6, por ? 1.7 : 1.2);
     lay = { s: sc, x: Math.max(0, L - (Wd / 2 - hw * sc)) / f };
   }
@@ -377,7 +388,7 @@ function einKombi(G, env, hide) {
   return (tau, time, eOn) => {
     hide.forEach(o => { o.visible = false; });
     const on = eOn; W.rotation.z = time * .12; O.visible = on > .01;
-    const now = performance.now(); if (now - lastM > 1000) { lastM = now; measure(); } K.position.x = lay.x; K.scale.setScalar(lay.s);
+    const now = performance.now(); if (now - lastM > 1000) { lastM = now; measure(); } K.position.x = lay.x; K.scale.setScalar(lay.s); O.position.set(0, lay.mid ? lay.oy : .12, 0); O.scale.setScalar(lay.mid ? lay.os : 1);
     [panel.material, grid.material, bez.material].forEach((m, i) => { m.opacity = [.62, .55, .9][i] * on; });
     phases.forEach((l, i) => { for (let k = 0; k < NP; k++) { const u = k / (NP - 1); pa.set([-w / 2 + u * w, .3 * S(u * Math.PI * 4 - time * 2 + i * 2 * Math.PI / 3), 0], k * 3); } l.geometry.setPositions(pa); l.material.opacity = .22 * on; });
     bars.forEach((b, i) => { const hg = .03 + .2 * Math.abs(S(time * 2.1 + i * .9)) * Math.exp(-i * .1); b.scale.y = hg; b.position.y = -h / 2 + hg / 2 + .02; b.material.opacity = .45 * on; });
@@ -392,8 +403,9 @@ function einKombi(G, env, hide) {
     found.forEach((l, i) => { l.material.opacity = i === cur ? on * sm(f, .4, .48) * (1 - sm(f, .93, 1)) : 0; });
     cards.forEach((c, i) => {
       const k = sm(tau, 3.2 + i * .3, 4.1 + i * .3), act = i === cur ? sm(f, .36, .48) * (1 - sm(f, .93, 1)) : 0;
-      c.g.position.set(slots[i][0], slots[i][1] + S(time * .8 + i) * .025, .3 - (1 - k) * 2);
-      c.g.rotation.y = -Math.sign(slots[i][0]) * .3; c.g.rotation.x = (slots[i][1] - .12) * .25; c.g.scale.setScalar(.9 * (1 + .12 * act));
+      const sl = lay.mid ? lay.slots[i] : slots[i], cs = lay.mid ? lay.cs : .9;
+      c.g.position.set(sl[0], sl[1] + S(time * .8 + i) * .025, .3 - (1 - k) * 2);
+      c.g.rotation.y = -Math.sign(sl[0]) * (lay.mid ? .22 : .3); c.g.rotation.x = lay.mid ? sl[1] * .08 : (sl[1] - .12) * .25; c.g.scale.setScalar(cs * (1 + .12 * act));
       c.mats.forEach((m, j) => { m.opacity = c.base[j] * k * on * (.5 + .5 * act); });
     });
     li.intensity = 2.2 * on;

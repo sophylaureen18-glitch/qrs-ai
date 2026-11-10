@@ -4,7 +4,7 @@
    Danach: ein Wisch = ruhige Überleitung zur nächsten Station. Die Leiste rechts springt direkt.
    Ohne WebGL oder bei „Bewegung reduzieren“: 2D-Puls auf der Startseite, Stationen als Text. */
 const ST = [
-  { id: 'einleitung', n: '00', rail: 'Einleitung', long: true, title: 'Die Betrachtung des ganzheitlichen Systems', line: 'Wozu ein intelligentes Stromnetz?', sub: [
+  { id: 'einleitung', n: '00', rail: 'Einleitung', long: true, center: true, title: 'Die Betrachtung des ganzheitlichen Systems', line: 'Wozu ein intelligentes Stromnetz?', sub: [
     'Es hat sich in den letzten 30 Jahren sehr viel verändert. Mittlerweile sind elektronische Geräte im Haushalt wie Radio, Fernseher und Kaffeeautomat intelligenter als die Stromverteilung. Ein noch besseres Beispiel sind moderne Kraftfahrzeuge, die uns jegliche Information zum Fahrzeugstatus und Wartungsintervall übermitteln.',
     'Das Stromnetz unterliegt zunehmend den Rückwirkungen von nichtlinearen Verbrauchern und Leistungselektronik. Das hat die Potenz von Störemissionen deutlich angehoben und wirkt sich negativ auf das gesamte Anlagenspektrum aus.'] },
   { id: 'unsichtbar', n: '01', long: true, title: 'Unsichtbar', line: 'All dies geschieht in der abstrakten, unsichtbaren elektrischen Energetik, in einer für uns verborgenen Dimension.', sub: [
@@ -97,7 +97,7 @@ function init() {
     if (shown === i) return; shown = i; clearTimers();
     panel.classList.remove('in'); panel.classList.add('out');
     timers.push(setTimeout(() => {
-      panel.classList.remove('out'); panel.innerHTML = html(i); void panel.offsetWidth; panel.classList.add('in');
+      panel.classList.remove('out'); panel.classList.toggle('rs-mid', !!ST[i].center); panel.innerHTML = html(i); void panel.offsetWidth; panel.classList.add('in');
       const s = ST[i], stat = RM || !engine;
       const cnt = $('.rs-count', panel); if (cnt) { if (stat) cnt.textContent = '16.000'; else { const t0 = performance.now() + 400; const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / 2800)), e = 1 - Math.pow(1 - k, 3); cnt.textContent = Math.round(e * 16000).toLocaleString('de-DE'); if (k < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); } }
       if (s.cards) $$('.rs-alert', panel).forEach((a, k) => { if (stat) a.classList.add('on'); else timers.push(setTimeout(() => a.classList.add('on'), s.cards[k].at * 1000)); });

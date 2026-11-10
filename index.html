@@ -33,8 +33,6 @@ else if(h==='start'||h==='top'){try{history.replaceState(null,'','/');}catch(e){
 <header class="top" id="top-bar">
   <a class="brand" href="/" aria-label="QRSAI, zur Startseite">
     <img class="logo" src="/assets/logo/qrs-logo-kopfzeile.webp" alt="" width="96" height="96">
-    <!-- Kundenwunsch: ausgeschriebener Name und Claim unter dem Logo (nur Startseite, Laptop/Desktop) -->
-    <span class="brand-words" aria-hidden="true"><span>Quick</span><span>Recording</span><span>System</span><span>Artificial</span><span>Intelligence</span><span class="spg">Smart Power Grid</span></span>
   </a>
   <nav class="nav" aria-label="Hauptnavigation">
     <a href="/so-funktionierts">So funktioniert’s</a>
@@ -71,7 +69,18 @@ else if(h==='start'||h==='top'){try{history.replaceState(null,'','/');}catch(e){
 <section class="view-start" id="view-start" aria-labelledby="h-start">
   <canvas id="pulse" aria-hidden="true"></canvas>
   <div class="wrap st-top">
-    <p class="kick" style="--i:0"><span>Quick Recording System Artificial Intelligence</span><span class="spg">Smart Power Grid</span></p>
+    <!-- Kundenwunsch 10.11.: großes Logo mittig und animiert, darunter der ausgeschriebene Name und „Smart Power Grid“ -->
+    <div class="hero-brand" style="--i:0">
+      <div class="hero-logo" aria-hidden="true">
+        <span class="hl-glow"></span>
+        <img class="hl-ring" src="/assets/logo/qrs-logo.webp" alt="" width="527" height="527">
+        <span class="hl-sweep"><i></i></span>
+        <img class="hl-core" src="/assets/logo/qrs-logo.webp" alt="" width="527" height="527">
+        <span class="hl-orbit"><i></i></span><span class="hl-orbit hl-o2"><i></i></span>
+      </div>
+      <p class="hero-name"><span>Quick Recording System</span> <span>Artificial Intelligence</span></p>
+      <p class="hero-spg">Smart Power Grid</p>
+    </div>
     <h1 id="h-start" style="--i:1"><span class="hl">Das erste Stromnetz, das sich selbst prüft.</span></h1>
     <p class="pulse-line" style="--i:2">Ihr Stromnetz hat einen Puls.</p>
   </div>
