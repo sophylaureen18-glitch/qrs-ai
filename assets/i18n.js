@@ -173,7 +173,9 @@
     html.classList.remove('nav-tight', 'nav-compact');
     if (!nav || !end || !brand || window.innerWidth <= 1260) return;
     var cs = getComputedStyle(top), inner = top.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), gap = parseFloat(cs.columnGap) || 24;
-    var need = function () { return nav.scrollWidth + 2 * Math.max(brand.offsetWidth, end.offsetWidth) + 2 * gap; };
+    // Breite der sichtbaren Inhalte (nicht der Rasterzelle, die sich dehnt)
+    var cw = function (el) { var l = 1e9, r = -1e9; Array.prototype.forEach.call(el.children, function (c) { var b = c.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }); return r > l ? r - l : el.offsetWidth; };
+    var need = function () { return nav.scrollWidth + cw(brand) + cw(end) + 2 * gap + 16; };
     if (need() <= inner) return;
     html.classList.add('nav-tight'); if (need() <= inner) return;
     html.classList.remove('nav-tight'); html.classList.add('nav-compact');
