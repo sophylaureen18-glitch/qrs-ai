@@ -608,5 +608,7 @@ QRS_PACK({
     601: "240 egun barru",
     602: "Mantentzea 75 egun barru",
     603: "Mantentzea 240 egun barru",
+    604: "Segurtasuna eta defentsa",
+    605: "Itsas sistemak",
   }
 });

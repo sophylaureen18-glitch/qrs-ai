@@ -607,5 +607,7 @@ QRS_PACK({
     601: "čez 240 dni",
     602: "Vzdrževanje čez 75 dni",
     603: "Vzdrževanje čez 240 dni",
+    604: "Varnost in obramba",
+    605: "Pomorski sistemi",
   }
 });

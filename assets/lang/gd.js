@@ -608,5 +608,7 @@ QRS_PACK({
     601: "an ceann 240 latha",
     602: "Cumail-suas an ceann 75 latha",
     603: "Cumail-suas an ceann 240 latha",
+    604: "Tèarainteachd is dìon",
+    605: "Siostaman mara",
   }
 });

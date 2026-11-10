@@ -607,5 +607,7 @@ QRS_PACK({
     601: "240 päivän päästä",
     602: "Huolto 75 päivän päästä",
     603: "Huolto 240 päivän päästä",
+    604: "Turvallisuus ja puolustus",
+    605: "Merelliset järjestelmät",
   }
 });

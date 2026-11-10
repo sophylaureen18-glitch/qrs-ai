@@ -607,5 +607,7 @@ QRS_PACK({
     601: "po 240 dienų",
     602: "Priežiūra po 75 dienų",
     603: "Priežiūra po 240 dienų",
+    604: "Saugumas ir gynyba",
+    605: "Jūrinės sistemos",
   }
 });

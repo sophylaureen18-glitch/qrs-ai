@@ -608,5 +608,7 @@ QRS_PACK({
     601: "d'aquí a 240 dies",
     602: "Manteniment d'aquí a 75 dies",
     603: "Manteniment d'aquí a 240 dies",
+    604: "Seguretat i defensa",
+    605: "Sistemes marítims",
   }
 });

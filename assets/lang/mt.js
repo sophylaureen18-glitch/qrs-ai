@@ -608,5 +608,7 @@ QRS_PACK({
     601: "fi 240 jum",
     602: "Manutenzjoni fi 75 jum",
     603: "Manutenzjoni fi 240 jum",
+    604: "Sigurtà u difiża",
+    605: "Sistemi marittimi",
   }
 });

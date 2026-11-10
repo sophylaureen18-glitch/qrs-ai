@@ -607,5 +607,7 @@ QRS_PACK({
     601: "pēc 240 dienām",
     602: "Apkope pēc 75 dienām",
     603: "Apkope pēc 240 dienām",
+    604: "Drošība un aizsardzība",
+    605: "Jūras sistēmas",
   }
 });

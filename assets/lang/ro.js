@@ -607,5 +607,7 @@ QRS_PACK({
     601: "peste 240 de zile",
     602: "Mentenanță peste 75 de zile",
     603: "Mentenanță peste 240 de zile",
+    604: "Securitate și apărare",
+    605: "Sisteme maritime",
   }
 });

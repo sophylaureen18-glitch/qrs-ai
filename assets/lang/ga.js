@@ -608,5 +608,7 @@ QRS_PACK({
     601: "i gceann 240 lá",
     602: "Cothabháil i gceann 75 lá",
     603: "Cothabháil i gceann 240 lá",
+    604: "Slándáil agus cosaint",
+    605: "Córais mhuirí",
   }
 });

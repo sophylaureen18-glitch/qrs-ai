@@ -607,5 +607,7 @@ QRS_PACK({
     601: "za 240 dni",
     602: "Konserwacja za 75 dni",
     603: "Konserwacja za 240 dni",
+    604: "Bezpieczeństwo i obronność",
+    605: "Systemy morskie",
   }
 });

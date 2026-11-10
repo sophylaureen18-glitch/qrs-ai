@@ -607,5 +607,7 @@ QRS_PACK({
     601: "om 240 dage",
     602: "Service om 75 dage",
     603: "Service om 240 dage",
+    604: "Sikkerhed og forsvar",
+    605: "Maritime systemer",
   }
 });

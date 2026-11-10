@@ -607,5 +607,7 @@ QRS_PACK({
     601: "over 240 dagen",
     602: "Onderhoud over 75 dagen",
     603: "Onderhoud over 240 dagen",
+    604: "Veiligheid en defensie",
+    605: "Maritieme systemen",
   }
 });

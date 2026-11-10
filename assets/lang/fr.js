@@ -607,5 +607,7 @@ QRS_PACK({
     601: "dans 240 jours",
     602: "Maintenance dans 75 jours",
     603: "Maintenance dans 240 jours",
+    604: "Sécurité et défense",
+    605: "Systèmes maritimes",
   }
 });

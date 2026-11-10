@@ -602,5 +602,7 @@ window.QRS_KEYS = ["Zum Inhalt springen",
 "in 75 Tagen",
 "in 240 Tagen",
 "Wartung in 75 Tagen",
-"Wartung in 240 Tagen"];
+"Wartung in 240 Tagen",
+"Sicherheit und Verteidigung",
+"Maritime Systeme"];
 window.QRS_PACK = function (p) { window.QRS_P = p; };

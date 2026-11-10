@@ -31,11 +31,11 @@ const SITES = [
   ['Baustellen', 'Wechselnde Verbraucher, raue Bedingungen und provisorische Verteiler. QRSAI erkennt Überlast und Fehlerströme, bevor Kran, Container oder Werkzeug ausfallen.'],
   ['Rechenzentren', 'Hohe Dauerlast rund um die Uhr. QRSAI meldet früh, wenn Server-Netzteile, USV oder Kühlung auffällig werden, ganz ohne Abschaltung für Prüfungen.'],
   ['Industrieanlagen', 'Produktion, Antriebe und Steuerungen hängen an einer stabilen Versorgung. QRSAI erkennt Verschleiß und Netzrückwirkungen, bevor die Linie stillsteht.'],
-  ['Militär', 'Volle Funktionsfähigkeit, auch unter schwierigen Bedingungen. QRSAI überwacht Stromerzeuger und Feldnetze lückenlos und dokumentiert jeden Vorfall.'],
+  ['Sicherheit und Verteidigung', 'Volle Funktionsfähigkeit, auch unter schwierigen Bedingungen. QRSAI überwacht Stromerzeuger und Feldnetze lückenlos und dokumentiert jeden Vorfall.'],
   ['Events & Festivals', 'Temporäre Netze, schnell aufgebaut und ab der ersten Minute voll belastet. QRSAI behält jede Bühne und jeden Verteiler im Blick.'],
   ['Offshore', 'Abgelegene Standorte, an denen niemand mal eben nachsehen kann. QRSAI meldet Auffälligkeiten an Land, bevor jemand ausfliegen muss.'],
   ['Messen', 'Genaue Energieabrechnung pro Stand statt Pauschalen und Sicherheit für alle Aussteller, vom Aufbau bis zum Abbau.'],
-  ['Schifffahrt & Kreuzfahrt', 'Ein Kreuzfahrtschiff ist ein schwimmendes Kraftwerk mit Hotelbetrieb. QRSAI überwacht Bordnetz, Antriebe und Landstrom im Hafen.'],
+  ['Maritime Systeme', 'Ein Kreuzfahrtschiff ist ein schwimmendes Kraftwerk mit Hotelbetrieb. QRSAI überwacht Bordnetz, Antriebe und Landstrom im Hafen.'],
   ['Film- und TV-Studios', 'Studios im 24/7-Betrieb, die sich für Prüfungen nicht abschalten lassen. QRSAI schützt Licht, Kameras und Sendetechnik, auch während der Live-Sendung.']];
 const MOODS = ['#050d1a', '#070a1f', '#041519', '#0a0822', '#050f20', '#120c16', '#03130f', '#0b0820'];
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,7 +54,7 @@ function init() {
   const panel = document.createElement('div'); panel.className = 'rs-panel'; panel.setAttribute('aria-live', 'polite'); document.body.appendChild(panel);
   const veil = document.createElement('div'); veil.className = 'reise-fade'; stage.appendChild(veil);
   const rail = document.createElement('nav'); rail.className = 'reise-rail'; rail.setAttribute('aria-label', 'Stationen der Reise');
-  rail.innerHTML = `<ol><li><button type="button" data-home aria-label="Zurück zur Startseite"><span class="rr-n"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg></span><span class="rr-t">Start</span></button></li>${ST.map((s, i) => `<li><button type="button" data-i="${i}" aria-label="${s.n}: ${s.rail || s.title}"><span class="rr-n">${s.n}</span><span class="rr-t">${s.rail || s.title}</span></button></li>`).join('')}</ol>
+  rail.innerHTML = `<ol><li><button type="button" data-home aria-label="Zurück zur Startseite"><span class="rr-n"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5"/></svg></span><span class="rr-t">Start</span></button></li>${ST.map((s, i) => `<li><button type="button" data-i="${i}" aria-label="${+s.n}: ${s.rail || s.title}"><span class="rr-n">${+s.n}</span><span class="rr-t">${s.rail || s.title}</span></button></li>`).join('')}</ol>
     <button type="button" class="rr-skip" data-skip>${window.QRS_I18N && QRS_I18N.skip ? QRS_I18N.skip : '<span class="rr-long">Reise </span>überspringen'}</button>`;
   document.body.appendChild(rail);
   const btns = $$('button[data-i]', rail);
@@ -82,7 +82,7 @@ function init() {
     const s = ST[i];
     const subs = s.sub ? [].concat(s.sub).map(t => `<p class="rs-sub">${t}</p>`).join('') : '';
     return `<div class="rs-card${s.long ? ' rs-long' : ''}">
-      <span class="rs-n">${s.n}</span><h2>${s.title}</h2><p class="rs-line">${s.line}</p>${subs}
+      <span class="rs-n">${+s.n}</span><h2>${s.title}</h2><p class="rs-line">${s.line}</p>${subs}
       ${s.cards ? `<div class="rs-alerts">${s.cards.map(c => `<div class="rs-alert rs-${c.lv}"><i></i><div><strong>${c.dev}</strong><span>${c.msg}</span></div></div>`).join('')}</div>` : ''}
       ${s.zeit ? `<ol class="rs-zeit">${s.zeit.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ol>` : ''}
       ${s.tabs ? `<div class="rs-view"><p class="rs-view-h">Visuelle Darstellung von</p><div class="rs-tabs" role="tablist" aria-label="Visuelle Darstellung von">${VIEWS.map(([h, k], j) => `<button type="button" role="tab" id="rs-tab-${j}" aria-controls="rs-tabp" aria-selected="${j === view}" tabindex="${j === view ? 0 : -1}" data-v="${j}"><b>${h}</b><span>${k}</span></button>`).join('')}</div><p class="rs-tabp" id="rs-tabp" role="tabpanel" aria-labelledby="rs-tab-${view}">${VIEWS[view][2]}</p><a class="btn ghost small" href="/leitstand">Simulation zum Durchklicken</a></div>` : ''}
@@ -130,8 +130,9 @@ function init() {
   });
   // Klick auf einen Einsatzort in der 3D-Szene (Station 07); Mauszeiger wird zur Hand
   const onUi = e => e.target && e.target.closest && e.target.closest('a,button,input,textarea,select,.mnav,.rs-panel,.reise-rail,.top,.lang-menu');
-  window.addEventListener('click', e => { if (idx !== LAST || !engine || !engine.pick || onUi(e)) return; const j = engine.pick(e.clientX, e.clientY); if (j >= 0) setSite(j === site ? -1 : j); else if (site >= 0) setSite(-1); });
-  window.addEventListener('pointermove', e => { if (idx !== LAST || !engine || !engine.pick || e.pointerType !== 'mouse') { if (document.body.style.cursor) document.body.style.cursor = ''; return; } document.body.style.cursor = !onUi(e) && engine.pick(e.clientX, e.clientY) >= 0 ? 'pointer' : ''; }, { passive: true });
+  window.addEventListener('click', e => { if (idx === 6 && engine && engine.pickScreen && !onUi(e) && engine.pickScreen(e.clientX, e.clientY)) { location.href = '/leitstand'; return; } if (idx !== LAST || !engine || !engine.pick || onUi(e)) return; const j = engine.pick(e.clientX, e.clientY); if (j >= 0) setSite(j === site ? -1 : j); else if (site >= 0) setSite(-1); });
+  window.addEventListener('pointermove', e => { if (!engine || e.pointerType !== 'mouse' || onUi(e)) { if (document.body.style.cursor) document.body.style.cursor = ''; return; }
+    const hit = idx === LAST && engine.pick ? engine.pick(e.clientX, e.clientY) >= 0 : idx === 6 && engine.pickScreen ? engine.pickScreen(e.clientX, e.clientY) : false; document.body.style.cursor = hit ? 'pointer' : ''; }, { passive: true });
 
   /* ---------- Ablauf ---------- */
   function setActive(i) { btns.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }

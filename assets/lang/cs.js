@@ -607,5 +607,7 @@ QRS_PACK({
     601: "za 240 dní",
     602: "Údržba za 75 dní",
     603: "Údržba za 240 dní",
+    604: "Bezpečnost a obrana",
+    605: "Námořní systémy",
   }
 });

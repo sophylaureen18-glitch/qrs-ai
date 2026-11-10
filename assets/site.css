@@ -69,11 +69,11 @@ figure.ph-photo svg{width:34px;height:26px;max-width:none;fill:none;stroke:var(-
 @media (max-width:700px){.brand .logo{height:74px;margin-top:18px}.top.scrolled .brand .logo{height:60px;margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.brand .logo{transition:none}}
 /* Hauptmenü: mittig, Schrift in Marineblau (passend zur Überschrift), kein Hintergrund */
-.nav{display:flex;align-items:center;gap:clamp(16px,1.9vw,30px)}
-.nav a{text-decoration:none;color:#6f95dd;font-size:clamp(.875rem,.75vw,.9375rem);font-weight:500;white-space:nowrap;padding:.35em 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
-.nav a:hover{color:#a9c3f2}
-.nav a[aria-current="page"]{color:#c9dafc;border-bottom-color:#4c7fd6}
-.nav a:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:3px}
+.nav{display:flex;align-items:center;gap:clamp(6px,.75vw,12px)}
+.nav a{text-decoration:none;color:#8aa9e6;font-size:clamp(.875rem,.75vw,.9375rem);font-weight:500;white-space:nowrap;padding:.42em .95em;border:1px solid rgba(138,169,230,.22);border-radius:999px;background:rgba(8,18,38,.35);transition:color .2s,border-color .2s,background .2s}
+.nav a:hover{color:#cfe0fb;border-color:rgba(62,224,210,.55)}
+.nav a[aria-current="page"]{color:#e6f0ff;border-color:#4c7fd6;background:rgba(76,127,214,.16)}
+.nav a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .top-cta{flex:none}
 @media (min-width:1261px){
   .top{display:grid;grid-template-columns:1fr auto 1fr}
@@ -554,7 +554,7 @@ html.i18n-wait body{visibility:hidden}
 .lang-more li button{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 10px;width:100%;margin:-8px -12px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;box-sizing:content-box}
 .lang-more li button:hover,.lang-more li button:focus-visible{background:rgba(62,224,210,.1);outline:none}
 .lang-more li button svg{grid-column:2;grid-row:1/span 2;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-html.nav-tight .nav{gap:14px}html.nav-tight .nav a{font-size:.8125rem}
+html.nav-tight .nav{gap:5px}html.nav-tight .nav a{font-size:.8125rem;padding:.38em .7em}
 html.nav-compact .top{display:flex}html.nav-compact .nav,html.nav-compact .top-cta{display:none}html.nav-compact .menu-btn{display:inline-flex}
 
 /* Rechtliches: Impressum und Datenschutz (ruhige Leseseite) */

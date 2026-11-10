@@ -607,5 +607,7 @@ QRS_PACK({
     601: "om 240 dagar",
     602: "Underhåll om 75 dagar",
     603: "Underhåll om 240 dagar",
+    604: "Säkerhet och försvar",
+    605: "Marina system",
   }
 });

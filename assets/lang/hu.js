@@ -607,5 +607,7 @@ QRS_PACK({
     601: "240 nap múlva",
     602: "Karbantartás 75 nap múlva",
     603: "Karbantartás 240 nap múlva",
+    604: "Biztonság és védelem",
+    605: "Tengerészeti rendszerek",
   }
 });

@@ -608,5 +608,7 @@ QRS_PACK({
     601: "ymhen 240 diwrnod",
     602: "Cynnal a chadw ymhen 75 diwrnod",
     603: "Cynnal a chadw ymhen 240 diwrnod",
+    604: "Diogelwch ac amddiffyn",
+    605: "Systemau morol",
   }
 });

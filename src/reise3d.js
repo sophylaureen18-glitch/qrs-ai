@@ -1317,6 +1317,8 @@ function lvWarte(G) {
   let fr = 0;
   return {
     setView(k) { view = k; },
+    // Klick auf Monitore, Tablet, Handy oder deren Schilder öffnet die Leitstand-Seite
+    pickScreen(ray) { return ray.intersectObjects([...mons, tab.grp, pho.grp, tags[1][0], tags[2][0]], true).length > 0; },
     update(tau, time) { draw(tau, time); fr++; for (let i = 0; i < 6; i++) if ((fr + i) % 2 === 0) drawMon(i, tau, time); if (fr % 2 === 0) drawSmall(tab, false, tau, time); else drawSmall(pho, true, tau, time); red.intensity = view === 1 && tau > LV_T.alarm ? 10 * (.5 + .5 * Math.sin(time * 6)) : 0;
       tags.forEach(([l, , at]) => { l.material.opacity = sm(tau, at, at + .8); }); },
     // erst die Videowand (Großbildschirm), dann zum Pult: Monitore (Desktop), Tablet und Smartphone (mobil) im Vordergrund
@@ -1328,7 +1330,7 @@ function lvWarte(G) {
 
 function stLeitstand(scene) {
   const G = new THREE.Group(); scene.add(G); const S = lvWarte(G);
-  return { group: G, view(k) { S.setView(k); }, update(tau, time) { S.update(tau, time); }, cam: (tau, time) => S.cam(tau, time) };
+  return { group: G, view(k) { S.setView(k); }, pickScreen: ray => S.pickScreen(ray), update(tau, time) { S.update(tau, time); }, cam: (tau, time) => S.cam(tau, time) };
 }
 
 /* ---------- 07 The World of QRSAI: neun Einsatzorte als Dioramen auf Sechseck-Sockeln (Blender-Modell einsatzorte.glb) ---------- */
@@ -1343,7 +1345,7 @@ function stUeberall(scene) {
   const N = 9, R = 10.6, AP = 2.38; // Abstand Mitte → gerade Sockelkante
   // Reihenfolge = Knöpfe im Textfeld (assets/reise.js, SITES)
   const KEYS = ['Ort_Bau', 'Ort_RZ', 'Ort_Industrie', 'Ort_Mil', 'Ort_Festival', 'Ort_Offshore', 'Ort_Messe', 'Ort_Schiff', 'Ort_TV'];
-  const names = ['Baustellen', 'Rechenzentren', 'Industrieanlagen', 'Militär', 'Events & Festivals', 'Offshore', 'Messen', 'Schifffahrt & Kreuzfahrt', 'Film- und TV-Studios'];
+  const names = ['Baustellen', 'Rechenzentren', 'Industrieanlagen', 'Sicherheit und Verteidigung', 'Events & Festivals', 'Offshore', 'Messen', 'Maritime Systeme', 'Film- und TV-Studios'];
   const siteCol = [C.amber, C.cyan, C.coral, C.ok, C.magenta, C.volt, C.teal, 0x7fb6ff, C.violet];
   const ang = i => i / N * Math.PI * 2, dir = i => V(Math.cos(ang(i)), 0, Math.sin(ang(i)));
   const sites = [], labs = [], hits = [];
@@ -1352,7 +1354,7 @@ function stUeberall(scene) {
     const g = new THREE.Group(); g.position.copy(dir(i).multiplyScalar(R)); g.lookAt(0, 0, 0); g.rotateY(Math.PI); RING.add(g); sites.push(g); // Vorderseite nach außen, zur Kamera
     const halo = new THREE.Mesh(new THREE.CircleGeometry(3.4, 6), glowMat(siteCol[i], .07)); halo.rotation.x = -Math.PI / 2; halo.position.y = .02; g.add(halo); g.userData.halo = halo;
     const l = label(names[i], { accent: '#' + siteCol[i].toString(16).padStart(6, '0'), size: .9 }); l.position.set(0, 5.3, 0); g.add(l); labs.push(l);
-    const h = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 4.2, 6), hitMat); h.position.y = 2; h.userData.site = i; g.add(h); hits.push(h); // unsichtbare Klickfläche
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 2.9, 5, 6), hitMat); h.position.y = 2.4; h.userData.site = i; g.add(h); hits.push(h); l.userData.site = i; hits.push(l); // unsichtbare Klickfläche + Namensschild
   }
   // Datenwege: von jedem Ort zur Zentrale (in Ortsfarbe) und zwischen den Nachbarn (hell)
   const flows = [], y0 = .09;
@@ -1500,7 +1502,7 @@ function stUeberall(scene) {
   }
   // Auswahl: ein Ort wird nach vorne gedreht, die Kamera fährt heran
   let spin = .2, orbit = .4, foc = -1, fk = 0, ring0 = 0;
-  const CR = 24, CY = 10;
+  const CR = 27.5, CY = 11.5;
   const _hp = new THREE.Vector3();
   function wrapTo(target, cur) { const T2 = Math.PI * 2; return target + Math.round((cur - target) / T2) * T2; }
   return {
@@ -1540,7 +1542,8 @@ function stUeberall(scene) {
       const fr = Math.floor(time * 30); if (fr !== ring0) { ring0 = fr; if (A.led1) drawLed(time); if (A.scr && fr % 2 === 0) drawScreen(time); if (A.tv && fr % 2 === 1) drawTv(time); }
     },
     cam(tau, time) {
-      const p = V(Math.sin(orbit) * CR, CY, Math.cos(orbit) * CR), l = V(0, 1.1, 0);
+      const p = V(Math.sin(orbit) * CR, CY, Math.cos(orbit) * CR), l = V(0, 1.1, 0), asp0 = innerWidth / innerHeight;
+      if (asp0 > 1.15) { const pan = V(Math.cos(orbit), 0, -Math.sin(orbit)).multiplyScalar(-6.5 * Math.min(1.3, asp0 / 1.6)); p.add(pan); l.add(pan); } // Ring rechts vom Textfeld
       if (fk > .001) {
         const e = sm(fk, 0, 1), out = V(Math.sin(orbit), 0, Math.cos(orbit)), right = V(Math.cos(orbit), 0, -Math.sin(orbit)), asp = innerWidth / innerHeight;
         const P = out.clone().multiplyScalar(R), fp = P.clone().addScaledVector(out, asp < .8 ? 10.5 : 10.8); fp.y = asp < .8 ? 6.6 : 6.4;
@@ -1686,6 +1689,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     // Station 06: Ansicht der Bildschirme (0 Vergangenheit, 1 Gegenwart, 2 Zukunft); Station 07: Einsatzort auswählen / anklicken
     view(k) { scenes.forEach(s => { if (s.view) s.view(k); }); },
     focus(i) { const s = SC(7); if (s && s.focus) s.focus(i); },
+    pickScreen(x, y) { if (curIdx !== 6 || tr || !cur.pickScreen) return false; const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return cur.pickScreen(ray); },
     pick(x, y) { if (curIdx !== 7 || tr || !cur.pick) return -1; const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return cur.pick(ray); },
     start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); },
     stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },

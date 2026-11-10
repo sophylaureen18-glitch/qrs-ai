@@ -607,5 +607,7 @@ QRS_PACK({
     601: "za 240 dana",
     602: "Održavanje za 75 dana",
     603: "Održavanje za 240 dana",
+    604: "Sigurnost i obrana",
+    605: "Pomorski sustavi",
   }
 });

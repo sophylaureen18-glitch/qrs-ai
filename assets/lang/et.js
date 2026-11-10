@@ -607,5 +607,7 @@ QRS_PACK({
     601: "240 päeva pärast",
     602: "Hooldus 75 päeva pärast",
     603: "Hooldus 240 päeva pärast",
+    604: "Julgeolek ja kaitse",
+    605: "Merendussüsteemid",
   }
 });

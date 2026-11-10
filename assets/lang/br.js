@@ -608,5 +608,7 @@ QRS_PACK({
     601: "a-benn 240 devezh",
     602: "Trezalc'h a-benn 75 devezh",
     603: "Trezalc'h a-benn 240 devezh",
+    604: "Surentez ha difenn",
+    605: "Reizhiadoù mor",
   }
 });
