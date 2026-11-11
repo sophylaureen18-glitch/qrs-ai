@@ -614,18 +614,13 @@ html.nav-compact .top{display:flex}html.nav-compact .nav,html.nav-compact .top-c
 .hero-logo{--s:clamp(150px,27svh,280px);position:relative;width:var(--s);height:var(--s)}
 .hero-logo>*{position:absolute;inset:0;width:100%;height:100%}
 .hl-glow{border-radius:50%;background:radial-gradient(closest-side,rgba(62,224,210,.28),rgba(77,147,255,.12) 55%,rgba(0,0,0,0) 75%);transform:scale(1.25);animation:hl-beat 1.6s ease-in-out infinite}
-.hl-ring{-webkit-mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%);mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%);animation:hl-turn 48s linear infinite;opacity:.9}
+.hl-ring{-webkit-mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%);mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%);opacity:.9}
 .hl-core{-webkit-mask:radial-gradient(circle closest-side,#000 0 61%,transparent 62%);mask:radial-gradient(circle closest-side,#000 0 61%,transparent 62%);filter:drop-shadow(0 0 6px rgba(62,224,210,.55));animation:hl-core 1.6s ease-in-out infinite}
-/* Stromimpuls läuft über die Leiterbahnen des Logos */
-.hl-sweep{-webkit-mask:url(/assets/logo/qrs-logo.webp) center/100% 100% no-repeat;mask:url(/assets/logo/qrs-logo.webp) center/100% 100% no-repeat;animation:hl-turn 48s linear infinite}
-.hl-sweep i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from var(--sw,0deg),rgba(62,224,210,0) 0 62%,rgba(62,224,210,.35) 80%,#5fe8ff 93%,#fff 97%,rgba(62,224,210,0) 98%);animation:hl-sweep 3.2s linear infinite;-webkit-mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%);mask:radial-gradient(circle closest-side,transparent 0 61%,#000 62%)}
-@property --sw{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes hl-sweep{to{--sw:360deg}}
-.hl-orbit{animation:hl-turn 7s linear infinite}
-.hl-orbit i{position:absolute;left:50%;top:17%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#e6fffb;box-shadow:0 0 10px 3px rgba(62,224,210,.9),0 0 22px 6px rgba(62,224,210,.35)}
-.hl-o2{animation-duration:11s;animation-direction:reverse}
-.hl-o2 i{top:16.4%;background:#d9ccff;box-shadow:0 0 10px 3px rgba(155,123,255,.85),0 0 22px 6px rgba(155,123,255,.3);width:5px;height:5px;margin:-2.5px 0 0 -2.5px}
-@keyframes hl-turn{to{transform:rotate(360deg)}}
+/* Kundenfeedback 11.11.: keine Drehung mehr (der rotierende Leiterbahn-Ring erinnerte an ein Hakenkreuz).
+   Stattdessen läuft ein Stromimpuls ruhig von innen nach außen über die Leiterbahnen, im Takt des Herzschlags. */
+.hl-sweep{-webkit-mask:url(/assets/logo/qrs-logo.webp) center/100% 100% no-repeat;mask:url(/assets/logo/qrs-logo.webp) center/100% 100% no-repeat}
+.hl-sweep i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle closest-side,rgba(62,224,210,0) 78%,rgba(62,224,210,.35) 88%,#5fe8ff 94%,#fff 96.5%,rgba(62,224,210,0) 98%);opacity:0;transform:scale(.64);animation:hl-pulse 3.2s cubic-bezier(.25,.6,.35,1) infinite}
+@keyframes hl-pulse{0%{opacity:0;transform:scale(.64)}8%{opacity:1}70%{opacity:.85}100%{opacity:0;transform:scale(1.04)}}
 @keyframes hl-beat{0%,100%{opacity:.55;transform:scale(1.2)}12%{opacity:1;transform:scale(1.32)}24%{opacity:.7;transform:scale(1.24)}34%{opacity:.95;transform:scale(1.29)}}
 @keyframes hl-core{0%,100%{filter:drop-shadow(0 0 5px rgba(62,224,210,.45))}12%{filter:drop-shadow(0 0 14px rgba(95,232,255,.95))}34%{filter:drop-shadow(0 0 10px rgba(95,232,255,.7))}}
 .hero-name{margin:6px 0 0;font-family:var(--display);font-stretch:118%;font-weight:250;font-size:clamp(1.0625rem,1.75vw,1.75rem);letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;line-height:1.5;background:linear-gradient(90deg,#cfe6ff,#ffffff 45%,#9fd8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#e6f1ff}
@@ -636,7 +631,7 @@ html.nav-compact .top{display:flex}html.nav-compact .nav,html.nav-compact .top-c
 @media (min-width:821px){.view-start .st-top{gap:clamp(4px,1vh,12px);padding-top:calc(var(--hh) + clamp(8px,2.4svh,26px))}.view-start h1{max-width:none;font-size:clamp(2.1rem,min(4.2vw,7svh),4.75rem);margin-top:clamp(4px,1.2svh,14px)}}
 @media (max-width:820px){.hero-logo{--s:clamp(120px,22svh,190px)}.hero-name{letter-spacing:.22em;margin-right:-.22em;font-size:clamp(.9375rem,4.2vw,1.125rem);display:grid}.hero-spg{font-size:.8125rem;letter-spacing:.34em;margin-right:-.34em}}
 @media (max-width:820px) and (max-height:700px){.hero-name,.hero-spg{display:none}}
-@media (prefers-reduced-motion:reduce){.hl-glow,.hl-ring,.hl-core,.hl-sweep,.hl-sweep i,.hl-orbit{animation:none}}
+@media (prefers-reduced-motion:reduce){.hl-glow,.hl-core,.hl-sweep i{animation:none}}
 .p-start .st-bot{grid-template-columns:1fr;justify-items:center;text-align:center}
 .p-start .st-act{justify-items:center}
 .p-start .st-act .lede{max-width:36em}
