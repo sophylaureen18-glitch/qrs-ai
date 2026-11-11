@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Cothabháil i gceann 240 lá",
     604: "Slándáil agus cosaint",
     605: "Córais mhuirí",
+    606: "Ceathrar speisialtóirí. Córas amháin.",
+    607: "teagmhas",
+    608: "athchruthaithe",
   }
 });

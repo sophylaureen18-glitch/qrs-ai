@@ -604,5 +604,8 @@ window.QRS_KEYS = ["Zum Inhalt springen",
 "Wartung in 75 Tagen",
 "Wartung in 240 Tagen",
 "Sicherheit und Verteidigung",
-"Maritime Systeme"];
+"Maritime Systeme",
+"Vier Fachleute. Ein System.",
+"Ereignis",
+"rekonstruiert"];
 window.QRS_PACK = function (p) { window.QRS_P = p; };

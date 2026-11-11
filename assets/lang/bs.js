@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Održavanje za 240 dana",
     604: "Sigurnost i odbrana",
     605: "Pomorski sistemi",
+    606: "Četiri stručnjaka. Jedan sistem.",
+    607: "događaj",
+    608: "rekonstruisano",
   }
 });

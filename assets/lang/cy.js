@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Cynnal a chadw ymhen 240 diwrnod",
     604: "Diogelwch ac amddiffyn",
     605: "Systemau morol",
+    606: "Pedwar arbenigwr. Un system.",
+    607: "digwyddiad",
+    608: "wedi’i ail-greu",
   }
 });

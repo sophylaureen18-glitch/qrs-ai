@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Údržba o 240 dní",
     604: "Bezpečnosť a obrana",
     605: "Námorné systémy",
+    606: "Štyria špecialisti. Jeden systém.",
+    607: "udalosť",
+    608: "zrekonštruované",
   }
 });

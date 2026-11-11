@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Priežiūra po 240 dienų",
     604: "Saugumas ir gynyba",
     605: "Jūrinės sistemos",
+    606: "Keturi specialistai. Viena sistema.",
+    607: "įvykis",
+    608: "atkurta",
   }
 });

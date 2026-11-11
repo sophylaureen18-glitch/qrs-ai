@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Mantentzea 240 egun barru",
     604: "Segurtasuna eta defentsa",
     605: "Itsas sistemak",
+    606: "Lau espezialista. Sistema bakarra.",
+    607: "gertaera",
+    608: "berreraikia",
   }
 });

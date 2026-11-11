@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Vzdrževanje čez 240 dni",
     604: "Varnost in obramba",
     605: "Pomorski sistemi",
+    606: "Štirje strokovnjaki. En sistem.",
+    607: "dogodek",
+    608: "rekonstruirano",
   }
 });

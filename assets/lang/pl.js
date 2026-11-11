@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Konserwacja za 240 dni",
     604: "Bezpieczeństwo i obronność",
     605: "Systemy morskie",
+    606: "Czterech specjalistów. Jeden system.",
+    607: "zdarzenie",
+    608: "odtworzone",
   }
 });

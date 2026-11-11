@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Maintenance in 240 days",
     604: "Security an defence",
     605: "Maritime seestems",
+    606: "Fower specialists. Ae seestem.",
+    607: "event",
+    608: "reconstructit",
   }
 });

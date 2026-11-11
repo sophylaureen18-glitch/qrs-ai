@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Manutenzjoni fi 240 jum",
     604: "Sigurtà u difiża",
     605: "Sistemi marittimi",
+    606: "Erba’ speċjalisti. Sistema waħda.",
+    607: "avveniment",
+    608: "rikostruwit",
   }
 });

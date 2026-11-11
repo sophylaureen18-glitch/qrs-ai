@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Apkope pēc 240 dienām",
     604: "Drošība un aizsardzība",
     605: "Jūras sistēmas",
+    606: "Četri speciālisti. Viena sistēma.",
+    607: "notikums",
+    608: "rekonstruēts",
   }
 });

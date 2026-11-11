@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Cumail-suas an ceann 240 latha",
     604: "Tèarainteachd is dìon",
     605: "Siostaman mara",
+    606: "Ceathrar eòlaichean. Aon siostam.",
+    607: "tachartas",
+    608: "air ath-chruthachadh",
   }
 });

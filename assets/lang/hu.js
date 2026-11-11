@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Karbantartás 240 nap múlva",
     604: "Biztonság és védelem",
     605: "Tengerészeti rendszerek",
+    606: "Négy szakember. Egy rendszer.",
+    607: "esemény",
+    608: "rekonstruálva",
   }
 });

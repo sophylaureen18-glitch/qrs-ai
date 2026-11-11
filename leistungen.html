@@ -59,80 +59,122 @@
 
 <section class="view-sub" id="view-leistungen" aria-labelledby="h-le">
   <div class="wrap">
-    <header class="page-head">
-      <h1 id="h-le">Leistungen</h1>
-      <p class="lede big">QRSAI vereint vier Fachleute in einem System: Analytiker, Informatiker, Diagnostiker und Sicherheitsexperte für Ihre elektrische Anlage.</p>
+    <header class="sf-hero le-hero">
+      <div class="sf-hero-t">
+        <p class="kick">Leistungen</p>
+        <h1 id="h-le">Vier Fachleute. Ein System.</h1>
+        <p class="lede big">QRSAI vereint vier Fachleute in einem System: Analytiker, Informatiker, Diagnostiker und Sicherheitsexperte für Ihre elektrische Anlage.</p>
+        <div class="cta-row">
+          <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+          <a class="btn ghost" href="/leitstand">Leitstand ansehen</a>
+        </div>
+        <ul class="le-jump" aria-label="Die vier Rollen">
+          <li><a href="#analytiker"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 33h28"/><rect x="9" y="21" width="4.5" height="12" rx="1"/><rect x="17.5" y="15" width="4.5" height="18" rx="1"/><rect x="26" y="18" width="4.5" height="15" rx="1"/><path class="hl" d="M7 14l8-5 7 4 11-7"/></svg><span>Analytiker</span></a></li>
+          <li><a href="#informatiker"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="21" rx="2.5"/><path d="M15 34h10M20 28v6"/><circle class="r" cx="11" cy="12.5" r="2"/><circle class="y" cx="11" cy="17.5" r="2"/><circle class="g" cx="11" cy="22.5" r="2"/><path d="M17 12.5h14M17 17.5h14M17 22.5h9"/></svg><span>Informatiker</span></a></li>
+          <li><a href="#diagnostiker"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10"/><path d="M24.5 24.5L34 34"/><path class="hl" d="M10 17h3l2-4 3 8 2-4h4"/></svg><span>Diagnostiker</span></a></li>
+          <li><a href="#sicherheitsexperte"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l13 5v9c0 8.5-5.6 15-13 18-7.4-3-13-9.5-13-18V9z"/><path class="g" d="M14 20l4.5 4.5L27 15"/></svg><span>Sicherheitsexperte</span></a></li>
+        </ul>
+      </div>
+      <!-- 3D-Bild aus eigenen Blender-Modellen (src/blender/leistungen.py): Sensor in der Mitte, vier Stationen. Als Video später möglich (le-fachleute.mp4) -->
+      <figure class="sf-media sf-hero-m le-hero-m"><img src="/assets/media/le-fachleute.jpg" alt="" width="960" height="540" aria-hidden="true"></figure>
     </header>
 
     <section class="blk" aria-label="Die vier Rollen">
-      <div class="roles">
-        <div class="role">
+      <div class="rcards">
+        <article class="rcard" id="analytiker">
+          <div class="rc-top"><span class="rc-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 33h28"/><rect x="9" y="21" width="4.5" height="12" rx="1"/><rect x="17.5" y="15" width="4.5" height="18" rx="1"/><rect x="26" y="18" width="4.5" height="15" rx="1"/><path class="hl" d="M7 14l8-5 7 4 11-7"/></svg></span><span class="rc-n">01</span></div>
           <h3>Analytiker</h3>
           <p>Versteht, wann, wo und wofür Ihre Anlage Energie verbraucht.</p>
           <ul>
-            <li><strong>Lastprofilerstellung</strong><span>Zeigt, wann welcher Bereich wie viel Strom braucht.</span></li>
-            <li><strong>Footprint-Analyse</strong><span>Lernt den gesunden Zustand Ihrer Anlage und erkennt jede Abweichung.</span></li>
-            <li><strong>KI-Auswertung</strong><span>Findet Muster und Auffälligkeiten in Tausenden Messwerten.</span></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Lastprofilerstellung</strong><span>Zeigt, wann welcher Bereich wie viel Strom braucht.</span></div></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Footprint-Analyse</strong><span>Lernt den gesunden Zustand Ihrer Anlage und erkennt jede Abweichung.</span></div></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>KI-Auswertung</strong><span>Findet Muster und Auffälligkeiten in Tausenden Messwerten.</span></div></li>
           </ul>
-        </div>
-        <div class="role">
+        </article>
+        <article class="rcard" id="informatiker">
+          <div class="rc-top"><span class="rc-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="21" rx="2.5"/><path d="M15 34h10M20 28v6"/><circle class="r" cx="11" cy="12.5" r="2"/><circle class="y" cx="11" cy="17.5" r="2"/><circle class="g" cx="11" cy="22.5" r="2"/><path d="M17 12.5h14M17 17.5h14M17 22.5h9"/></svg></span><span class="rc-n">02</span></div>
           <h3>Informatiker</h3>
           <p>Macht Ihre Messdaten verständlich und nutzbar.</p>
           <ul>
-            <li><strong>Visualisierung</strong><span>Ihre ganze Anlage in einer klaren Ampel-Übersicht.</span></li>
-            <li><strong>Energiemanagement</strong><span>Die Grundlage, um Lasten gezielt zu verteilen und zu steuern.</span></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Visualisierung</strong><span>Ihre ganze Anlage in einer klaren Ampel-Übersicht.</span></div></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Energiemanagement</strong><span>Die Grundlage, um Lasten gezielt zu verteilen und zu steuern.</span></div></li>
           </ul>
-        </div>
-        <div class="role">
+        </article>
+        <article class="rcard" id="diagnostiker">
+          <div class="rc-top"><span class="rc-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10"/><path d="M24.5 24.5L34 34"/><path class="hl" d="M10 17h3l2-4 3 8 2-4h4"/></svg></span><span class="rc-n">03</span></div>
           <h3>Diagnostiker</h3>
           <p>Erkennt am Stromverbrauch jedes Geräts, ob es richtig arbeitet, und sagt, welches Teil getauscht werden muss.</p>
           <ul>
-            <li><strong>Diagnose</strong><span>Zeigt genau, welcher Stromkreis und welches Gerät betroffen ist und warum.</span></li>
-            <li><strong>Vorausschauende Wartung</strong><span>Meldet Verschleiß, bevor etwas ausfällt. So planen Sie Reparaturen in Ruhe.</span></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Diagnose</strong><span>Zeigt genau, welcher Stromkreis und welches Gerät betroffen ist und warum.</span></div></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Vorausschauende Wartung</strong><span>Meldet Verschleiß, bevor etwas ausfällt. So planen Sie Reparaturen in Ruhe.</span></div></li>
           </ul>
-        </div>
-        <div class="role">
+        </article>
+        <article class="rcard" id="sicherheitsexperte">
+          <div class="rc-top"><span class="rc-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l13 5v9c0 8.5-5.6 15-13 18-7.4-3-13-9.5-13-18V9z"/><path class="g" d="M14 20l4.5 4.5L27 15"/></svg></span><span class="rc-n">04</span></div>
           <h3>Sicherheits&shy;experte</h3>
           <p>Passt rund um die Uhr auf Ihr Netz auf und schlägt Alarm, wenn es darauf ankommt.</p>
           <ul>
-            <li><strong>Echtzeitüberwachung</strong><span>Bis zu 16.000 Messwerte, laufend im Blick.</span></li>
-            <li><strong>Hochverfügbarkeit</strong><span>Ausgelegt für Anlagen, die nicht ausfallen dürfen.</span></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Echtzeitüberwachung</strong><span>Bis zu 16.000 Messwerte, laufend im Blick.</span></div></li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg><div><strong>Hochverfügbarkeit</strong><span>Ausgelegt für Anlagen, die nicht ausfallen dürfen.</span></div></li>
           </ul>
-        </div>
+        </article>
       </div>
     </section>
 
     <section class="blk" aria-labelledby="h-mv">
       <div class="sh"><h2 id="h-mv">Was QRSAI misst</h2></div>
-      <div class="mv">
-        <div>
-          <div class="mv-g">
-            <h3>Messwerte</h3>
-            <ul class="mv-list">
-              <li>Spannung</li><li>Strom</li><li>Leistung</li><li>Energieverbrauch</li><li>Scheinleistung</li><li>Blindleistung</li><li>Wirkleistung</li><li>Spektrumanalyse des Differenzstroms</li><li>Temperatur</li>
-            </ul>
-          </div>
-          <div class="mv-g">
-            <h3>Daraus ermittelt QRSAI</h3>
-            <ul class="mv-list out"><li>Diagnose</li><li>Vorhersage</li><li>Betriebszustand</li></ul>
-          </div>
+      <div class="flow">
+        <div class="fl-in">
+          <h3>Messwerte</h3>
+          <ul class="mv-list">
+            <li>Spannung</li><li>Strom</li><li>Leistung</li><li>Energieverbrauch</li><li>Scheinleistung</li><li>Blindleistung</li><li>Wirkleistung</li><li>Spektrumanalyse des Differenzstroms</li><li>Temperatur</li>
+          </ul>
         </div>
-        <div class="mv-side">
-          <b>Gutachten leicht gemacht.</b>
-          <p>Weil QRSAI laufend aufzeichnet, lässt sich im Schadensfall genau nachvollziehen, was passiert ist. Die Daten stehen Gutachtern und Sachverständigen geordnet zur Verfügung.</p>
+        <div class="fl-wire" aria-hidden="true"><i></i></div>
+        <div class="fl-core" aria-hidden="true"><img src="/assets/logo/qrs-logo.webp" alt="" width="96" height="96" loading="lazy"><b>QRSAI</b></div>
+        <div class="fl-wire" aria-hidden="true"><i></i></div>
+        <div class="fl-out">
+          <h3>Daraus ermittelt QRSAI</h3>
+          <ul>
+            <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5"/><path d="M16 2v5M16 25v5M2 16h5M25 16h5"/></svg><span>Diagnose</span></li>
+            <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26h26"/><path d="M4 22l7-7 5 4 11-11"/><path d="M20 8h7v7"/></svg><span>Vorhersage</span></li>
+            <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="2.5" width="12" height="27" rx="6"/><circle class="r" cx="16" cy="8.5" r="2.4"/><circle class="y" cx="16" cy="16" r="2.4"/><circle class="g" cx="16" cy="23.5" r="2.4"/></svg><span>Betriebszustand</span></li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="blk svc" aria-labelledby="h-svc">
-      <div>
-        <h2 id="h-svc" class="sr-only">Service</h2>
-        <p class="quote">Nicht Sie müssen sich an die Technik anpassen. Die Technik passt sich an Sie an.</p>
+    <section class="blk report" aria-labelledby="h-gu">
+      <div class="rp-t">
+        <h2 id="h-gu">Gutachten leicht gemacht.</h2>
+        <p class="lede">Weil QRSAI laufend aufzeichnet, lässt sich im Schadensfall genau nachvollziehen, was passiert ist. Die Daten stehen Gutachtern und Sachverständigen geordnet zur Verfügung.</p>
       </div>
-      <ul>
-        <li><strong>Plug &amp; Play</strong><span>QRSAI lässt sich in Ihre bestehende Anlage einbinden.</span></li>
-        <li><strong>Rundum-Service</strong><span>Mit Support- und Wartungsverträgen wird Ihr System betreut, angepasst, optimiert und aktuell gehalten.</span></li>
-        <li><strong>Entlastung für Ihr Team</strong><span>QRSAI übernimmt die Dauerüberwachung und hilft so auch gegen den Mangel an Elektrofachkräften.</span></li>
+      <figure class="rp-doc" aria-hidden="true">
+        <div class="rp-bar"><span>Ereignisprotokoll</span><span class="num">14:32:07</span></div>
+        <svg class="rp-chart" viewBox="0 0 520 170">
+          <defs><linearGradient id="rpg" x1="0" x2="1"><stop offset="0" stop-color="#3ee0d2" stop-opacity="0"/><stop offset="1" stop-color="#3ee0d2" stop-opacity=".16"/></linearGradient></defs>
+          <path class="grid" d="M0 42h520M0 85h520M0 128h520"/>
+          <rect class="win" x="250" y="6" width="68" height="158" fill="url(#rpg)"/>
+          <path class="sig" d="M0 85 C20 70 40 70 60 85 S100 100 120 85 S160 70 180 85 S220 100 240 85 C252 78 262 76 270 96 L281 146 L292 30 L302 112 C312 92 328 82 340 85 S380 100 400 85 S440 70 460 85 S500 100 520 85"/>
+          <path class="mark" d="M318 0v170"/>
+          <circle class="dot" cx="318" cy="85" r="5"/>
+        </svg>
+        <ol class="rp-tl">
+          <li><i></i><span>aufgezeichnet</span></li>
+          <li class="ev"><i></i><span>Ereignis</span></li>
+          <li class="ok"><i></i><span>rekonstruiert</span></li>
+        </ol>
+        <p class="rp-foot">Rekonstruktion: Spannungseinbruch 0,4 s vorher</p>
+      </figure>
+    </section>
+
+    <section class="blk svc2" aria-labelledby="h-svc">
+      <h2 id="h-svc" class="sr-only">Service</h2>
+      <p class="quote">Nicht Sie müssen sich an die Technik anpassen. Die Technik passt sich an Sie an.</p>
+      <ul class="tiles">
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 4v8M26 4v8"/><path d="M9 12h22v6a11 11 0 0 1-22 0z"/><path d="M20 29v7"/><path class="hl" d="M17 19l3-4v5l3-4"/></svg><strong>Plug &amp; Play</strong><span>QRSAI lässt sich in Ihre bestehende Anlage einbinden.</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M33 20a13 13 0 0 1-23.5 7.6M7 20A13 13 0 0 1 30.5 12.4"/><path d="M31 6v7h-7M9 34v-7h7"/><path class="hl" d="M15 20.5l3.5 3.5L25.5 17"/></svg><strong>Rundum-Service</strong><span>Mit Support- und Wartungsverträgen wird Ihr System betreut, angepasst, optimiert und aktuell gehalten.</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="13" r="5"/><path d="M4 33c0-6 4.5-10 10-10s10 4 10 10"/><circle cx="28" cy="15" r="4"/><path d="M25 23.5c1-.3 2-.5 3-.5 4.6 0 8 3.4 8 8.5"/><path class="hl" d="M30 4.5v5M27.5 7h5"/></svg><strong>Entlastung für Ihr Team</strong><span>QRSAI übernimmt die Dauerüberwachung und hilft so auch gegen den Mangel an Elektrofachkräften.</span></li>
       </ul>
     </section>
 
@@ -160,6 +202,7 @@
 </footer>
 
 <script src="/assets/site.js" defer></script>
+<script src="/assets/leistungen.js" defer></script>
 
 </body>
 </html>

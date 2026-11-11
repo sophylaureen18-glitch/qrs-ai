@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Service om 240 dage",
     604: "Sikkerhed og forsvar",
     605: "Maritime systemer",
+    606: "Fire specialister. Ét system.",
+    607: "hændelse",
+    608: "rekonstrueret",
   }
 });

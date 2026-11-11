@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Trezalc'h a-benn 240 devezh",
     604: "Surentez ha difenn",
     605: "Reizhiadoù mor",
+    606: "Pevar arbennigour. Ur reizhiad.",
+    607: "darvoud",
+    608: "adsavet",
   }
 });

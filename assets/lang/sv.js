@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Underhåll om 240 dagar",
     604: "Säkerhet och försvar",
     605: "Marina system",
+    606: "Fyra specialister. Ett system.",
+    607: "händelse",
+    608: "rekonstruerat",
   }
 });

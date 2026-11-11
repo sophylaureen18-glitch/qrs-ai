@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Maintenance dans 240 jours",
     604: "Sécurité et défense",
     605: "Systèmes maritimes",
+    606: "Quatre spécialistes. Un seul système.",
+    607: "événement",
+    608: "reconstitué",
   }
 });

@@ -12,7 +12,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 | So funktioniert’s | `so-funktionierts.html` | `/so-funktionierts` |
 | Footprint-Technologie (Demo mit Beispieldaten) | `footprint.html` | `/footprint` |
 | Leitstand (Simulation mit Beispieldaten, drei Reiter: Vergangenheit, Gegenwart, Zukunft) | `leitstand.html` | `/leitstand` |
-| Leistungen | `leistungen.html` | `/leistungen` |
+| Leistungen (3D-Hero-Bild, vier Rollen als Karten, Ablauf „Was QRSAI misst“, Gutachten-Bericht, Service-Kacheln) | `leistungen.html` | `/leistungen` |
 | Einsatzgebiete | `einsatzgebiete.html` | `/einsatzgebiete` |
 | Kontakt mit Anfrage-Formular | `kontakt.html` | `/kontakt` (Formular: `/kontakt#anfrage`) |
 | Impressum (Firmendaten noch Platzhalter) | `impressum.html` | `/impressum` |
@@ -20,7 +20,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 
 - `assets/site.css` – alle Stile · `assets/site.js` – Header, Menü, Kontaktdaten (`CONFIG`), Hilfsfunktionen
 - `assets/reise.js` (Steuerung Startseite), `assets/reise-3d.js` (3D, gebaut aus `src/reise3d.js`), `assets/pulse3d.js` (2D-Rückfall ohne WebGL)
-- `assets/pulse.js` (alte 2D-Startseite, derzeit unbenutzt), `journey.js`, `footprint.js`, `leitstand.js` (Reiter „Gegenwart“), `zeitreise.js` (Reiter „Vergangenheit“ und „Zukunft“), `einsatz.js`, `anfrage.js` – Skripte der einzelnen Seiten
+- `assets/pulse.js` (alte 2D-Startseite, derzeit unbenutzt), `journey.js`, `footprint.js`, `leitstand.js` (Reiter „Gegenwart“), `zeitreise.js` (Reiter „Vergangenheit“ und „Zukunft“), `einsatz.js`, `anfrage.js`, `leistungen.js` – Skripte der einzelnen Seiten
 - `api/anfrage.js` – Vercel-Funktion, die Formular-Anfragen per E-Mail weiterleitet
 - `assets/media/` – Bilder und kurze 3D-Schleifen aus den eigenen 3D-Szenen (z. B. für „So funktioniert’s“), kein Fremdmaterial
 - `assets/fonts.css` + `assets/fonts/` – Schriften Saira und Hanken Grotesk, selbst gehostet (SIL Open Font License, keine Verbindung zu Google)

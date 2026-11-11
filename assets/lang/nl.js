@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Onderhoud over 240 dagen",
     604: "Veiligheid en defensie",
     605: "Maritieme systemen",
+    606: "Vier specialisten. Eén systeem.",
+    607: "gebeurtenis",
+    608: "gereconstrueerd",
   }
 });

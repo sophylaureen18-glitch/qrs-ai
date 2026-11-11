@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Mentenanță peste 240 de zile",
     604: "Securitate și apărare",
     605: "Sisteme maritime",
+    606: "Patru specialiști. Un singur sistem.",
+    607: "eveniment",
+    608: "reconstituit",
   }
 });

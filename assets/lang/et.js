@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Hooldus 240 päeva pärast",
     604: "Julgeolek ja kaitse",
     605: "Merendussüsteemid",
+    606: "Neli spetsialisti. Üks süsteem.",
+    607: "sündmus",
+    608: "rekonstrueeritud",
   }
 });

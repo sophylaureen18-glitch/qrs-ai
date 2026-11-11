@@ -610,5 +610,8 @@ QRS_PACK({
     603: "Manteniment d'aquí a 240 dies",
     604: "Seguretat i defensa",
     605: "Sistemes marítims",
+    606: "Quatre especialistes. Un sol sistema.",
+    607: "esdeveniment",
+    608: "reconstruït",
   }
 });

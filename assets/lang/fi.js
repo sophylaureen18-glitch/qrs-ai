@@ -609,5 +609,8 @@ QRS_PACK({
     603: "Huolto 240 päivän päästä",
     604: "Turvallisuus ja puolustus",
     605: "Merelliset järjestelmät",
+    606: "Neljä asiantuntijaa. Yksi järjestelmä.",
+    607: "tapahtuma",
+    608: "rekonstruoitu",
   }
 });
