@@ -13,7 +13,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 | Footprint-Technologie (Demo mit Beispieldaten) | `footprint.html` | `/footprint` |
 | Leitstand (Simulation mit Beispieldaten, drei Reiter: Vergangenheit, Gegenwart, Zukunft) | `leitstand.html` | `/leitstand` |
 | Leistungen (3D-Hero-Bild, vier Rollen als Karten, Ablauf „Was QRSAI misst“, Gutachten-Bericht, Service-Kacheln) | `leistungen.html` | `/leistungen` |
-| Einsatzgebiete | `einsatzgebiete.html` | `/einsatzgebiete` |
+| Einsatzgebiete (3D-Hero, Sprungkacheln, drei Bereiche mit 3D-Dioramen) | `einsatzgebiete.html` | `/einsatzgebiete` |
 | Kontakt mit Anfrage-Formular | `kontakt.html` | `/kontakt` (Formular: `/kontakt#anfrage`) |
 | Impressum (Firmendaten noch Platzhalter) | `impressum.html` | `/impressum` |
 | Datenschutzerklärung (Firmendaten noch Platzhalter) | `datenschutz.html` | `/datenschutz` |

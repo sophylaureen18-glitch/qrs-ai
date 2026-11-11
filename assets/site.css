@@ -818,3 +818,18 @@ html.nav-compact .top{display:flex}html.nav-compact .nav,html.nav-compact .top-c
 .tiles span{color:var(--muted);font-size:.9688rem}
 @media (max-width:860px){.tiles{grid-template-columns:1fr}}
 @media (max-width:440px){.le-jump{gap:6px}.le-jump a{gap:8px;padding:8px 9px;font-size:.9375rem}.le-jump svg{width:22px;height:22px}.le-jump span{min-width:0;hyphens:auto;overflow-wrap:anywhere}}
+
+/* ---------- Einsatzgebiete (11.11.2026): Hero mit 3D-Bild, Sprungkacheln, Bereiche mit 3D-Dioramen ---------- */
+.eg-jump{grid-template-columns:1fr}
+.ug{grid-template-columns:minmax(0,5fr) minmax(0,7fr);scroll-margin-top:calc(var(--hh) + 24px)}
+.ug-h h3{display:flex;align-items:center;gap:12px}
+.ug-ico{width:46px;height:46px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(62,224,210,.08);border:1px solid rgba(62,224,210,.3)}
+.ug-ico svg,.ug-h .ug-ico svg{width:28px;height:28px;max-width:none;fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ug-ico .hl{stroke:var(--ice)}
+.ug-img{aspect-ratio:16/10;box-shadow:none;margin:6px 0 4px}
+.ulist{gap:14px;align-content:start}
+.ulist li{border:1px solid var(--line2);border-radius:14px;padding:16px 18px 16px 20px;background:linear-gradient(180deg,rgba(13,32,58,.5),rgba(5,13,26,.15));position:relative;transition:border-color .2s}
+.ulist li::before{content:"";position:absolute;left:0;top:18px;width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--teal)}
+.ulist li:hover{border-color:rgba(62,224,210,.5)}
+.ulist strong{margin-bottom:4px}
+@media (max-width:860px){.ug{grid-template-columns:1fr}.ulist{grid-template-columns:1fr}}

@@ -59,17 +59,30 @@
 
 <section class="view-sub" id="view-einsatzgebiete" aria-labelledby="h-eg">
   <div class="wrap">
-    <header class="page-head">
-      <h1 id="h-eg">Einsatzgebiete</h1>
-      <p class="lede big">QRSAI ist modular aufgebaut und passt in jede bestehende Anlage, vom Filmset bis zur Bohrinsel.</p>
+    <header class="sf-hero le-hero">
+      <div class="sf-hero-t">
+        <h1 id="h-eg">Einsatzgebiete</h1>
+        <p class="lede big">QRSAI ist modular aufgebaut und passt in jede bestehende Anlage, vom Filmset bis zur Bohrinsel.</p>
+        <div class="cta-row">
+          <a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a>
+          <a class="btn ghost" href="/leitstand">Leitstand ansehen</a>
+        </div>
+        <ul class="le-jump eg-jump" aria-label="Einsatzgebiete nach Bereichen">
+          <li><a href="#veranstaltungen"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 14c4-6 28-6 32 0"/><path d="M6 14v20M34 14v20M6 20h28"/><path class="hl" d="M13 20l-3 9M20 20v9M27 20l3 9"/><path d="M4 34h32"/></svg><span>Veranstaltungen und Medien</span></a></li>
+          <li><a href="#industrie"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34V19l8-5v5l8-5v5l8-5v20z"/><path d="M28 34V6h5v28"/><path d="M2 34h36"/><path class="hl" d="M10 26h3M17 26h3"/></svg><span>Industrie und Infrastruktur</span></a></li>
+          <li><a href="#standorte"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 34V8M6 34h8"/><path d="M10 8h24l-24 7"/><path d="M30 8v8"/><path class="hl" d="M27 16h6v4h-6z"/><path d="M18 34l4-12h8l4 12"/><path d="M16 34h20"/></svg><span>Anspruchsvolle Standorte</span></a></li>
+        </ul>
+      </div>
+      <!-- 3D-Bild aus den eigenen Dioramen (src/blender/einsatzgebiete.py, Modus hero): Zentrale mit fünf Einsatzorten -->
+      <figure class="sf-media sf-hero-m le-hero-m"><img src="/assets/media/eg-hero.jpg" alt="" width="960" height="540" aria-hidden="true"></figure>
     </header>
 
     <section class="blk" aria-label="Einsatzgebiete nach Bereichen">
       <div class="ugroups">
-        <div class="ug">
-          <div class="ug-h"><h3>Veranstaltungen und Medien</h3>
-            <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
-            <figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto – Events, Film und TV (lizenzfreies oder eigenes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – Events, Film und TV (lizenzfreies oder eigenes Bild)</span></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="con"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
+        <div class="ug" id="veranstaltungen">
+          <div class="ug-h"><h3><span class="ug-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 14c4-6 28-6 32 0"/><path d="M6 14v20M34 14v20M6 20h28"/><path class="hl" d="M13 20l-3 9M20 20v9M27 20l3 9"/><path d="M4 34h32"/></svg></span>Veranstaltungen und Medien</h3>
+            <!-- 3D-Bild aus den eigenen Dioramen (src/blender/einsatzgebiete.py, Modus ver) -->
+            <figure class="sf-media ug-img"><img src="/assets/media/eg-ver.jpg" alt="" width="960" height="600" loading="lazy" aria-hidden="true"></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="con"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
           <ul class="ulist">
             <li><strong>Events und Festivals</strong><span>Temporäre Netze, schnell aufgebaut und ab der ersten Minute voll belastet.</span></li>
             <li><strong>Filmsets</strong><span>Mobile Stromversorgung, auf die sich die ganze Produktion verlässt.</span></li>
@@ -78,10 +91,10 @@
             <li><strong>Messen</strong><span>Genaue Energieabrechnung pro Stand über geeichte Zähler statt Pauschalen.</span></li>
           </ul>
         </div>
-        <div class="ug">
-          <div class="ug-h"><h3>Industrie und Infrastruktur</h3>
-            <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
-            <figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto – Industrie und Infrastruktur (lizenzfreies oder eigenes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – Industrie und Infrastruktur (lizenzfreies oder eigenes Bild)</span></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="ind"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
+        <div class="ug" id="industrie">
+          <div class="ug-h"><h3><span class="ug-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34V19l8-5v5l8-5v5l8-5v20z"/><path d="M28 34V6h5v28"/><path d="M2 34h36"/><path class="hl" d="M10 26h3M17 26h3"/></svg></span>Industrie und Infrastruktur</h3>
+            <!-- 3D-Bild aus den eigenen Dioramen (src/blender/einsatzgebiete.py, Modus ind) -->
+            <figure class="sf-media ug-img"><img src="/assets/media/eg-ind.jpg" alt="" width="960" height="600" loading="lazy" aria-hidden="true"></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="ind"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
           <ul class="ulist">
             <li><strong>Industrie und Lebensmittelverarbeitung</strong><span>Wo Produktion und Kühlung von stabiler Versorgung abhängen.</span></li>
             <li><strong>Rechenzentren und kritische Infrastruktur</strong><span>Hohe Dauerlast rund um die Uhr. Frühe Warnungen zählen hier doppelt.</span></li>
@@ -90,10 +103,10 @@
             <li><strong>Öffentliche E-Mobility-Netze</strong><span>Ladepunkte gleichmäßig auslasten und Überlast früh erkennen.</span></li>
           </ul>
         </div>
-        <div class="ug">
-          <div class="ug-h"><h3>Anspruchsvolle Standorte</h3>
-            <!-- PLATZHALTER: Foto – nur eigenes oder lizenziertes Bildmaterial verwenden -->
-            <figure class="ph ph-photo" role="img" aria-label="Platzhalter: Foto – Baustelle, Offshore oder Außengelände (lizenzfreies oder eigenes Bild)"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M3 7h7l3-4h8l3 4h7v16H3z"/><circle cx="17" cy="14" r="5"/></svg><span class="ph-l">Platzhalter: Foto – Baustelle, Offshore oder Außengelände (lizenzfreies oder eigenes Bild)</span></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="rem"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
+        <div class="ug" id="standorte">
+          <div class="ug-h"><h3><span class="ug-ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 34V8M6 34h8"/><path d="M10 8h24l-24 7"/><path d="M30 8v8"/><path class="hl" d="M27 16h6v4h-6z"/><path d="M18 34l4-12h8l4 12"/><path d="M16 34h20"/></svg></span>Anspruchsvolle Standorte</h3>
+            <!-- 3D-Bild aus den eigenen Dioramen (src/blender/einsatzgebiete.py, Modus anf) -->
+            <figure class="sf-media ug-img"><img src="/assets/media/eg-anf.jpg" alt="" width="960" height="600" loading="lazy" aria-hidden="true"></figure><svg viewBox="0 0 240 64" aria-hidden="true" data-p="rem"></svg><p class="note">Typischer Lastverlauf über 24 Stunden (Beispiel)</p></div>
           <ul class="ulist">
             <li><strong>Großbaustellen</strong><span>Wechselnde Verbraucher und raue Bedingungen, immer im Blick.</span></li>
             <li><strong>Bohrinseln</strong><span>Abgelegene Standorte, an denen niemand mal eben nachsehen kann.</span></li>
