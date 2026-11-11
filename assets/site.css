@@ -696,3 +696,35 @@ html.nav-compact .top{display:flex}html.nav-compact .nav,html.nav-compact .top-c
 .fc .f-hit.s-warn{fill:var(--warn)} .fc .f-hit.s-ok{fill:var(--teal)}
 #fBtn{margin-top:14px}
 @media (max-width:700px){.c-side.zt-two{grid-template-columns:minmax(0,1fr)}.c-side.zt-two>section:first-child{border-right:0;border-bottom:1px solid var(--line)}.zt-tabs{gap:6px;flex-wrap:nowrap}.zt-tabs button{flex:1;min-width:0;padding:10px 10px}.zt-tabs button b{font-size:.9375rem}.zt-tabs button span{font-size:.75rem}.zt-steps li{grid-template-columns:5.6em 1fr;font-size:.875rem}.c-scroll svg.hist{min-width:0}}
+
+/* ---------- Leitstand: Hero, Monitor-Rahmen, Zeitachse, Zähler-Kacheln ---------- */
+.ls-hero-m{aspect-ratio:16/9}
+.ls-hero h1{font-size:clamp(2.75rem,5.2vw,4.75rem)}
+.ls-hero .states{flex-direction:column;gap:8px}
+.monitor{border:1px solid var(--line2);border-radius:22px;padding:14px clamp(12px,1.6vw,22px) clamp(14px,1.8vw,22px);background:linear-gradient(180deg,#0c1d33,#060f1d);box-shadow:0 50px 110px -50px rgba(62,224,210,.35),inset 0 1px 0 rgba(207,230,255,.06)}
+.mon-bar{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 12px;margin-bottom:6px;border-bottom:1px solid var(--line);font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.mon-live{display:inline-flex;align-items:center;gap:8px;text-transform:uppercase;color:var(--alarm);font-weight:600}
+.mon-live i{width:8px;height:8px;border-radius:50%;background:var(--alarm);box-shadow:0 0 0 0 rgba(255,77,94,.6);animation:livep 1.6s ease-out infinite}
+@keyframes livep{0%{box-shadow:0 0 0 0 rgba(255,77,94,.55)}100%{box-shadow:0 0 0 9px rgba(255,77,94,0)}}
+.monitor .zt-h{margin-top:16px}
+/* Reiter als Zeitachse */
+.monitor .zt-tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:4px 0 20px;padding-top:22px}
+.monitor .zt-tabs::before{content:"";position:absolute;left:8%;right:8%;top:8px;height:2px;background:linear-gradient(90deg,#b9a8ff,var(--teal) 50%,var(--volt))}
+.monitor .zt-tabs button{position:relative;min-width:0;text-align:center;justify-items:center;background:transparent;border:1px solid transparent;border-radius:12px;padding:10px 8px}
+.monitor .zt-tabs button::before{content:"";position:absolute;top:-19px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0a1a2e;border:2px solid var(--line2);transition:all .2s}
+.monitor .zt-tabs button:nth-child(1)::before{border-color:#b9a8ff}
+.monitor .zt-tabs button:nth-child(2)::before{border-color:var(--teal)}
+.monitor .zt-tabs button:nth-child(3)::before{border-color:var(--volt)}
+.monitor .zt-tabs button[aria-selected=true]{background:#0b2a36;border-color:var(--teal);box-shadow:0 0 0 3px rgba(62,224,210,.12)}
+.monitor .zt-tabs button[aria-selected=true]::before{background:var(--teal);box-shadow:0 0 0 5px rgba(62,224,210,.18)}
+.monitor .zt-tabs button:nth-child(1)[aria-selected=true]::before{background:#b9a8ff;box-shadow:0 0 0 5px rgba(185,168,255,.2)}
+.monitor .zt-tabs button:nth-child(3)[aria-selected=true]::before{background:var(--volt);box-shadow:0 0 0 5px rgba(77,147,255,.2)}
+/* Zähler als Kacheln */
+.monitor .chip{font-size:.9375rem;padding:.5em .9em;border-radius:10px;background:rgba(11,27,48,.7);color:var(--text)}
+.monitor .chip i{width:10px;height:10px;box-shadow:0 0 10px currentColor}
+/* gestörter Verteiler pulsiert */
+.map .node.s-alarm .frame{animation:npulse 1.8s ease-in-out infinite}
+.map .node.s-warn .frame{stroke:rgba(255,204,51,.7)}
+@keyframes npulse{0%,100%{stroke:var(--alarm);filter:none}50%{stroke:#ff8a95;filter:drop-shadow(0 0 6px rgba(255,77,94,.8))}}
+@media (prefers-reduced-motion:reduce){.mon-live i,.map .node.s-alarm .frame{animation:none}.map .node.s-alarm .frame{stroke:var(--alarm)}}
+@media (max-width:700px){.monitor{padding:10px 8px 12px;border-radius:16px}.monitor .zt-tabs::before{left:12%;right:12%}}

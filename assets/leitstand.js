@@ -51,6 +51,7 @@ const Leitstand=(function(){
       if(n.dot) n.dot.setAttribute('class','dot on-'+n.status+(n.status==='alarm'&&!RM?' blink':''));
       if(n.flow) n.flow.setAttribute('class','flow f-'+n.status);
       n.g.classList.toggle('sel',n.id===sel);
+      ['ok','warn','alarm'].forEach(k=>n.g.classList.toggle('s-'+k,n.status===k));
       n.g.setAttribute('aria-label',(n.type==='evt'?n.label+' EVT':n.label+', '+n.sub)+': '+STXT[n.status]);
       n.g.setAttribute('aria-pressed',n.id===sel?'true':'false');
     });
@@ -135,4 +136,13 @@ const Leitstand=(function(){
   return {onShow(){ detail(); reveal(sel); }};
 })();
 requestAnimationFrame(()=>Leitstand.onShow());
+/* ---------- Statusleiste: Uhrzeit; Hero-Clip lädt erst, wenn er ins Bild kommt ---------- */
+(function(){
+  const ck=$('#monClock'); if(ck){ const tick=()=>{ const d=new Date(); ck.textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }; tick(); setInterval(tick,1000); }
+  const vids=$$('video[data-src]'); if(!vids.length||RM) return;
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ const v=e.target;
+    if(e.isIntersecting){ if(!v.src) v.src=v.dataset.src; const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
+    else if(!v.paused) v.pause(); }); },{rootMargin:'120px 0px'});
+  vids.forEach(v=>io.observe(v));
+})();
 })();

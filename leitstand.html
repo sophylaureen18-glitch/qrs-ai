@@ -59,94 +59,101 @@
 
 <section class="view-sub" id="view-leitstand" aria-labelledby="h-ls">
   <div class="wrap">
-    <header class="page-head">
-      <h1 id="h-ls">Leitstand</h1>
-      <p class="lede big">Ihre individuelle Anlagentopographie wird ins QRSAI übernommen. Wählen Sie eine Ansicht und klicken Sie sich durch, so wie später in Ihrer eigenen Anlage.</p>
-      <div class="states">
-        <span><i style="background:var(--ok)"></i>Grün: alles in Ordnung</span>
-        <span><i style="background:var(--warn)"></i>Gelb: Vorwarnung, ein Wert hat seine Warnschwelle erreicht</span>
-        <span><i style="background:var(--alarm)"></i>Rot: Alarm, ein Wert liegt außerhalb des erlaubten Bereichs</span>
-      </div>
-      <p class="note">Simulation mit Beispieldaten. Läuft auf Großbildschirm, Desktop und mobilem Endgerät.</p>
+    <header class="sf-hero ls-hero">
+      <div class="sf-hero-t">
+        <h1 id="h-ls">Leitstand</h1>
+        <p class="lede big">Ihre individuelle Anlagentopographie wird ins QRSAI übernommen. Wählen Sie eine Ansicht und klicken Sie sich durch, so wie später in Ihrer eigenen Anlage.</p>
+        <div class="states">
+          <span><i style="background:var(--ok)"></i>Grün: alles in Ordnung</span>
+          <span><i style="background:var(--warn)"></i>Gelb: Vorwarnung, ein Wert hat seine Warnschwelle erreicht</span>
+          <span><i style="background:var(--alarm)"></i>Rot: Alarm, ein Wert liegt außerhalb des erlaubten Bereichs</span>
+        </div>
+        <p class="note">Simulation mit Beispieldaten. Läuft auf Großbildschirm, Desktop und mobilem Endgerät.</p>
+    </div>
+      <!-- 3D-Animation aus eigenen Blender-Modellen: dieselbe Anlage auf Großbildschirm, Laptop und Handy -->
+      <figure class="sf-media sf-hero-m ls-hero-m"><video muted loop playsinline preload="none" aria-hidden="true" poster="/assets/media/ls-geraete.jpg" data-src="/assets/media/ls-geraete.mp4"></video></figure>
     </header>
 
+    <div class="monitor">
+      <div class="mon-bar" aria-hidden="true"><span class="mon-live"><i></i>live</span><span class="mon-clock" id="monClock">--:--:--</span></div>
     <!-- Drei Reiter: Visuelle Darstellung von Vergangenheit, Gegenwart, Zukunft -->
-    <p class="zt-h" id="zt-h">Visuelle Darstellung von</p>
-    <div class="zt-tabs" role="tablist" aria-labelledby="zt-h">
-      <button type="button" role="tab" id="zt-t0" aria-controls="zt-p0" aria-selected="false" tabindex="-1"><b>Vergangenheit</b><span>aufgezeichnet</span></button>
-      <button type="button" role="tab" id="zt-t1" aria-controls="zt-p1" aria-selected="true"><b>Gegenwart</b><span>live</span></button>
-      <button type="button" role="tab" id="zt-t2" aria-controls="zt-p2" aria-selected="false" tabindex="-1"><b>Zukunft</b><span>vorhergesagt</span></button>
-    </div>
-
-    <div class="console zt-p" id="zt-p0" role="tabpanel" aria-labelledby="zt-t0" hidden>
-      <div class="c-bar">
-        <h2>Aufzeichnung der letzten 30 Tage</h2>
-        <p class="zt-hint">Klicken Sie auf ein Ereignis, um es zu rekonstruieren.</p>
+      <p class="zt-h" id="zt-h">Visuelle Darstellung von</p>
+      <div class="zt-tabs" role="tablist" aria-labelledby="zt-h">
+        <button type="button" role="tab" id="zt-t0" aria-controls="zt-p0" aria-selected="false" tabindex="-1"><b>Vergangenheit</b><span>aufgezeichnet</span></button>
+        <button type="button" role="tab" id="zt-t1" aria-controls="zt-p1" aria-selected="true"><b>Gegenwart</b><span>live</span></button>
+        <button type="button" role="tab" id="zt-t2" aria-controls="zt-p2" aria-selected="false" tabindex="-1"><b>Zukunft</b><span>vorhergesagt</span></button>
       </div>
-      <div class="c-map"><div class="c-scroll"><svg class="hist" id="hsvg" viewBox="0 0 1000 300" role="group" aria-label="Aufgezeichnete Last der Hauptverteilung über 30 Tage mit Ereignissen"></svg></div></div>
-      <div class="c-side zt-two">
-        <section aria-live="polite">
-          <div class="d-head"><span class="lampx" id="rLamp"></span><h3 id="rName">–</h3></div>
-          <p class="d-type" id="rWhen"></p>
-          <h3 class="cs-h zt-sp">Rekonstruktion</h3>
-          <ol class="zt-steps" id="rSteps"></ol>
-          <p class="zt-proof" id="rProof"></p>
-        </section>
-        <section>
-          <h3 class="cs-h">Ereignisse, aufgezeichnet</h3>
-          <ul class="alist" id="rList"></ul>
-        </section>
-      </div>
-    </div>
 
-    <div class="console zt-p" id="zt-p1" role="tabpanel" aria-labelledby="zt-t1">
-      <div class="c-bar">
-        <h2>Übersicht der Anlage</h2>
-        <div class="chips" id="chips"></div>
-        <div class="c-act">
-          <button class="btn small" type="button" id="simBtn">Störung simulieren</button>
-          <button class="btn small ghost" type="button" id="resetBtn">Zurücksetzen</button>
+      <div class="console zt-p" id="zt-p0" role="tabpanel" aria-labelledby="zt-t0" hidden>
+        <div class="c-bar">
+          <h2>Aufzeichnung der letzten 30 Tage</h2>
+          <p class="zt-hint">Klicken Sie auf ein Ereignis, um es zu rekonstruieren.</p>
+        </div>
+        <div class="c-map"><div class="c-scroll"><svg class="hist" id="hsvg" viewBox="0 0 1000 300" role="group" aria-label="Aufgezeichnete Last der Hauptverteilung über 30 Tage mit Ereignissen"></svg></div></div>
+        <div class="c-side zt-two">
+          <section aria-live="polite">
+            <div class="d-head"><span class="lampx" id="rLamp"></span><h3 id="rName">–</h3></div>
+            <p class="d-type" id="rWhen"></p>
+            <h3 class="cs-h zt-sp">Rekonstruktion</h3>
+            <ol class="zt-steps" id="rSteps"></ol>
+            <p class="zt-proof" id="rProof"></p>
+          </section>
+          <section>
+            <h3 class="cs-h">Ereignisse, aufgezeichnet</h3>
+            <ul class="alist" id="rList"></ul>
+          </section>
         </div>
       </div>
-      <div class="c-map">
-        <div class="c-scroll"><svg class="map" id="map" viewBox="0 0 1000 520" role="group" aria-label="Anlagenübersicht mit Statusampeln"></svg></div>
-        <p class="swipe">Zum Erkunden seitlich wischen.</p>
-      </div>
-      <div class="c-side">
-        <section aria-label="Ausgewählter Verteiler">
-          <div class="d-head"><span class="lampx" id="dLamp"></span><h3 id="dName">–</h3></div>
-          <p class="d-type" id="dType"></p>
-          <p class="d-state" id="dState"></p>
-          <div class="mx" id="dMx"></div>
-        </section>
-        <section>
-          <h3 class="cs-h">Frühwarnungen und Alarme</h3>
-          <ul class="alist" id="alist"></ul>
-        </section>
-        <section>
-          <h3 class="cs-h">Ereignisprotokoll</h3>
-          <ol class="log" id="log" role="log" aria-live="polite"></ol>
-        </section>
-      </div>
-    </div>
 
-    <div class="console zt-p" id="zt-p2" role="tabpanel" aria-labelledby="zt-t2" hidden>
-      <div class="c-bar">
-        <h2>Prognose und Wartung, 90 Tage</h2>
-        <p class="zt-hint">Klicken Sie auf ein Gerät, um die Vorhersage zu sehen.</p>
+      <div class="console zt-p" id="zt-p1" role="tabpanel" aria-labelledby="zt-t1">
+        <div class="c-bar">
+          <h2>Übersicht der Anlage</h2>
+          <div class="chips" id="chips"></div>
+          <div class="c-act">
+            <button class="btn small" type="button" id="simBtn">Störung simulieren</button>
+            <button class="btn small ghost" type="button" id="resetBtn">Zurücksetzen</button>
+          </div>
+        </div>
+        <div class="c-map">
+          <div class="c-scroll"><svg class="map" id="map" viewBox="0 0 1000 520" role="group" aria-label="Anlagenübersicht mit Statusampeln"></svg></div>
+          <p class="swipe">Zum Erkunden seitlich wischen.</p>
+        </div>
+        <div class="c-side">
+          <section aria-label="Ausgewählter Verteiler">
+            <div class="d-head"><span class="lampx" id="dLamp"></span><h3 id="dName">–</h3></div>
+            <p class="d-type" id="dType"></p>
+            <p class="d-state" id="dState"></p>
+            <div class="mx" id="dMx"></div>
+          </section>
+          <section>
+            <h3 class="cs-h">Frühwarnungen und Alarme</h3>
+            <ul class="alist" id="alist"></ul>
+          </section>
+          <section>
+            <h3 class="cs-h">Ereignisprotokoll</h3>
+            <ol class="log" id="log" role="log" aria-live="polite"></ol>
+          </section>
+        </div>
       </div>
-      <div class="c-side zt-two">
-        <section>
-          <h3 class="cs-h">Wartung, vorhergesagt</h3>
-          <ul class="zt-devs" id="fList"></ul>
-        </section>
-        <section aria-live="polite">
-          <div class="d-head"><span class="lampx" id="fLamp"></span><h3 id="fName">–</h3></div>
-          <p class="d-type" id="fWhy"></p>
-          <svg class="fc" id="fsvg" viewBox="0 0 520 220" role="img" aria-label="Verlauf und Vorhersage des Gerätezustands"></svg>
-          <p class="d-state" id="fRec"></p>
-          <button class="btn small" type="button" id="fBtn">Wartungstermin vormerken</button>
-        </section>
+
+      <div class="console zt-p" id="zt-p2" role="tabpanel" aria-labelledby="zt-t2" hidden>
+        <div class="c-bar">
+          <h2>Prognose und Wartung, 90 Tage</h2>
+          <p class="zt-hint">Klicken Sie auf ein Gerät, um die Vorhersage zu sehen.</p>
+        </div>
+        <div class="c-side zt-two">
+          <section>
+            <h3 class="cs-h">Wartung, vorhergesagt</h3>
+            <ul class="zt-devs" id="fList"></ul>
+          </section>
+          <section aria-live="polite">
+            <div class="d-head"><span class="lampx" id="fLamp"></span><h3 id="fName">–</h3></div>
+            <p class="d-type" id="fWhy"></p>
+            <svg class="fc" id="fsvg" viewBox="0 0 520 220" role="img" aria-label="Verlauf und Vorhersage des Gerätezustands"></svg>
+            <p class="d-state" id="fRec"></p>
+            <button class="btn small" type="button" id="fBtn">Wartungstermin vormerken</button>
+          </section>
+        </div>
       </div>
     </div>
 
