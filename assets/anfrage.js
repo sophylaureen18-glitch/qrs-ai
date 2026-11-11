@@ -95,3 +95,11 @@ $('#fAgain').addEventListener('click',()=>{
   done.hidden=true; form.hidden=false; inp('name').focus();
 });
 })();
+/* Kontakt-Hero: Kachel „Beratungsgespräch / Rückruf / Vor-Ort-Termin“ wählt im Formular gleich das passende Anliegen */
+(function(){
+  document.querySelectorAll('[data-anliegen]').forEach(function(a){
+    a.addEventListener('click',function(){
+      var r=document.querySelector('input[name="anliegen"][value="'+a.getAttribute('data-anliegen')+'"]'); if(r) r.checked=true;
+    });
+  });
+})();

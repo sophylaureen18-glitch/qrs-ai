@@ -59,23 +59,23 @@
 
 <section class="view-sub" id="view-kontakt" aria-labelledby="h-ko">
   <div class="wrap">
-    <header class="page-head">
-      <h1 id="h-ko">Kontakt</h1>
-      <p class="lede big">Wir zeigen Ihnen QRSAI gerne persönlich und beantworten Ihre Fragen.</p>
-    </header>
-
-    <p class="slogan" aria-label="Make your grid smart.">Make your grid <span style="white-space:nowrap">smart<span class="pt" aria-hidden="true"></span></span></p>
-
-    <div class="cta-grid">
-      <div>
+    <header class="sf-hero ko-hero">
+      <div class="sf-hero-t">
+        <p class="kick">Kontakt</p>
+        <h1 id="h-ko" class="slogan" aria-label="Make your grid smart.">Make your grid <span style="white-space:nowrap">smart<span class="pt" aria-hidden="true"></span></span></h1>
+        <p class="lede big">Wir zeigen Ihnen QRSAI gerne persönlich und beantworten Ihre Fragen.</p>
         <div class="prose">
           <p><strong>Klingt nach viel? Wir nehmen Ihnen die Komplexität ab, bis Sie und Ihr Team zufrieden sind.</strong></p>
           <!-- PLATZHALTER: Showroom (ob es einen gibt, wo, wessen) noch offen -->
           <p><span class="ph-t" data-ph="Platzhalter: Showroom noch offen">Gerne erklären wir Ihnen in unserem Showroom den technischen Aufbau und die Anwendung von QRSAI mit allen Leistungsdetails.</span></p>
         </div>
-        <a class="btn" href="#anfrage">Beratungstermin vereinbaren</a>
+        <ul class="ko-ways" aria-label="Worum geht es?">
+          <li><a href="#anfrage" data-anliegen="Beratungsgespräch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Beratungsgespräch</span></a></li>
+          <li><a href="#anfrage" data-anliegen="Rückruf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>Rückruf</span></a></li>
+          <li><a href="#anfrage" data-anliegen="Vor-Ort-Termin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Vor-Ort-Termin</span></a></li>
+        </ul>
       </div>
-      <div class="contact" id="kontakt-daten" tabindex="-1">
+      <div class="contact ko-card" id="kontakt-daten" tabindex="-1">
         <!-- PLATZHALTER: Ansprechpartner (Name, Funktion, Foto) -->
         <div class="ph person">
           <div class="ph face"><span>Platzhalter: Foto</span></div>
@@ -83,19 +83,20 @@
         </div>
         <dl>
           <!-- PLATZHALTER: Firmenname / Betreiber der Seite -->
-          <dt>Firma</dt><dd><span class="ph" data-cfg="company">Platzhalter: Firmenname</span></dd>
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 9h8v12M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg>Firma</dt><dd><span class="ph" data-cfg="company">Platzhalter: Firmenname</span></dd>
           <!-- PLATZHALTER: Showroom-Adresse -->
-          <dt>Showroom</dt><dd><span class="ph" data-cfg="showroom">Platzhalter: Straße, PLZ Ort</span></dd>
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Showroom</dt><dd><span class="ph" data-cfg="showroom">Platzhalter: Straße, PLZ Ort</span></dd>
           <!-- PLATZHALTER: Telefon -->
-          <dt>Telefon</dt><dd><span class="ph" data-cfg="phone">Platzhalter: Telefonnummer</span></dd>
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Telefon</dt><dd><span class="ph" data-cfg="phone">Platzhalter: Telefonnummer</span></dd>
           <!-- PLATZHALTER: E-Mail -->
-          <dt>E-Mail</dt><dd><span class="ph" data-cfg="email">Platzhalter: E-Mail-Adresse</span></dd>
+          <dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/></svg>E-Mail</dt><dd><span class="ph" data-cfg="email">Platzhalter: E-Mail-Adresse</span></dd>
         </dl>
+        <a class="btn" href="#anfrage">Beratungstermin vereinbaren</a>
       </div>
-    </div>
+    </header>
 
     <!-- ANFRAGE-FORMULAR: sendet an /api/anfrage (Vercel-Funktion). Freischalten: siehe README, Abschnitt "Anfrage-Formular freischalten". -->
-    <section class="anfrage" id="anfrage" aria-labelledby="af-h">
+    <section class="anfrage ko-form" id="anfrage" aria-labelledby="af-h">
       <div class="anfrage-intro">
         <h2 id="af-h">Ihre Anfrage</h2>
         <p class="lede">Erzählen Sie uns kurz von Ihrer Anlage. Wir melden uns persönlich bei Ihnen, unverbindlich und ohne Fachchinesisch.</p>
@@ -184,7 +185,7 @@
       <h2 id="pt-h">Partner</h2>
       <p class="lede">QRSAI ist ein Gemeinschaftsprojekt mit:</p>
       <!-- Partnernennung freigegeben (02.11.2026). Nur Namen, keine Logos. -->
-      <ul class="partners">
+      <ul class="partners ko-partners">
         <li>A. Eberle</li><li>Bender</li><li>INDU Electric Gerber</li><li>Siemens</li><li>Vibrations German Electronic Solutions</li>
       </ul>
     </section>
