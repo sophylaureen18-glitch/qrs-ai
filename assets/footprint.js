@@ -56,4 +56,12 @@ const {$,$$,el,txt,de,pad,hms,RM,rnd}=window.QRS;
   $$('#sig .seg button').forEach(b=>b.addEventListener('click',()=>{ $$('#sig .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); st=b.dataset.st; render(); }));
   render();
 })();
+/* ---------- Hero-Clip: lädt erst, wenn er ins Bild kommt; ohne Bewegungswunsch bleibt das Standbild ---------- */
+(function(){
+  const vids=$$('video[data-src]'); if(!vids.length||RM) return;
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ const v=e.target;
+    if(e.isIntersecting){ if(!v.src) v.src=v.dataset.src; const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
+    else if(!v.paused) v.pause(); }); },{rootMargin:'120px 0px'});
+  vids.forEach(v=>io.observe(v));
+})();
 })();
