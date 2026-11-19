@@ -118,6 +118,14 @@ body.reise-active .rs-panel.in{pointer-events:auto}
 .rs-x svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @keyframes rs-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .rs-card.rs-open .rs-claim{font-size:clamp(2rem,3.6vw,3rem)}
+/* Ansprechpartnerin (Station 07) */
+.rs-kontakt{display:grid;gap:2px;max-width:30rem;padding:10px 0 0 14px;border-left:2px solid rgba(62,224,210,.55);font-size:.875rem;line-height:1.4;color:#b6c8dc}
+.rs-kontakt .rs-k-h{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.rs-kontakt strong{font-family:var(--display);font-stretch:88%;font-weight:600;font-size:1.0625rem;color:var(--text)}
+.rs-kontakt .rs-k-l{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:2px}
+.rs-kontakt a{color:#dcebff;text-decoration:none;border-bottom:1px solid rgba(62,224,210,.4)}
+.rs-kontakt a:hover,.rs-kontakt a:focus-visible{color:var(--teal);border-color:var(--teal)}
+@media (max-height:820px) and (min-width:821px){.rs-card.rs-open .rs-kontakt .rs-k-f{display:none}}
 
 .rs-dot{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:var(--ok);margin-left:.06em;animation:beat 2.4s infinite}
 
@@ -148,6 +156,7 @@ body.reise-active .reise-rail{opacity:1;visibility:visible;transition:opacity .3
   .rs-sites{gap:5px}.rs-sites button{font-size:.8125rem;padding:5px 9px}
   .rs-info p{font-size:.875rem}
   .rs-card.rs-open .rs-claim,.rs-card.rs-open .rs-line{display:none}
+  .rs-kontakt{font-size:.8125rem;padding-top:6px}.rs-kontakt .rs-k-f{display:none}.rs-card.rs-open .rs-kontakt{display:none}
   .reise-rail{top:auto;bottom:10px;left:8px;right:8px;transform:none;flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
   .reise-rail ol{display:flex;padding:3px;gap:0}
   .reise-rail button{padding:6px 5px;font-size:.75rem}

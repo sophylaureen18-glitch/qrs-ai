@@ -1,6 +1,6 @@
-# QRSAI – Webseite (Entwurf)
+# Q.R.S AI – Webseite (Entwurf)
 
-Webseite für **QRSAI – Quick Recording System Artificial Intelligence** (Kundenwunsch 09.11.2026: Name überall „QRSAI“ ausschreiben) – „das erste Stromnetz, das sich selbst prüft“.
+Webseite für **Q.R.S AI – Quick Recording System Artificial Intelligence** (Kundenwunsch 19.11.2026: Name überall und im Logo „Q.R.S AI“; Originallogo mit „QRS“ liegt als `assets/logo/qrs-logo-original.png` bei) – „das erste Stromnetz, das sich selbst prüft“.
 
 ## Aufbau
 
@@ -12,7 +12,7 @@ Statische Seiten ohne Build-Schritt, jede mit eigener Adresse:
 | So funktioniert’s | `so-funktionierts.html` | `/so-funktionierts` |
 | Footprint-Technologie (Demo mit Beispieldaten) | `footprint.html` | `/footprint` |
 | Leitstand (Simulation mit Beispieldaten, drei Reiter: Vergangenheit, Gegenwart, Zukunft) | `leitstand.html` | `/leitstand` |
-| Leistungen (3D-Hero-Bild, vier Rollen als Karten, Ablauf „Was QRSAI misst“, Gutachten-Bericht, Service-Kacheln) | `leistungen.html` | `/leistungen` |
+| Leistungen (3D-Hero-Bild, vier Rollen als Karten, Ablauf „Was Q.R.S AI misst“, Gutachten-Bericht, Service-Kacheln) | `leistungen.html` | `/leistungen` |
 | Einsatzgebiete (3D-Hero, Sprungkacheln, drei Bereiche mit 3D-Dioramen) | `einsatzgebiete.html` | `/einsatzgebiete` |
 | Kontakt mit Anfrage-Formular | `kontakt.html` | `/kontakt` (Formular: `/kontakt#anfrage`) |
 | Impressum (Firmendaten noch Platzhalter) | `impressum.html` | `/impressum` |
@@ -51,7 +51,7 @@ Alle unbekannten Inhalte sind auf der Seite **gestrichelt als Platzhalter** mark
 
 - [ ] Betreiber der Seite: Firmendaten in `impressum.html`, `datenschutz.html` und im Footer eintragen (Seiten stehen, Angaben sind gestrichelte Platzhalter); Firmenname, Telefon und E-Mail zusätzlich im `CONFIG`-Block in `assets/site.js`
 - [ ] Verträge zur Auftragsverarbeitung (AVV) mit Vercel und Resend auf den Kunden abschließen; Impressum und Datenschutz vor dem Livegang fachlich prüfen lassen
-- [ ] Ansprechpartner (Name, Funktion, Foto) und Kontaktdaten (E-Mail, Telefon)
+- [x] Ansprechpartnerin für Anfragen (19.11.2026): Ursula Hotz, Vibrations German Electronic Solutions & Academy – auf /kontakt und in Station 7; das Formular öffnet bis zur Freischaltung eine fertige E-Mail an academy@vibrations-academy.com (Foto noch offen)
 - [ ] Showroom (ob es einen gibt, wo, wessen)
 - [ ] Referenzen – Namen und Details nur nach Freigabe der Kunden
 - [ ] Freigabe der Formulierung zu DGUV Vorschrift 3 / TRBS 1201

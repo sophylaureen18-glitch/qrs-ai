@@ -8,7 +8,7 @@ const Pulse=(function(){
   const COL={teal:'#3ee0d2',volt:'#4d93ff',ice:'#cfe6ff',warn:'#ffcc33',alarm:'#ff4d5e'};
   const LINES=[{c:COL.teal,o:0,main:true},{c:COL.volt,o:2*Math.PI/3},{c:COL.ice,o:4*Math.PI/3}];
   const EX=[
-    {dev:'Pumpe 3',msg:'Das Lager nutzt sich ab. Austausch in den nächsten Wochen einplanen.',lv:'warn'},
+    {dev:'Pumpe 3',msg:'Hochfrequente Oberschwingungen detektiert: Das Lager nutzt sich ab. Austausch in den nächsten Wochen einplanen.',lv:'warn'},
     {dev:'Server-Netzteil im IT-Raum',msg:'Ein Kondensator altert. Beim nächsten Wartungstermin tauschen.',lv:'warn'},
     {dev:'Ladesäule 2',msg:'Fehlerstrom erkannt. Ladepunkt vorsorglich gesperrt.',lv:'alarm'},
     {dev:'Kantine, Spülmaschine',msg:'Zieht deutlich mehr Strom als sonst. Heizstab prüfen lassen.',lv:'warn'},

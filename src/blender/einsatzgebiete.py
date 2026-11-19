@@ -1,4 +1,4 @@
-# QRSAI – Bilder der Seite „Einsatzgebiete“ aus den Dioramen von einsatzorte.py (Station 07).
+# Q.R.S AI – Bilder der Seite „Einsatzgebiete“ aus den Dioramen von einsatzorte.py (Station 07).
 # Modus: hero (Zentrale mit sechs Orten im Halbkreis), ver (Festival + TV), ind (Industrie + Rechenzentrum), anf (Baustelle + Bohrinsel)
 # Rendern: python3 einsatzgebiete.py <modus> <datei.png>   (Python-Modul bpy, Eevee)
 import bpy, math, sys, os

@@ -1,7 +1,7 @@
 /* ---------- Anfrage-Formular (Kontakt) ----------
    Sendet die Anfrage als JSON an /api/anfrage (Vercel-Funktion, siehe api/anfrage.js).
-   Solange auf Vercel keine Empfängeradresse hinterlegt ist, antwortet die Funktion mit 503
-   und das Formular zeigt einen Platzhalter-Hinweis (Eingaben bleiben erhalten). */
+   Solange auf Vercel keine Empfängeradresse hinterlegt ist, antwortet die Funktion mit 503;
+   das Formular öffnet dann eine fertige E-Mail an die Ansprechpartnerin (Vibrations Academy, Ursula Hotz). */
 (function(){
 'use strict';
 const {$,RM,CONFIG}=window.QRS;
@@ -42,16 +42,20 @@ function data(){
   const a=form.querySelector('input[name="anliegen"]:checked');
   return {name:val('name'),firma:val('firma'),email:val('email'),telefon:val('telefon'),anlage:$('#f-anlage').value,anliegen:a?a.value:'',nachricht:val('nachricht'),einwilligung:val('einwilligung'),website:$('#f-website').value};
 }
+// Empfängerin, solange auf Vercel keine Adresse hinterlegt ist: Vibrations Academy (Ursula Hotz)
+const TO=CONFIG.email||'academy@vibrations-academy.com';
 function mailto(d){
-  if(!CONFIG.email) return '';
+  if(!TO) return '';
   const body=['Name: '+d.name,'Firma: '+d.firma,'E-Mail: '+d.email,d.telefon?'Telefon: '+d.telefon:'',d.anlage?'Art der Anlage: '+d.anlage:'',d.anliegen?'Anliegen: '+d.anliegen:'','',d.nachricht].filter((l,i)=>l||i===6).join('\n').slice(0,1500);
-  return 'mailto:'+CONFIG.email+'?subject='+encodeURIComponent('Anfrage QRS: '+d.firma)+'&body='+encodeURIComponent(body);
+  return 'mailto:'+TO+'?subject='+encodeURIComponent('Anfrage Q.R.S AI: '+d.firma)+'&body='+encodeURIComponent(body);
 }
 function note(kind,d){
   const m=mailto(d);
   const alt=m?'<p>Sie können uns in der Zwischenzeit direkt schreiben: <a href="'+m+'">E-Mail öffnen</a></p>':'<p>Ihre Eingaben bleiben erhalten.</p>';
   if(kind==='not_configured'){
-    stat.innerHTML='<div class="ph f-note"><p><strong>Platzhalter:</strong> Das Formular wird freigeschaltet, sobald die Empfängeradresse feststeht.</p>'+alt+'</div>';
+    // kein Platzhalter mehr: die Anfrage geht als fertige E-Mail an die Ansprechpartnerin
+    stat.innerHTML='<div class="f-note ok"><p><strong>Fast geschafft.</strong> Ihre Anfrage ist fertig formuliert. Bitte senden Sie sie über Ihr E-Mail-Programm ab.</p><p>Ursula Hotz · academy@vibrations-academy.com</p><p><a class="btn small" href="'+m+'">E-Mail öffnen und senden</a></p></div>';
+    try{ window.location.href=m; }catch(e){}
   } else {
     stat.innerHTML='<div class="f-note err"><p>Ihre Anfrage konnte gerade nicht gesendet werden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es in ein paar Minuten noch einmal.</p>'+alt+'</div>';
   }

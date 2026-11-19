@@ -1,4 +1,4 @@
-/* QRSAI – Leitstand-Simulation: drei Reiter „Vergangenheit, Gegenwart, Zukunft“ (Beispieldaten).
+/* Q.R.S AI – Leitstand-Simulation: drei Reiter „Vergangenheit, Gegenwart, Zukunft“ (Beispieldaten).
    Gegenwart = die Live-Anlage aus leitstand.js. Vergangenheit: 30 Tage Aufzeichnung, ein Klick auf ein Ereignis rekonstruiert es.
    Zukunft: Prognose je Gerät mit Wartungsempfehlung, Termin lässt sich vormerken. */
 (function(){
@@ -22,10 +22,10 @@ tabs.forEach((t,i)=>{
 const N=240, H=Array.from({length:N},(_,i)=>.45+.18*Math.sin(i*.26)+.1*Math.sin(i*1.7+1)+(i>150&&i<156?.3:0)+(i>200&&i<203?-.22:0)+(i>94&&i<98?.16:0));
 const EV=[
   {i:152,lv:'alarm',name:'Alarm: FI ausgelöst',where:'UV 3 · Stromkreis 10',when:'vor 9 Tagen, 03:14:00',
-   steps:[['03:13:59,6','Spannungseinbruch auf 207 V an UV 3'],['03:13:59,9','Fehlerstrom steigt auf 31,4 mA'],['03:14:00,0','FI-Schutzschalter löst aus, nur Stromkreis 10 ist abgeschaltet'],['03:14:01','Meldung an den QRSAI-Administrator']],
+   steps:[['03:13:59,6','Spannungseinbruch auf 207 V an UV 3'],['03:13:59,9','Fehlerstrom steigt auf 31,4 mA'],['03:14:00,0','FI-Schutzschalter löst aus, nur Stromkreis 10 ist abgeschaltet'],['03:14:01','Meldung an den Q.R.S AI-Administrator']],
    proof:'Ursache: Isolationsfehler im Kühlaggregat. Alle Messwerte sind beweissicher protokolliert, etwa für Gutachter und Versicherer.'},
   {i:201,lv:'warn',name:'Vorwarnung: Überlast',where:'UV 1 · Stromkreis 4',when:'vor 3 Tagen, 14:52:10',
-   steps:[['14:40','Strom in Stromkreis 4 steigt langsam an'],['14:52','16,9 A, Warnschwelle 16 A überschritten'],['14:52','Vorwarnung an den QRSAI-Administrator'],['15:10','Last umverteilt, Wert wieder im grünen Bereich']],
+   steps:[['14:40','Strom in Stromkreis 4 steigt langsam an'],['14:52','16,9 A, Warnschwelle 16 A überschritten'],['14:52','Vorwarnung an den Q.R.S AI-Administrator'],['15:10','Last umverteilt, Wert wieder im grünen Bereich']],
    proof:'Kein Ausfall: Die Vorwarnung kam, bevor eine Sicherung auslöste.'},
   {i:96,lv:'warn',name:'Vorwarnung: Oberschwingungen',where:'NSHV',when:'vor 18 Tagen, 09:05:42',
    steps:[['09:00','Neue Maschine in Halle 2 geht in Betrieb'],['09:05','Oberschwingungen steigen deutlich an'],['09:05','Vorwarnung mit Hinweis auf die neue Maschine'],['danach','Filter nachgerüstet, Netzqualität wieder normal']],
@@ -71,7 +71,7 @@ const DV=[
   {name:'Pumpe 3',why:'Das Lager nutzt sich ab. Die Stromaufnahme steigt seit Wochen leicht an.',days:18,h:.34,k:1.25,lv:'warn',rec:'Empfehlung: Lager in den nächsten 2 Wochen tauschen, am besten beim nächsten geplanten Stillstand.'},
   {name:'Server-Netzteil',why:'Ein Kondensator altert, die Welligkeit der Spannung nimmt zu.',days:41,h:.52,k:.85,lv:'warn',rec:'Empfehlung: Netzteil beim nächsten Wartungstermin tauschen.'},
   {name:'Ladesäule 2',why:'Die Kontakte erwärmen sich bei hoher Last etwas stärker als sonst.',days:75,h:.68,k:.55,lv:'ok',rec:'Empfehlung: Kontakte bei der nächsten Routineprüfung reinigen.'},
-  {name:'Hallenbeleuchtung',why:'Die LED-Treiber arbeiten stabil.',days:240,h:.9,k:.2,lv:'ok',rec:'Kein Handlungsbedarf. QRSAI beobachtet weiter.'}
+  {name:'Hallenbeleuchtung',why:'Die LED-Treiber arbeiten stabil.',days:240,h:.9,k:.2,lv:'ok',rec:'Kein Handlungsbedarf. Q.R.S AI beobachtet weiter.'}
 ];
 let dvSel=0; const booked=new Set();
 const fl=$('#fList'), fsvg=$('#fsvg');

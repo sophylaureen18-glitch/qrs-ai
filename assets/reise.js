@@ -1,4 +1,4 @@
-/* QRSAI – Startseite als 3D-Erlebnis: ein einziges Erlebnis statt Seiten.
+/* Q.R.S AI – Startseite als 3D-Erlebnis: ein einziges Erlebnis statt Seiten.
    Die Seite selbst scrollt nicht. Startseite: drei 3D-Stromkabel (gleiche 3D-Szene wie die Reise).
    Erster Wisch: man wird in ein Kabelende gezogen und springt in Lichtgeschwindigkeit zur Einleitung.
    Danach: ein Wisch = ruhige Überleitung zur nächsten Station. Die Leiste rechts springt direkt.
@@ -10,39 +10,41 @@ const ST = [
   { id: 'unsichtbar', n: '01', long: true, title: 'Unsichtbar', line: 'All dies geschieht in der abstrakten, unsichtbaren elektrischen Energetik, in einer für uns verborgenen Dimension.', sub: [
     'Wir sehen nur das Endresultat der Kräfte, die zu kostenintensiven Produktionsausfällen und Zerstörung führen. Ein Gutachter, Analytiker oder EMV-Experte soll es diagnostizieren und Lösungen ausarbeiten. Bei jedem Installationsausbau und jeder Neuanschaffung von Produktionsanlagen.',
     'Nachhaltigkeit und Kosteneinsparung sehen anders aus.'] },
-  { id: 'quelle', n: '02', title: 'Die Quelle', line: 'Ab der Energiequelle hört QRSAI mit.', sub: 'Sensoren legen sich an die Leitungen und erfassen, was ins Netz fließt.' },
+  { id: 'quelle', n: '02', title: 'Die Quelle', line: 'Ab der Energiequelle hört Q.R.S AI mit.', sub: 'Sensoren legen sich an die Leitungen und erfassen, was ins Netz fließt.' },
   { id: 'nervensystem', n: '03', long: true, title: 'Zentralnervensystem', line: 'Die AI-Software ist das Gehirn, das wie bei uns Menschen nur wichtige Informationen ins Bewusstsein weitergibt.', sub: [
     'Im Unterbewusstsein werden bis zu <b class="rs-count">0</b> Messdaten erfasst und aufgezeichnet. Bei Bedarf lassen sie sich abrufen, zur Beweisführung oder zur Rekonstruktion von z. B. Schadensfällen, um eventuelle Korrelationen zu überprüfen.',
-    'QRSAI ist eine Nachbildung des Zentralnervensystems und neuronaler Vernetzung.'] },
-  { id: 'footprint', n: '04', title: 'Footprint', line: 'Jede Anlage, jede Maschine und jedes Gerät hat eigene elektrische Konsumeigenschaften. Diese werden von QRSAI als Fußabdruck gespeichert.', sub: 'Brechen Messdaten aus und wird der Fußabdruck überschritten, wird der QRSAI-Administrator darüber informiert.' },
+    'Q.R.S AI ist eine Nachbildung des Zentralnervensystems und neuronaler Vernetzung.'] },
+  { id: 'footprint', n: '04', title: 'Footprint', line: 'Jede Anlage, jede Maschine und jedes Gerät hat eigene elektrische Konsumeigenschaften. Diese werden von Q.R.S AI als Fußabdruck gespeichert.', sub: 'Brechen Messdaten aus und wird der Fußabdruck überschritten, wird der Q.R.S AI-Administrator darüber informiert.' },
   { id: 'erkennen', n: '05', long: true, rail: 'Betriebssicherheit', title: 'Betriebssicherheit und Stabilität', line: 'Lückenlose Sicherheitsdokumentation und vorbeugende Wartung.', sub: 'Protokollierte Beweisführung, gesetzlich anerkannt.', zeit: [
     ['Vergangenheit', 'Wichtiges Instrument für Gutachter, Sachverständige von Versicherern und Betriebsingenieure, um Gegenmaßnahmen einzuleiten oder den Verursacher zu verorten.'],
     ['Gegenwart', 'Die Footprint-Technologie stellt die Gegenwart dar und reagiert auf Messwerte außerhalb des Normbereichs mit Vorwarnungen und Alarmmeldungen.'],
     ['Zukunft', 'Die Footprint-Technologie optimiert Ihre betriebsüblichen Wartungsintervalle und schützt Sie vor Totalausfällen.']] },
-  { id: 'leitstand', n: '06', title: 'Der Leitstand', line: 'Ihre individuelle Anlagentopographie wird ins QRSAI übernommen.', sub: 'Läuft auf Großbildschirm, Desktop und mobilem Endgerät.', tabs: true },
-  { id: 'ueberall', n: '07', rail: 'The World of QRSAI', title: 'THE WORLD OF QRSAI', line: 'Klicken Sie auf einen Einsatzort.', sites: true, final: true }
+  { id: 'leitstand', n: '06', title: 'Der Leitstand', line: 'Ihre individuelle Anlagentopographie wird ins Q.R.S AI übernommen.', sub: 'Läuft auf Großbildschirm, Desktop und mobilem Endgerät.', tabs: true },
+  { id: 'ueberall', n: '07', rail: 'The World of Q.R.S AI', title: 'THE WORLD OF Q.R.S AI', line: 'Klicken Sie auf einen Einsatzort.', sites: true, final: true }
 ];
 const LAST = ST.length - 1;
 const VIEWS = [
   ['Vergangenheit', 'aufgezeichnet', 'Jeder Messwert ist aufgezeichnet. Spulen Sie zurück und sehen Sie, was vor einem Ausfall passiert ist.'],
   ['Gegenwart', 'live', 'Die ganze Anlage live als Ampel, von der Einspeisung bis zum Endverteiler.'],
-  ['Zukunft', 'vorhergesagt', 'QRSAI sagt voraus, welche Geräte bald Wartung brauchen, und schlägt einen Termin vor.']];
+  ['Zukunft', 'vorhergesagt', 'Q.R.S AI sagt voraus, welche Geräte bald Wartung brauchen, und schlägt einen Termin vor.']];
 const SITES = [
-  ['Baustellen', 'Wechselnde Verbraucher, raue Bedingungen und provisorische Verteiler. QRSAI erkennt Überlast und Fehlerströme, bevor Kran, Container oder Werkzeug ausfallen.'],
-  ['Rechenzentren', 'Hohe Dauerlast rund um die Uhr. QRSAI meldet früh, wenn Server-Netzteile, USV oder Kühlung auffällig werden, ganz ohne Abschaltung für Prüfungen.'],
-  ['Industrieanlagen', 'Produktion, Antriebe und Steuerungen hängen an einer stabilen Versorgung. QRSAI erkennt Verschleiß und Netzrückwirkungen, bevor die Linie stillsteht.'],
-  ['Sicherheit und Verteidigung', 'Volle Funktionsfähigkeit, auch unter schwierigen Bedingungen. QRSAI überwacht Stromerzeuger und Feldnetze lückenlos und dokumentiert jeden Vorfall.'],
-  ['Events & Festivals', 'Temporäre Netze, schnell aufgebaut und ab der ersten Minute voll belastet. QRSAI behält jede Bühne und jeden Verteiler im Blick.'],
-  ['Offshore', 'Abgelegene Standorte, an denen niemand mal eben nachsehen kann. QRSAI meldet Auffälligkeiten an Land, bevor jemand ausfliegen muss.'],
+  ['Baustellen', 'Wechselnde Verbraucher, raue Bedingungen und provisorische Verteiler. Q.R.S AI erkennt Überlast und Fehlerströme, bevor Kran, Container oder Werkzeug ausfallen. Auch Vandalismus und Diebstahl werden erkannt: Wird ein Kabel durchtrennt oder ein Gerät abgeklemmt, meldet Q.R.S AI das sofort.'],
+  ['Rechenzentren', 'Hohe Dauerlast rund um die Uhr. Q.R.S AI meldet früh, wenn Server-Netzteile, USV oder Kühlung auffällig werden, ganz ohne Abschaltung für Prüfungen.'],
+  ['Industrieanlagen', 'Produktion, Antriebe und Steuerungen hängen an einer stabilen Versorgung. Q.R.S AI erkennt Verschleiß und Netzrückwirkungen, bevor die Linie stillsteht.'],
+  ['Sicherheit und Verteidigung', 'Schutz gegen hybride Kriegsführung und Erhalt der Einsatzfähigkeit, auch unter schwierigen Bedingungen. Q.R.S AI überwacht Stromerzeuger und Feldnetze lückenlos, meldet Sabotage und Manipulation sofort an das Combat Center und dokumentiert jeden Vorfall.'],
+  ['Events & Festivals', 'Temporäre Netze, schnell aufgebaut und ab der ersten Minute voll belastet. Q.R.S AI behält jede Bühne und jeden Verteiler im Blick.'],
+  ['Offshore', 'Eines der größten und komplexesten Systeme: Q.R.S AI stellt einen nie dagewesenen Überblick her. An abgelegenen Standorten, an denen niemand mal eben nachsehen kann, meldet Q.R.S AI Auffälligkeiten an Land, bevor jemand ausfliegen muss.'],
   ['Messen', 'Genaue Energieabrechnung pro Stand statt Pauschalen und Sicherheit für alle Aussteller, vom Aufbau bis zum Abbau.'],
-  ['Maritime Systeme', 'Ein Kreuzfahrtschiff ist ein schwimmendes Kraftwerk mit Hotelbetrieb. QRSAI überwacht Bordnetz, Antriebe und Landstrom im Hafen.'],
-  ['Film- und TV-Studios', 'Studios im 24/7-Betrieb, die sich für Prüfungen nicht abschalten lassen. QRSAI schützt Licht, Kameras und Sendetechnik, auch während der Live-Sendung.']];
+  ['Maritime Systeme', 'Kreuzfahrtschiff, Containerschiff oder Flugzeugträger: Jedes Schiff ist ein schwimmendes Kraftwerk. Q.R.S AI überwacht Bordnetz, Antriebe und Landstrom im Hafen.'],
+  ['Film- und TV-Studios', 'Studios im 24/7-Betrieb, die sich für Prüfungen nicht abschalten lassen. Q.R.S AI schützt Licht, Kameras und Sendetechnik, auch während der Live-Sendung.']];
+// Ansprechpartnerin für Anfragen (Station 07, gleiche Angaben wie auf /kontakt)
+const KONTAKT = `<div class="rs-kontakt"><span class="rs-k-h">Ihre Ansprechpartnerin</span><strong>Ursula Hotz</strong><span class="rs-k-f">Vibrations German Electronic Solutions &amp; Academy</span><span class="rs-k-l"><a href="tel:+498990900614">+49 89 90 90 06 14</a><a href="mailto:academy@vibrations-academy.com">academy@vibrations-academy.com</a></span></div>`;
 const MOODS = ['#050d1a', '#070a1f', '#041519', '#0a0822', '#050f20', '#120c16', '#03130f', '#0b0820'];
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const sec = $('#reise'), stage = $('.reise-stage'), canvas = $('#reise-cv'), hero = $('#view-start');
 const EX = [
-  { dev: 'Pumpe 3', msg: 'Das Lager nutzt sich ab. Austausch in den nächsten Wochen einplanen.', lv: 'warn' },
+  { dev: 'Pumpe 3', msg: 'Hochfrequente Oberschwingungen detektiert: Das Lager nutzt sich ab. Austausch in den nächsten Wochen einplanen.', lv: 'warn' },
   { dev: 'Server-Netzteil im IT-Raum', msg: 'Ein Kondensator altert. Beim nächsten Wartungstermin tauschen.', lv: 'warn' },
   { dev: 'Kantine, Spülmaschine', msg: 'Zieht deutlich mehr Strom als sonst. Heizstab prüfen lassen.', lv: 'warn' },
   { dev: 'Hallenbeleuchtung', msg: 'Ein LED-Treiber setzt kurz aus. Treiber tauschen, die Leuchten sind in Ordnung.', lv: 'warn' }
@@ -87,7 +89,7 @@ function init() {
       ${s.zeit ? `<ol class="rs-zeit">${s.zeit.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ol>` : ''}
       ${s.tabs ? `<div class="rs-view"><p class="rs-view-h">Visuelle Darstellung von</p><div class="rs-tabs" role="tablist" aria-label="Visuelle Darstellung von">${VIEWS.map(([h, k], j) => `<button type="button" role="tab" id="rs-tab-${j}" aria-controls="rs-tabp" aria-selected="${j === view}" tabindex="${j === view ? 0 : -1}" data-v="${j}"><b>${h}</b><span>${k}</span></button>`).join('')}</div><p class="rs-tabp" id="rs-tabp" role="tabpanel" aria-labelledby="rs-tab-${view}">${VIEWS[view][2]}</p><a class="btn ghost small" href="/leitstand">Simulation zum Durchklicken</a></div>` : ''}
       ${s.sites ? `<div class="rs-sites" role="group" aria-label="Einsatzorte">${SITES.map(([n], j) => `<button type="button" data-site="${j}" aria-pressed="false">${n}</button>`).join('')}</div><div class="rs-info" hidden><div><strong></strong><p></p></div><button type="button" class="rs-x" aria-label="Schließen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>` : ''}
-      ${s.final ? `<p class="rs-claim">Make your grid smart<i class="rs-dot" aria-hidden="true"></i></p><div class="cta-row"><a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a><a class="btn ghost" href="/leitstand">Leitstand ansehen</a></div>` : ''}
+      ${s.final ? `<p class="rs-claim">Make your grid smart<i class="rs-dot" aria-hidden="true"></i></p><div class="cta-row"><a class="btn" href="/kontakt#anfrage">Beratungstermin vereinbaren</a><a class="btn ghost" href="/leitstand">Leitstand ansehen</a></div>${KONTAKT}` : ''}
     </div>`;
   }
   let shown = null;

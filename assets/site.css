@@ -855,3 +855,13 @@ html.nav-compact .top{display:flex}html.nav-compact .nav,html.nav-compact .top-c
 .ko-partners li{padding:.55em 1em;border:1px solid var(--line2);border-radius:12px;background:rgba(11,27,48,.45);font-size:clamp(1.125rem,1.8vw,1.5rem)}
 @media (max-width:980px){.ko-card{margin-top:0}}
 @media (max-width:520px){.ko-ways{grid-template-columns:1fr}.ko-ways a{grid-auto-flow:column;justify-content:start;align-items:center}.ko-card dl{grid-template-columns:1fr}.ko-card dd{border-top:0;padding-top:0}.ko-card dt{padding-bottom:4px}}
+/* Kontakt: Ansprechpartnerin Vibrations Academy (19.11.2026) */
+.ko-who{margin:0 0 -8px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.ko-face{border-radius:50%;border:1px solid rgba(62,224,210,.55);background:radial-gradient(circle at 30% 25%,rgba(62,224,210,.28),rgba(13,32,58,.9) 70%)}
+.ko-face span{font-family:var(--display);font-size:1.75rem;font-weight:600;letter-spacing:.04em;color:var(--text)}
+.ko-role{font-size:.875rem;color:var(--dim)}
+.ko-card dd a{color:var(--text);text-decoration:none;border-bottom:1px solid rgba(62,224,210,.45)}
+.ko-card dd a:hover,.ko-card dd a:focus-visible{color:var(--teal);border-color:var(--teal)}
+.ko-to{margin:0;padding:10px 14px;border-left:2px solid var(--teal);background:rgba(62,224,210,.06);border-radius:0 8px 8px 0;font-size:.9375rem;line-height:1.5}
+.f-note.ok{border:1px solid rgba(62,224,210,.5);border-left-width:3px;background:rgba(62,224,210,.07);color:var(--text)}
+.f-note a.btn{color:#03211f;justify-self:start}

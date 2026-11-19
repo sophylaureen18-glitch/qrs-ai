@@ -1,6 +1,6 @@
-# QRSAI – Station 07 „The World of QRSAI“: neun Einsatzorte als kleine Dioramen auf Sechseck-Sockeln (Blender-Modell).
+# Q.R.S AI – Station 07 „The World of Q.R.S AI“: neun Einsatzorte als kleine Dioramen auf Sechseck-Sockeln (Blender-Modell).
 # Festivalbühne, Fernsehstudio, Rechenzentrum, Baustelle mit Turmdrehkran, Bohrinsel, Messestand, Industrieanlage,
-# Feldlager (Militär), Kreuzfahrtschiff am Kai (Schifffahrt) – dazu die Zentrale in der Mitte.
+# Feldlager (Militär), Maritime Systeme (Kreuzfahrtschiff, Containerschiff, Flugzeugträger) – dazu die Zentrale in der Mitte.
 # Jeder Ort ist um seinen eigenen Ursprung gebaut (Vorderseite = +Z, zeigt zur Mitte des Rings).
 # Bewegliche Teile und Lichtpunkte sind eigene Knoten (Kran, Kamerawagen, Strahler, Blinklichter, Bildschirme);
 # die Webseite hängt dort Lichtkegel, Flamme und Bildschirminhalte an und bewegt sie.
@@ -55,6 +55,9 @@ mat("E_Deck", 0x8a6a4a, .7, 0)
 mat("E_Tank", 0x7f8ca2, .4, .7)
 mat("E_Pool", 0x1f8fb0, .2, 0, 0x2fb8d8, .6)
 mat("E_Messewand", 0x9eabbf, .6, .1)
+mat("E_Grau", 0x56606e, .6, .35)
+mat("E_DeckGrau", 0x414955, .85, .1)
+mat("E_Jet", 0xa9b3c2, .45, .4)
 # Leuchten
 mat("E_QRS", 0x0b3b38, .3, .1, 0x3ee0d2, 2.4)          # QRS-Modul: pulsiert auf der Webseite im Herzschlag
 mat("E_LED_A", 0x0b2a3a, .3, .1, 0x5fe8ff, 2.0)
@@ -844,7 +847,8 @@ def militaer():
     c.finish()
 
 # =====================================================================
-# 9  Schifffahrt & Kreuzfahrt – Kreuzfahrtschiff am Kai mit Landstrom
+# 9  Maritime Systeme – drei Schiffe: Kreuzfahrtschiff (hinten), Containerschiff (Mitte), Flugzeugträger (vorne),
+#    dazu ein kleiner Anleger mit QRS-Verteiler und Landstrom
 # =====================================================================
 def hull(b, x0, x1, zc, ya, yb, wf, n=28, taper=1.0):
     """Schiffsrumpf entlang X: Querschnitte mit halber Breite wf(u); unten etwas schmaler (taper)."""
@@ -857,74 +861,129 @@ def hull(b, x0, x1, zc, ya, yb, wf, n=28, taper=1.0):
         for j in range(4): b.bm.faces.new([A_[j], Bn[j], Bn[(j + 1) % 4], A_[(j + 1) % 4]])
     b.bm.faces.new(rows[0]); b.bm.faces.new(list(reversed(rows[-1])))
 
+def bow(HW, k=.7):
+    """Halbe Rumpfbreite: hinten gerade, vorne spitz zulaufend (ab Anteil k)."""
+    return lambda u: HW if u < k else HW * math.sqrt(max(0, 1 - ((u - k) / (1 - k)) ** 2))
+
+def kreuzfahrt(K, ZC):
+    """Kreuzfahrtschiff: weiße Decks mit Balkonen, Pool, Rutsche, Schornstein, Rettungsboote."""
+    X0, X1, HW = -1.6, 1.65, .34; wf = bow(HW, .66)
+    D = GY + .38
+    K.single("KF_Rumpf", "E_Rumpf", lambda b: hull(b, X0, X1, ZC, GY - .02, GY + .2, wf, 36, .82))
+    K.single("KF_RumpfOben", "E_Weiss", lambda b: hull(b, X0, X1, ZC, GY + .2, D, wf, 36, 1.0))
+    for s in (-1, 1):
+        K.bt("LED_A", "E_LED_A").box(((X0 + X1) / 2 - .15, GY + .205, ZC + s * (HW + .004)), (2.8, .01, .006))
+        for i in range(18): K.bt("Fenster", "E_Fenster").box((X0 + .16 + i * .13, GY + .3, ZC + s * (HW + .003)), (.045, .035, .006))
+    K.bt("Deck", "E_Deck").box(((X0 + X1) / 2 + .05, D + .005, ZC), (X1 - X0 - .7, .01, HW * 1.9))
+    h = .15
+    for k in range(5):   # Decks mit Fensterbändern und Balkonreihen
+        a, e = X0 + .12 + .08 * k, 1.1 - .2 * k
+        y = D + .01 + k * h; wz = HW - .025 - .012 * k
+        K.bt("Aufbau", "E_Weiss", .003).box(((a + e) / 2, y + h / 2, ZC), (e - a, h, wz * 2))
+        for s in (-1, 1):
+            K.bt("Fenster", "E_Fenster").box(((a + e) / 2, y + h * .58, ZC + s * (wz + .003)), (e - a - .08, h * .2, .006))
+            K.bt("Balkon", "E_Schwarz").box(((a + e) / 2, y + h * .22, ZC + s * (wz + .008)), (e - a - .05, .014, .016))
+        K.bt("Fenster", "E_Fenster").box((e + .002, y + h * .58, ZC), (.006, h * .2, wz * 1.7))
+    TOP = D + .01 + 5 * h
+    K.bt("Aufbau", "E_Weiss", .003).box((.42, TOP - .07, ZC), (.26, .15, HW * 2 + .12))   # Brücke mit Nocken
+    K.bt("Bruecke", "E_Schwarz").box((.555, TOP - .06, ZC), (.006, .06, HW * 2 + .1))
+    K.bt("Deck", "E_Deck").box((-.55, TOP + .005, ZC), (1.5, .01, HW * 1.7))
+    K.bt("Pool", "E_Pool").box((-.18, TOP + .018, ZC), (.38, .016, .24))
+    K.bt("Gelb", "E_Gelb", 0, True).tube([(-.85, TOP + .34, ZC - .16), (-.72, TOP + .3, ZC + .18), (-.52, TOP + .22, ZC - .15), (-.36, TOP + .12, ZC + .14), (-.28, TOP + .04, ZC + .04)], .024, 10)
+    K.bt("Stahl", "E_Stahl").beam((-.85, TOP, ZC - .16), (-.85, TOP + .34, ZC - .16), .016)
+    for i in range(5): K.bt("Hell", "E_Hell").box((-1.25 + i * .13, TOP + .025, ZC + .2), (.055, .016, .13))
+    K.bt("Aufbau", "E_Weiss", .015).box((-1.05, TOP + .25, ZC), (.38, .46, .26), rz=.12)   # Schornstein
+    K.bt("Ziegel", "E_Ziegel").box((-1.08, TOP + .39, ZC), (.38, .08, .265), rz=.12)
+    K.bt("Schwarz", "E_Schwarz").box((-1.11, TOP + .5, ZC), (.35, .03, .23), rz=.12)
+    K.bt("Stahl", "E_Stahl").beam((.3, TOP, ZC), (.3, TOP + .42, ZC), .02)               # Mast mit Radar
+    K.bt("Stahl", "E_Stahl").box((.3, TOP + .3, ZC), (.035, .016, .24))
+    marker(K, "Ship_Blink", .3, TOP + .44, ZC)
+    for s in (-1, 1):   # Rettungsboote
+        for i in range(5):
+            x = -1.35 + i * .38
+            K.bt("Boot", "E_Orange", .008, True).cyl((x, D + .12, ZC + s * (HW + .055)), .042, .042, .24, 12, 'x')
+            K.bt("Hell", "E_Hell").box((x, D + .155, ZC + s * (HW + .055)), (.2, .016, .08))
+
+def containerschiff(K, ZC):
+    """Containerschiff: dunkler Rumpf mit rotem Unterwasserschiff, Brückenhaus achtern, bunte Containerstapel."""
+    X0, X1, HW = -2.05, 2.15, .36; wf = bow(HW, .74)
+    K.single("CS_Unterwasser", "E_Ziegel", lambda b: hull(b, X0 + .02, X1 - .02, ZC, GY - .02, GY + .06, wf, 36, .8))
+    K.single("CS_Rumpf", "E_Rumpf", lambda b: hull(b, X0, X1, ZC, GY + .06, GY + .3, wf, 36, 1.0))
+    D = GY + .3
+    K.bt("Hell", "E_Hell").box(((X0 + X1) / 2, D - .025, ZC + HW + .004), (3.9, .012, .006))   # Wasserpass-Streifen
+    # Brückenhaus achtern (weiß, mit Fensterband) und Schornstein
+    BX = X0 + .38
+    K.bt("Aufbau", "E_Weiss", .003).box((BX, D + .28, ZC), (.32, .56, HW * 1.7))
+    K.bt("Aufbau", "E_Weiss", .003).box((BX + .02, D + .6, ZC), (.26, .08, HW * 2 + .1))
+    K.bt("Bruecke", "E_Schwarz").box((BX + .152, D + .6, ZC), (.006, .045, HW * 2 + .08))
+    for k in range(4):
+        for s in (-1, 1): K.bt("Fenster", "E_Fenster").box((BX, D + .1 + k * .12, ZC + s * (HW * .85 + .003)), (.24, .025, .006))
+    K.bt("Schwarz", "E_Schwarz", .01).box((BX - .22, D + .38, ZC), (.12, .3, .16))
+    K.bt("Ziegel", "E_Ziegel").box((BX - .22, D + .49, ZC), (.125, .05, .165))
+    K.bt("Stahl", "E_Stahl").beam((BX + .02, D + .64, ZC), (BX + .02, D + .82, ZC), .016)
+    # Containerstapel: Buchten entlang des Decks, je 3 Reihen quer, 2–3 Lagen hoch
+    cols = ["E_Container", "E_Orange", "E_Ziegel", "E_Gruen", "E_Hell", "E_Gelb", "E_Container", "E_Weiss"]
+    cw, ch, cl = .2, .1, .3
+    x = BX + .3; bay = 0
+    while x + cl < X1 - .42:
+        tiers = 2 if bay % 4 != 3 else 1
+        for r in range(3):
+            for t in range(tiers):
+                m = cols[(bay * 5 + r * 3 + t * 7) % len(cols)]
+                K.bt("C" + m, m, .003).box((x + cl / 2, D + ch / 2 + t * ch + .004, ZC + (r - 1) * cw), (cl - .015, ch - .008, cw - .012))
+        x += cl + .03; bay += 1
+    # Back mit Bugspriet-Mast
+    K.bt("Stahl", "E_Stahl").beam((X1 - .3, D, ZC), (X1 - .3, D + .3, ZC), .018)
+
+def traeger(K, ZC):
+    """Flugzeugträger: graues Flugdeck mit Winkeldeck und Markierungen, Insel an Steuerbord, Jets."""
+    X0, X1, HW = -1.85, 1.95, .3; wf = bow(HW, .7)
+    K.single("FT_Rumpf", "E_Grau", lambda b: hull(b, X0, X1, ZC, GY - .02, GY + .22, wf, 36, .78))
+    D = GY + .22
+    # Flugdeck: breiter als der Rumpf, vorne spitz; Winkeldeck ragt nach Backbord (-Z) über
+    def deck_w(u): return .38 if u < .78 else .38 * math.sqrt(max(0, 1 - ((u - .78) / .22) ** 2)) + .02
+    K.single("FT_Flugdeck", "E_DeckGrau", lambda b: hull(b, X0 - .05, X1 + .05, ZC, D, D + .035, deck_w, 36, 1.0))
+    K.bt("DeckGrau", "E_DeckGrau").box((-.55, D + .0175, ZC - .38), (1.4, .035, .14), ry=.16)   # Winkeldeck-Ausleger
+    y = D + .037
+    # Markierungen: Mittellinie Winkeldeck, Katapultbahnen, Randlinien
+    K.bt("Markierung", "E_Hell").box((-.4, y, ZC - .14), (2.1, .003, .016), ry=.16)
+    for dz in (-.1, .06): K.bt("Markierung", "E_Hell").box((1.25, y, ZC + dz), (1.1, .003, .01))
+    for s in (-1, 1): K.bt("Markierung", "E_Gelb").box((.0, y, ZC + s * .33), (3.2, .003, .008))
+    for i in range(6): K.bt("Markierung", "E_Hell").box((-1.6 + i * .09, y, ZC - .26), (.05, .003, .012), ry=.16)
+    # Insel (Steuerbord = +Z, zur Mitte des Rings)
+    IX = .45
+    K.bt("Grau", "E_Grau", .004).box((IX, D + .2, ZC + .27), (.42, .34, .13))
+    K.bt("Grau", "E_Grau", .004).box((IX + .04, D + .44, ZC + .27), (.3, .14, .12))
+    K.bt("Bruecke", "E_Schwarz").box((IX + .04, D + .46, ZC + .332), (.28, .035, .006))
+    for k in range(2): K.bt("Fenster", "E_Fenster").box((IX - .02, D + .14 + k * .12, ZC + .337), (.34, .02, .006))
+    K.bt("Stahl", "E_Stahl").beam((IX + .07, D + .51, ZC + .27), (IX + .07, D + .8, ZC + .27), .02)
+    K.bt("Stahl", "E_Stahl").box((IX + .07, D + .66, ZC + .27), (.03, .016, .2))
+    K.bt("Schirm", "E_Schirm").box((IX - .12, D + .56, ZC + .27), (.014, .12, .12))
+    # Jets: Rumpf, Flügel, Leitwerk
+    for i, (jx, jz, a) in enumerate(((-1.2, .14, 0), (-.9, .16, 0), (-.6, .15, 0), (1.05, -.05, 0), (.8, .2, .4), (-1.45, -.22, .16))):
+        J = K.bt("Jet", "E_Jet", .002)
+        ca, sa = math.cos(a), math.sin(a)
+        def P(dx, dz): return (jx + dx * ca + dz * sa, jz - dx * sa + dz * ca)
+        px, pz = P(0, 0); J.box((px, y + .02, ZC + pz), (.2, .028, .034), ry=a)
+        px, pz = P(-.015, 0); J.box((px, y + .02, ZC + pz), (.07, .008, .17), ry=a)
+        px, pz = P(-.085, 0); J.box((px, y + .02, ZC + pz), (.035, .006, .08), ry=a)
+        px, pz = P(-.09, 0); J.box((px, y + .05, ZC + pz), (.03, .04, .006), ry=a)
+
 def schiff():
     K = Kit(coll, "Ort_Schiff", "Ship_"); sockel(K, "E_Wasser")
-    X0, X1, ZC, HW = -2.0, 2.28, -.6, .44
-    def wf(u): return HW if u < .66 else HW * math.sqrt(max(0, 1 - ((u - .66) / .34) ** 2))
-    D = GY + .56
-    K.single("Rumpf", "E_Rumpf", lambda b: hull(b, X0, X1, ZC, GY - .02, GY + .26, wf, 40, .82))
-    K.single("RumpfOben", "E_Weiss", lambda b: hull(b, X0, X1, ZC, GY + .26, D, lambda u: wf(u) * 1.0, 40, 1.0))
-    K.bt("LED_A", "E_LED_A").box(((X0 + X1) / 2 - .2, GY + .265, ZC + HW + .004), (3.4, .012, .006))
-    K.bt("LED_A", "E_LED_A").box(((X0 + X1) / 2 - .2, GY + .265, ZC - HW - .004), (3.4, .012, .006))
-    for s in (-1, 1):   # Bullaugen im Rumpf
-        for i in range(22): K.bt("Fenster", "E_Fenster").box((X0 + .2 + i * .14, GY + .42, ZC + s * (HW + .003)), (.05, .04, .006))
-    K.bt("Deck", "E_Deck").box(((X0 + X1) / 2 + .1, D + .005, ZC), (X1 - X0 - .9, .01, HW * 1.9))
-    # Aufbauten: Decks mit Balkonreihen (Fensterbänder leuchten)
-    for k in range(5):
-        a, e, h = X0 + .15 + .1 * k, 1.35 - .26 * k, .2
-        y = D + .01 + k * h; wz = HW - .03 - .015 * k
-        K.bt("Aufbau", "E_Weiss", .004).box(((a + e) / 2, y + h / 2, ZC), (e - a, h, wz * 2))
-        for s in (-1, 1):
-            K.bt("Fenster", "E_Fenster").box(((a + e) / 2, y + h * .58, ZC + s * (wz + .003)), (e - a - .1, h * .2, .006))
-            K.bt("Balkon", "E_Schwarz").box(((a + e) / 2, y + h * .22, ZC + s * (wz + .01)), (e - a - .06, .018, .02))
-            for i in range(int((e - a) / .16)): K.bt("Balkon", "E_Schwarz").box((a + .1 + i * .16, y + h * .55, ZC + s * (wz + .008)), (.012, h * .5, .012))
-        K.bt("Aufbau", "E_Weiss").box((e - .02, y + h / 2, ZC), (.04, h, wz * 2))
-        K.bt("Fenster", "E_Fenster").box((e + .002, y + h * .58, ZC), (.006, h * .2, wz * 1.7))
-    TOP = D + .01 + 5 * .2
-    # Brücke mit Nocken
-    K.bt("Aufbau", "E_Weiss", .004).box((.55, TOP - .1, ZC), (.32, .2, HW * 2 + .16))
-    K.bt("Bruecke", "E_Schwarz").box((.715, TOP - .08, ZC), (.006, .08, HW * 2 + .14))
-    # Sonnendeck mit Pool und Rutsche
-    K.bt("Deck", "E_Deck").box((-.65, TOP + .005, ZC), (1.9, .01, HW * 1.7))
-    K.bt("Pool", "E_Pool").box((-.2, TOP + .02, ZC), (.5, .02, .3))
-    K.bt("Gelb", "E_Gelb", 0, True).tube([(-1.0, TOP + .45, ZC - .2), (-.85, TOP + .4, ZC + .25), (-.6, TOP + .3, ZC - .2), (-.4, TOP + .18, ZC + .2), (-.3, TOP + .05, ZC + .05)], .03, 10)
-    K.bt("Stahl", "E_Stahl").beam((-1.0, TOP, ZC - .2), (-1.0, TOP + .45, ZC - .2), .02)
-    for i in range(6):   # Liegen
-        K.bt("Hell", "E_Hell").box((-1.45 + i * .16, TOP + .03, ZC + .26), (.07, .02, .16))
-    # Schornstein
-    K.bt("Aufbau", "E_Weiss", .02).box((-1.25, TOP + .32, ZC), (.5, .6, .34), rz=.12)
-    K.bt("Ziegel", "E_Ziegel").box((-1.28, TOP + .5, ZC), (.5, .1, .345), rz=.12)
-    K.bt("Schwarz", "E_Schwarz").box((-1.32, TOP + .64, ZC), (.46, .04, .3), rz=.12)
-    # Mast mit Radar und Positionslicht
-    K.bt("Stahl", "E_Stahl").beam((.4, TOP, ZC), (.4, TOP + .55, ZC), .025)
-    K.bt("Stahl", "E_Stahl").box((.4, TOP + .4, ZC), (.04, .02, .3))
-    marker(K, "Ship_Blink", .4, TOP + .58, ZC)
-    # Rettungsboote
-    for s in (-1, 1):
-        for i in range(6):
-            x = -1.55 + i * .42
-            K.bt("Boot", "E_Orange", .01, True).cyl((x, D + .16, ZC + s * (HW + .07)), .055, .055, .3, 12, 'x')
-            K.bt("Hell", "E_Hell").box((x, D + .2, ZC + s * (HW + .07)), (.26, .02, .1))
-            K.bt("Stahl", "E_Stahl").beam((x - .1, D + .08, ZC + s * (HW - .02)), (x - .1, D + .26, ZC + s * (HW + .07)), .01)
-    # Kai mit Pollern, Containern und Landstrom
-    QZ0, QZ1 = .95, 1.85
-    K.bt("Beton", "E_Beton", .006).box((0, GY + .14, (QZ0 + QZ1) / 2), (3.4, .3, QZ1 - QZ0))
-    K.bt("Gelb", "E_Gelb").box((0, GY + .292, QZ0 + .05), (3.4, .006, .03))
-    for x in (-1.3, -.2, .9):
-        K.bt("Schwarz", "E_Schwarz").cyl((x, GY + .36, QZ0 + .12), .045, .055, .12, 12, 'y')
-        K.bt("Leine", "E_Hell").beam((x, GY + .38, QZ0 + .12), (x + .3, D - .08, ZC + HW), .008)
-    for i, m in enumerate(("E_Container", "E_Orange", "E_Ziegel", "E_Container")):
-        K.bt("C" + m, m, .004).box((-1.35 + (i % 2) * .62, GY + .42 + (i // 2) * .25, 1.55), (.6, .24, .26))
-    # Gangway
-    K.bt("Alu", "E_Alu").beam((-.6, GY + .3, QZ0 + .1), (-.75, D - .1, ZC + HW + .02), .07, .012)
-    # Landstrom-Kabeltrommel und Kabel zum Schiff
-    K.bt("Gelb", "E_Gelb", .006).cyl((.45, GY + .5, 1.35), .17, .17, .14, 20, 'z')
-    K.bt("Stahl", "E_Stahl").box((.45, GY + .38, 1.35), (.3, .16, .24))
-    K.bt("Kabel", "E_Schwarz").tube([(.45, GY + .62, 1.33), (.42, GY + .7, 1.0), (.35, GY + .5, .5), (.3, GY + .35, ZC + HW + .01)], .028, 10)
+    kreuzfahrt(K, -1.5)
+    containerschiff(K, -.18)
+    traeger(K, 1.1)
+    # Anleger vorne links mit QRS-Verteiler und Landstromkabel zum Träger
+    K.bt("Beton", "E_Beton", .006).box((-.75, GY + .06, 1.95), (1.3, .12, .3))
+    K.bt("Gelb", "E_Gelb").box((-.75, GY + .122, 1.81), (1.3, .004, .02))
+    for x in (-1.25, -.3): K.bt("Schwarz", "E_Schwarz").cyl((x, GY + .16, 1.84), .028, .034, .07, 10, 'y')
+    K.bt("Gelb", "E_Gelb", .004).cyl((-1.0, GY + .22, 1.98), .09, .09, .08, 18, 'z')
+    K.bt("Kabel", "E_Schwarz").tube([(-1.0, GY + .29, 1.96), (-.95, GY + .32, 1.75), (-.9, GY + .28, 1.55), (-.86, GY + .2, 1.38)], .016, 8)
     K.finish()
-    qrs_box(K, 1.2, GY + .29, 1.35, ry=-.25, w=.36, h=.62, d=.28, mat_body="E_Gehaeuse")
+    qrs_box(K, -.6, GY + .12, 1.97, ry=0, w=.28, h=.44, d=.2, mat_body="E_Gehaeuse")
     c = Kit(coll, None, "Ship_K_"); c.root = K.root
-    cable(c.bt("Kabel", "E_Schwarz"), [(1.08, GY + .32, 1.4), (.85, GY + .315, 1.45), (.6, GY + .32, 1.38)])
+    cable(c.bt("Kabel", "E_Schwarz"), [(-.74, GY + .17, 2.0), (-.87, GY + .15, 2.03), (-.98, GY + .19, 2.0)], .014)
     c.finish()
 
 # =====================================================================

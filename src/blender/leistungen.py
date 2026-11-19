@@ -1,5 +1,5 @@
-# QRSAI – Hero der Seite „Leistungen“: „Vier Fachleute in einem System“.
-# In der Mitte der QRSAI-Sensor auf einem Sockel, darum vier Stationen auf Sechseck-Sockeln:
+# Q.R.S AI – Hero der Seite „Leistungen“: „Vier Fachleute in einem System“.
+# In der Mitte der Q.R.S AI-Sensor auf einem Sockel, darum vier Stationen auf Sechseck-Sockeln:
 #   Analytiker (Diagramm), Informatiker (Bildschirm mit Ampel), Diagnostiker (Motor mit Lupe), Sicherheitsexperte (Schild).
 # Lichtleitungen am Boden verbinden alles; Lichtpunkte laufen vom Sensor zu den Stationen. Nichts dreht sich.
 # Koordinaten wie in qrs_lib: three.js (X rechts, Y oben, Z zum Betrachter).

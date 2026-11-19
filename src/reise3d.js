@@ -314,7 +314,7 @@ function holoCard(G, title, wave, col, icon) {
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0x06142a, transparent: true, opacity: .55, depthWrite: false })); C2.add(bg);
   const frame = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .001), V(w / 2, -h / 2, .001), V(w / 2, h / 2, .001), V(-w / 2, h / 2, .001)]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .8 })); C2.add(frame);
   const ic = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(icon.map(p => V(p[0] * .1 - w / 2 + .1, p[1] * .1 + h / 2 - .12, .002))), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .9 })); C2.add(ic);
-  const N = 90, pts = []; for (let i = 0; i < N; i++) { const u = i / (N - 1); pts.push(-w / 2 + .06 + u * (w - .12), -.06 + wave(u) * .14, .003); }
+  const N = 260, pts = []; for (let i = 0; i < N; i++) { const u = i / (N - 1); pts.push(-w / 2 + .06 + u * (w - .12), -.06 + wave(u) * .14, .003); }
   const wl = fatLine(pts, col, 2.2, .95); C2.add(wl);
   const lb = label(title, { accent: '#' + new THREE.Color(col).getHexString(), size: .5 }); lb.position.set(.08, h / 2 - .1, .004); lb.material.opacity = 1; C2.add(lb);
   return { g: C2, mats: [bg.material, frame.material, ic.material, wl.material, lb.material], base: [.55, .8, .9, .95, 1] };
@@ -369,17 +369,19 @@ function einKombi(G, env, hide) {
   const DEV = [
     { n: 'Pumpe', c: C.teal, f: u => .8 * S(u * P2 * 2) + .25 * S(u * P2 * 6), icon: [[0,0],[1,0],[1,0],[1,1],[1,1],[0,1],[0,1],[0,0],[.3,.5],[.7,.5]] },
     { n: 'Server', c: C.volt, f: u => { const ph = (u * 2) % 1; return 1.3 * (gq(ph - .25, .035) - gq(ph - .75, .035)); }, icon: [[0,0],[1,0],[1,0],[1,.4],[1,.4],[0,.4],[0,.4],[0,0],[0,.6],[1,.6],[1,.6],[1,1],[1,1],[0,1],[0,1],[0,.6]] },
-    { n: 'Licht', c: C.amber, f: u => { const v = S(u * P2 * 2); return Math.abs(v) > .55 ? Math.sign(v) * .9 : v * .2; }, icon: [[.5,1],[.2,.6],[.2,.6],[.5,.3],[.5,.3],[.8,.6],[.8,.6],[.5,1],[.4,.2],[.6,.2],[.42,.05],[.58,.05]] },
-    { n: 'Ladesäule', c: C.lav, f: u => Math.max(-.7, Math.min(.7, 1.3 * S(u * P2 * 2))), icon: [[.3,0],[.3,.6],[.7,0],[.7,.6],[.15,.6],[.85,.6],[.15,.6],[.15,1],[.85,.6],[.85,1],[.15,1],[.85,1]] }
+    // Licht (Kundenwunsch 19.11.2026, Kurve geprüft): gedimmte Beleuchtung mit Phasenanschnitt – in jeder Halbwelle erst Null, dann setzt der Strom steil ein und folgt dem Sinus
+    { n: 'Licht', k: 'Phasenanschnitt', c: C.amber, f: u => { const a = u * P2 * 2, th = a % Math.PI; return th < Math.PI * .42 ? 0 : S(a) * .95; }, icon: [[.5,1],[.2,.6],[.2,.6],[.5,.3],[.5,.3],[.8,.6],[.8,.6],[.5,1],[.4,.2],[.6,.2],[.42,.05],[.58,.05]] },
+    // Ladesäule (Kundenwunsch 19.11.2026): Pulsmodulation – Rechteckpulse, deren Breite dem Sinus folgt (Leistungselektronik des Laders)
+    { n: 'Ladesäule', k: 'Pulsmodulation', c: C.lav, f: u => { const ref = S(u * P2 * 2), car = Math.abs(2 * ((u * 22) % 1) - 1); return Math.abs(ref) > car ? Math.sign(ref) * .8 : 0; }, icon: [[.3,0],[.3,.6],[.7,0],[.7,.6],[.15,.6],[.85,.6],[.15,.6],[.15,1],[.85,.6],[.85,1],[.15,1],[.85,1]] }
   ];
   const cards = DEV.map(d => holoCard(G, d.n, d.f, d.c, d.icon));
   const slots = [[-1.48, .48], [1.48, .48], [-1.48, -.24], [1.48, -.24]];
   cards.forEach(c => { K.add(c.g); c.g.scale.setScalar(.9); });
-  const NT = 140, trace = fatLine(new Array(NT * 3).fill(0), C.cyan, 3, 1); trace.position.z = .012; O.add(trace);
+  const NT = 440, trace = fatLine(new Array(NT * 3).fill(0), C.cyan, 3, 1); trace.position.z = .012; O.add(trace);
   const traceGlow = fatLine(new Array(NT * 3).fill(0), C.cyan, 9, .2); traceGlow.material.blending = THREE.AdditiveBlending; traceGlow.position.z = .011; O.add(traceGlow);
   const ghost = fatLine(new Array(NT * 3).fill(0), C.cyan, 2, .2); ghost.position.z = .008; O.add(ghost);
   const busy = label('Signatur wird analysiert …', { accent: '#3ee0d2', size: .5 }); busy.position.set(0, -h / 2 - .17, .02); O.add(busy);
-  const found = DEV.map(d => { const l = label('Signatur erkannt: ' + d.n, { accent: '#34e07a', size: .5 }); l.position.set(0, -h / 2 - .17, .02); O.add(l); return l; });
+  const found = DEV.map(d => { const l = label('Signatur erkannt: ' + d.n + (d.k ? ' · ' + d.k : ''), { accent: '#34e07a', size: .5 }); l.position.set(0, -h / 2 - .17, .02); O.add(l); return l; });
   const tA = new Float32Array(NT * 3); let cur = -1, prev = -1;
   function setTrace(i, line) { const d = DEV[i]; for (let k = 0; k < NT; k++) { const u = k / (NT - 1); tA.set([-w / 2 + .08 + u * (w - .16), d.f(u) * h * .3 - .04, 0], k * 3); } line.geometry.setPositions(tA); }
   // Messbildschirm und Karten liegen wie ein HUD über den Kupferlitzen (keine Litze schneidet durchs Bild)
@@ -512,7 +514,7 @@ function holo(parent, pos, w = 2.4, h = 1.1, scale = 1) {
   const fr = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([V(-w / 2, -h / 2, .01), V(w / 2, -h / 2, .01), V(w / 2, h / 2, .01), V(-w / 2, h / 2, .01)]), new THREE.LineBasicMaterial({ color: C.teal, transparent: true, opacity: 0 })); g.add(fr);
   const N = 120, arr = []; for (let i = 0; i < N; i++) { const u = i / (N - 1); arr.push(-w / 2 + .1 + u * (w - .2), .26 * h * Math.sin(u * Math.PI * 6) - .08, .02); }
   const wave = fatLine(arr, C.cyan, 3, 0); g.add(wave);
-  const chips = ['230 V', '50,0 Hz', 'QRSAI hört mit'].map((t, i) => { const l = label(t, { size: .45, accent: i === 2 ? '#3ee0d2' : '#5fe8ff' }); g.add(l); return l; });
+  const chips = ['230 V', '50,0 Hz', 'Q.R.S AI hört mit'].map((t, i) => { const l = label(t, { size: .45, accent: i === 2 ? '#3ee0d2' : '#5fe8ff' }); g.add(l); return l; });
   { const gap = .06, tot = chips.reduce((a, l) => a + l.scale.x, 0) + gap * 2; let x = -tot / 2; chips.forEach(l => { l.position.set(x + l.scale.x / 2, h / 2 + .16, .02); x += l.scale.x + gap; }); }
   return { g, update(k, time, cam) {
     g.visible = k > .001; if (cam) g.quaternion.copy(cam.quaternion);
@@ -701,7 +703,9 @@ function stUnsichtbar(scene) {
       sx.beginPath(); sx.moveTo(70, 118); sx.lineTo(118, 202); sx.lineTo(22, 202); sx.closePath(); sx.stroke();
       sx.fillStyle = sx.strokeStyle; sx.fillRect(66, 140, 8, 34); sx.fillRect(66, 182, 8, 9);
       const F = T('Fehler').toUpperCase(); sx.fillStyle = on ? '#ff6b78' : '#ff4d5e'; fitText(F, 350, 72, 800); sx.fillText(F, 144, 160);
-      sx.fillStyle = '#ffd2d7'; fitText(T('Ursache unbekannt'), 456, 34, 500); sx.fillText(T('Ursache unbekannt'), 28, 268);
+      // Kundenwunsch 19.11.2026: statt „Ursache unbekannt“ zeigt die Steuerung die Ursache samt Korrelation
+      const U1 = T('Ursache: THDu > 8 %'), U2 = T('Korrelation: Lastenaufzug');
+      sx.fillStyle = '#ffd2d7'; fitText(U1, 456, 34, 600); sx.fillText(U1, 28, 252); fitText(U2, 456, 30, 500); sx.fillStyle = '#ffb3bc'; sx.fillText(U2, 28, 298);
       if (on) { sx.strokeStyle = '#ff4d5e'; sx.lineWidth = 10; sx.strokeRect(5, 5, W - 10, H - 10); }
     }
     seTex.needsUpdate = true;
@@ -722,6 +726,7 @@ function stUnsichtbar(scene) {
   const climb = new THREE.CatmullRomCurve3([V(-1, -1.3, -1.05), V(-.45, -1.25, .05), V(.05, -.95, .95), V(.2, -.15, 1.35), V(.25, .42, 1.55)]); // von der Fehlerstelle hinauf in die Steuereinheit
   const runner = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0xff7a59, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); runner.scale.setScalar(1.2); G.add(runner);
   const labU = label('Unsichtbar: Fehler im Kabel', { accent: '#ff4d5e', size: .75 }); labU.position.set(-.6, -2.5, -.6); G.add(labU);
+  const labU2 = label('Isolationsfehler, möglicher Tierverbiss', { accent: '#ff7a59', size: .6 }); labU2.position.set(-.6, -2.86, -.6); G.add(labU2);
   const labH = label('Oben läuft noch alles', { accent: '#34e07a', size: .9 }); labH.position.set(4, 4.2, 0); G.add(labH);
   const FAULT = 5.4; let pos = 0, speed = 1, pose = 0; const out = { warp: 0, veil: 0, fov: 0, dim: 0 };
   return {
@@ -755,7 +760,7 @@ function stUnsichtbar(scene) {
       const sOn = g > .3; uSparks.material.opacity = sOn ? flick : 0;
       if (sOn) { const u = (time * 2.6) % 1; for (let i = 0; i < UN; i++) { const d = uSeed[i]; uPos.set([FX.x + d.x * u * .9, FX.y + d.y * u * .6, FX.z + d.z * u * .9], i * 3); } uGeo.attributes.position.needsUpdate = true; }
       const cl = sm(tau, FAULT - .9, FAULT); runner.material.opacity = cl > 0 && cl < 1 ? 1 : 0; runner.position.copy(climb.getPointAt(Math.min(.999, cl)));
-      labU.material.opacity = sm(tau, 2.9, 3.5); labH.material.opacity = sm(tau, 3.2, 3.8) * (1 - sm(tau, FAULT - .3, FAULT));
+      labU.material.opacity = sm(tau, 2.9, 3.5); labU2.material.opacity = sm(tau, 3.3, 3.9); labH.material.opacity = sm(tau, 3.2, 3.8) * (1 - sm(tau, FAULT - .3, FAULT));
     },
     cam(tau, time) {
       // vor der Schnittkante: oben die Halle, unten das verborgene Kabelnetz; erst runter zum Fehler, dann wieder hoch zum Stillstand
@@ -1119,27 +1124,33 @@ function behindText(h, cam, time, hw, hh) {
   return L.some(r => x1 > r.left - m && x0 < r.right + m && y1 > r.top - m && y0 < r.bottom + m);
 }
 
-/* --- Herzschlag der Maschinen (QRS-Komplex wie im EKG) --- */
+/* --- Herzschlag der Maschinen (QRS-Komplex wie im EKG); in Station 05 wird daraus ein EEG (Hirnströme der Anlage) --- */
 function ovHeart(W) {
-  const G = W.G, gq = (u, s) => Math.exp(-(u * u) / (2 * s * s)), NB = 160;
+  const G = W.G, gq = (u, s) => Math.exp(-(u * u) / (2 * s * s)), NB = 160, TAU = Math.PI * 2;
   const beat = (x, kind, irr, flat) => { if (flat > .99) return 0; const ph = ((x % 1) + 1) % 1, k = 1 - flat; let y = (.12 * gq(ph - .18, .03) - .18 * gq(ph - .36, .012) + 1.0 * gq(ph - .4, .014) - .28 * gq(ph - .44, .014) + .26 * gq(ph - .66, .05)) * k; if (irr > 0) y += irr * (.7 * gq(ph - .58, .012) - .3 * gq(ph - .62, .012) + .15 * Math.sin(ph * 60)); return y * (kind === 0 ? 1 : .8); };
+  // EEG: überlagerte Wellen (Alpha, Beta, Theta); auffällig = Spike-Wave-Muster, Ausfall = Nulllinie
+  const eeg = (x, irr, flat) => { if (flat > .99) return 0; let y = .3 * Math.sin(x * TAU * 4.1) + .17 * Math.sin(x * TAU * 7.3 + 1.3) + .11 * Math.sin(x * TAU * 12.7 + .4) + .14 * Math.sin(x * TAU * 1.3 + 2.1);
+    if (irr > 0) { const ph = ((x * 1.6) % 1 + 1) % 1; y = y * (1 - .5 * irr) + irr * (1.15 * gq(ph - .2, .016) - .55 * gq(ph - .38, .07)); } return y * (1 - flat) * .8; };
   const strips = W.DEV.map((d, i) => { const h = new THREE.Group(); h.position.copy(d.p).add(V(0, .3, 0)); G.add(h); const fr = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.2), new THREE.MeshBasicMaterial({ color: 0x031022, transparent: true, opacity: 0, depthWrite: false })); h.add(fr);
     const live = fatLine(new Array(NB * 3).fill(0), C.teal, 2.6, 0), tpl = fatLine(new Array(NB * 3).fill(0), C.lav, 1.6, 0, true); live.position.z = .02; tpl.position.z = .01; h.add(tpl); h.add(live); const l = label(d.n, { size: .5 }); l.position.set(0, -.8, .02); h.add(l); return { h, fr, live, tpl, l, ph: i * .37, vis: 1 }; });
   const fade = (s, time, dt) => (s.vis += ((behindText(s.h, ov.cam, time, 1.3, .95) ? .06 : 1) - s.vis) * Math.min(1, dt * 5));
   const arr = new Float32Array(NB * 3);
-  const draw = (line, off, irr, flat, amp = .45) => { for (let k = 0; k < NB; k++) { const u = k / (NB - 1); arr.set([-1.2 + u * 2.4, beat(u * 2.2 + off, 0, irr, flat) * amp - .1, 0], k * 3); } line.geometry.setPositions(arr); };
+  // m: 0 = EKG (Herzschlag), 1 = EEG (Hirnströme); dazwischen geht die eine Kurve weich in die andere über
+  const draw = (line, off, irr, flat, amp = .45, m = 0) => { for (let k = 0; k < NB; k++) { const u = k / (NB - 1), x = u * 2.2 + off, y = m <= 0 ? beat(x, 0, irr, flat) : m >= 1 ? eeg(x, irr, flat) : lerp(beat(x, 0, irr, flat), eeg(x, irr, flat), m); arr.set([-1.2 + u * 2.4, y * amp - (.1 * (1 - m)), 0], k * 3); } line.geometry.setPositions(arr); };
   const lbl = fwLabels(W), labS = label('Herzschlag gespeichert = Footprint', { accent: '#b9a8ff', size: .9 }); labS.position.set(1.5, 5.6, -1); G.add(labS);
+  const labE = label('EEG der Anlage: Abweichungen sofort erkannt', { accent: '#b9a8ff', size: .8 }); labE.position.set(1.5, 5.4, -1); G.add(labE);
   const ov = {
     cam: null,
     u4(tau, time, dt) {
       strips.forEach((s, i) => { if (ov.cam) s.h.quaternion.copy(ov.cam.quaternion); const a = sm(tau, .3 + i * .2, 1 + i * .2) * fade(s, time, dt), rec = sm(tau, 2.8 + i * .15, 3.4 + i * .15) * s.vis;
         s.fr.material.opacity = .5 * a; draw(s.live, time * .9 + s.ph, 0, 0); s.live.material.opacity = a; draw(s.tpl, 3.4 * .9 + s.ph, 0, 0); s.tpl.computeLineDistances(); s.tpl.material.opacity = .8 * rec; s.l.material.opacity = a; });
-      labS.material.opacity = sm(tau, 3.6, 4.2);
+      labS.material.opacity = sm(tau, 3.6, 4.2); labE.material.opacity = 0;
     },
     u5(tau, time, dt, fault) {
-      labS.material.opacity = 1 - sm(tau, .2, .8);
-      strips.forEach((s, i) => { if (ov.cam) s.h.quaternion.copy(ov.cam.quaternion); const irr = i === W.PUMP ? sm(tau, .2, 1) : 0, flat = i === W.CH2 ? sm(tau, 3.5, 4) : 0;
-        const v = fade(s, time, dt); s.fr.material.opacity = .5 * v; draw(s.live, time * .9 + s.ph, irr, flat); draw(s.tpl, time * .9 + s.ph, 0, 0); s.tpl.computeLineDistances(); s.tpl.material.opacity = .6 * v; s.live.material.opacity = v; s.l.material.opacity = v;
+      labS.material.opacity = 1 - sm(tau, .2, .8); labE.material.opacity = sm(tau, .9, 1.5) * (1 - sm(tau, 2.7, 3.1));
+      const m = sm(tau, .1, 1.1);
+      strips.forEach((s, i) => { if (ov.cam) s.h.quaternion.copy(ov.cam.quaternion); const irr = i === W.PUMP ? sm(tau, .6, 1.4) : 0, flat = i === W.CH2 ? sm(tau, 3.5, 4) : 0;
+        const v = fade(s, time, dt); s.fr.material.opacity = .5 * v; draw(s.live, time * .9 + s.ph, irr, flat, .45, m); draw(s.tpl, time * .9 + s.ph, 0, 0, .45, m); s.tpl.computeLineDistances(); s.tpl.material.opacity = .6 * v; s.live.material.opacity = v; s.l.material.opacity = v;
         s.live.material.color.setHex(i === W.CH2 && fault > .5 ? C.alarm : irr > .3 ? C.amber : C.teal); });
       lbl(tau);
     }
@@ -1176,7 +1187,10 @@ function lvWarte(G) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 3.6), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   const mons = [], MC = [];
   for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = 512; c.height = 288; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; MC.push({ c, x: c.getContext('2d'), t }); mons.push(new THREE.Mesh(new THREE.PlaneGeometry(1.42, .8), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }))); }
-  loadModel('/assets/models/leitwarte.glb').then(sc => { const m = sc.clone(true); G.add(m); dimLamps(m, /Licht/, .07); dimLamps(m, /LED/, .35); const vw = m.getObjectByName('Videowand'); if (vw) { wall.position.set(0, 0, .006); vw.add(wall); } mons.forEach((s, i) => { const o = m.getObjectByName('Monitor_' + i); if (o) { s.position.set(0, 0, -.0035); o.add(s); } }); }).catch(() => {});
+  // weniger Glanz (Kundenwunsch 19.11.2026): Boden und Pult matt statt Klarlack, Chrom und Monitorgehäuse stumpfer, kaum Spiegelungen
+  const MATT = { L_Boden: { roughness: .82, metalness: .12, clearcoat: 0, envMapIntensity: .12 }, L_Tisch: { roughness: .7, metalness: .2, clearcoat: 0, envMapIntensity: .15 }, L_TischFront: { roughness: .75, envMapIntensity: .15 }, L_Chrom: { roughness: .55, metalness: .55, envMapIntensity: .2 }, L_Monitor: { roughness: .65, metalness: .3, envMapIntensity: .15 }, L_Rahmen: { roughness: .7, metalness: .25 }, L_Stuhl: { roughness: .8, envMapIntensity: .15 } };
+  loadModel('/assets/models/leitwarte.glb').then(sc => { const m = sc.clone(true); G.add(m); dimLamps(m, /Licht/, .07); dimLamps(m, /LED/, .35);
+    const seenM = new Set(); m.traverse(o => { if (!o.isMesh || seenM.has(o.material)) return; seenM.add(o.material); const k = MATT[o.material.name]; if (k) Object.keys(k).forEach(n => { if (n in o.material) o.material[n] = k[n]; }); if (o.material.name === 'L_Licht') o.material.emissiveIntensity *= .5; }); const vw = m.getObjectByName('Videowand'); if (vw) { wall.position.set(0, 0, .006); vw.add(wall); } mons.forEach((s, i) => { const o = m.getObjectByName('Monitor_' + i); if (o) { s.position.set(0, 0, -.0035); o.add(s); } }); }).catch(() => {});
   const wl = new THREE.PointLight(0x5fe8ff, 6, 14, 1.6); wl.position.set(0, 2.6, -3.5); G.add(wl);
   const red = new THREE.PointLight(C.alarm, 0, 16, 1.4); red.position.set(2, 3.2, -3); G.add(red);
   const fill = new THREE.PointLight(0xcfe6ff, 2, 14, 1.6); fill.position.set(-2, 3.6, 5); G.add(fill);
@@ -1193,7 +1207,7 @@ function lvWarte(G) {
     if (view === 2) { drawFuture(tau, time); tex.needsUpdate = true; return; }
     const lit = lvLit(tau), w = tau > LV_T.warn, a = tau > LV_T.alarm, st = (lv, i) => (lv === 3 && i === 9 && a) || (lv === 2 && i === 2 && a) ? 'a' : (lv === 3 && i === 3 && w) || (lv === 2 && i === 0 && w) ? 'w' : 'o';
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#071425'); g.addColorStop(1, '#0a1c33'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText(T('QRSAI  ·  Leitstand  ·  Werk Nord'), 36, 33);
+    x.fillStyle = '#0d2340'; x.fillRect(0, 0, W, 64); x.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff'; x.textBaseline = 'middle'; x.fillText(T('Q.R.S AI  ·  Leitstand  ·  Werk Nord'), 36, 33);
     x.fillStyle = '#3ee0d2'; x.beginPath(); x.arc(W - 150, 33, 9 * (.75 + .25 * Math.sin(time * 4)), 0, 7); x.fill(); x.fillStyle = '#cfe6ff'; x.fillText('LIVE', W - 128, 33);
     // Verbindungen
     for (let lv = 1; lv < 4; lv++) L0[lv].forEach((_, i) => parent(lv, i).forEach(p => { const on = lit[lv], s = st(lv, i), x0 = nodeX(lv - 1, p), y0 = ROWY[lv - 1] + 26, x1 = nodeX(lv, i), y1 = ROWY[lv] - 26;
@@ -1234,7 +1248,7 @@ function lvWarte(G) {
 
   // ---------- Ansichten Vergangenheit / Zukunft (Videowand) ----------
   let view = 1, vk = 1, vt = 0; // vt: Zeit seit dem Wechsel (für weiches Einblenden)
-  const head = (cx, w, sub, time) => { cx.fillStyle = '#0d2340'; cx.fillRect(0, 0, w, 64); cx.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; cx.fillStyle = '#cfe6ff'; cx.textBaseline = 'middle'; cx.textAlign = 'left'; cx.fillText(T('QRSAI  ·  Leitstand  ·  Werk Nord'), 36, 33);
+  const head = (cx, w, sub, time) => { cx.fillStyle = '#0d2340'; cx.fillRect(0, 0, w, 64); cx.font = '600 30px "Hanken Grotesk", system-ui, sans-serif'; cx.fillStyle = '#cfe6ff'; cx.textBaseline = 'middle'; cx.textAlign = 'left'; cx.fillText(T('Q.R.S AI  ·  Leitstand  ·  Werk Nord'), 36, 33);
     cx.textAlign = 'right'; cx.fillStyle = '#cfe6ff'; cx.fillText(T(sub[0]), w - 40, 33); const tw = cx.measureText(T(sub[0])).width; cx.textAlign = 'left'; cx.fillStyle = sub[1]; cx.beginPath(); cx.arc(w - 62 - tw, 33, 9 * (.75 + .25 * Math.sin(time * 4)), 0, 7); cx.fill(); };
   const HIST = Array.from({ length: 240 }, (_, i) => .45 + .18 * Math.sin(i * .26) + .1 * Math.sin(i * 1.7 + 1) + (i > 150 && i < 156 ? .3 : 0) + (i > 200 && i < 203 ? -.25 : 0));
   function drawPast(tau, time) {
@@ -1279,10 +1293,10 @@ function lvWarte(G) {
   // ---------- Tablet und Smartphone auf dem Pult (gleiche Software, kleines Format) ----------
   function device(w, h, cw, ch, bez) {
     const grp = new THREE.Group(); G.add(grp);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w + bez * 2, h + bez * 2, .018), new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: .35, metalness: .6 })); grp.add(body);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w + bez * 2, h + bez * 2, .018), new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: .7, metalness: .3 })); grp.add(body);
     const c = document.createElement('canvas'); c.width = cw; c.height = ch; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); scr.position.z = .0095; grp.add(scr);
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(w * .5, .012, .12), new THREE.MeshStandardMaterial({ color: 0x8ea4c4, roughness: .3, metalness: .9 })); grp.add(stand);
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(w * .5, .012, .12), new THREE.MeshStandardMaterial({ color: 0x8ea4c4, roughness: .6, metalness: .5 })); grp.add(stand);
     return { grp, c, x: c.getContext('2d'), t, stand };
   }
   const tab = device(.62, .42, 768, 520, .02), pho = device(.17, .34, 300, 600, .012);
@@ -1291,7 +1305,7 @@ function lvWarte(G) {
   function drawSmall(d, phone, tau, time) {
     const { x: m, c, t } = d, w = c.width, h = c.height, k = phone ? 1 : 1.25;
     const g = m.createLinearGradient(0, 0, 0, h); g.addColorStop(0, view === 0 ? '#0a1430' : view === 2 ? '#071a2a' : '#071425'); g.addColorStop(1, '#0b1d36'); m.fillStyle = g; m.fillRect(0, 0, w, h);
-    m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 54 * k); m.textBaseline = 'middle'; m.textAlign = 'left'; m.font = `700 ${24 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillStyle = '#e8f1fb'; m.fillText('QRSAI', 18, 28 * k);
+    m.fillStyle = '#0d2340'; m.fillRect(0, 0, w, 54 * k); m.textBaseline = 'middle'; m.textAlign = 'left'; m.font = `700 ${24 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillStyle = '#e8f1fb'; m.fillText('Q.R.S AI', 18, 28 * k);
     const tag = [['Aufzeichnung', '#b9a8ff'], ['LIVE', '#3ee0d2'], ['Prognose', '#4d93ff']][view]; m.font = `600 ${17 * k}px "Hanken Grotesk", system-ui, sans-serif`; m.fillStyle = tag[1]; m.textAlign = 'right'; m.fillText(T(tag[0]), w - 18, 28 * k); m.textAlign = 'left';
     const y0 = 54 * k + 14;
     if (view === 1) {
@@ -1333,9 +1347,9 @@ function stLeitstand(scene) {
   return { group: G, view(k) { S.setView(k); }, pickScreen: ray => S.pickScreen(ray), update(tau, time) { S.update(tau, time); }, cam: (tau, time) => S.cam(tau, time) };
 }
 
-/* ---------- 07 The World of QRSAI: neun Einsatzorte als Dioramen auf Sechseck-Sockeln (Blender-Modell einsatzorte.glb) ---------- */
+/* ---------- 07 The World of Q.R.S AI: neun Einsatzorte als Dioramen auf Sechseck-Sockeln (Blender-Modell einsatzorte.glb) ---------- */
 // Baustelle, Rechenzentrum, Industrieanlage, Feldlager (Militär), Festivalbühne, Bohrinsel, Messestand, Kreuzfahrtschiff, Fernsehstudio.
-// In jedem Ort sitzt ein QRSAI-Modul, alle leuchten im selben Herzschlag; die Daten fließen von allen Orten zur Zentrale in der Mitte.
+// In jedem Ort sitzt ein Q.R.S AI-Modul, alle leuchten im selben Herzschlag; die Daten fließen von allen Orten zur Zentrale in der Mitte.
 // Der Ring dreht sich langsam; ein Klick auf einen Ort (oder auf seinen Namen im Textfeld) dreht ihn nach vorne und die Kamera fährt heran.
 const WAVES = canvasTex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; for (let r = 0; r < 9; r++) { x.beginPath(); for (let i = 0; i <= 64; i++) { const u = i / 64, y = (r + .5) * h / 9 + Math.sin(u * Math.PI * 4 + r * 1.7) * 4; if (i) x.lineTo(u * w, y); else x.moveTo(u * w, y); } x.globalAlpha = .35 + .5 * ((r * 7) % 3) / 2; x.stroke(); } x.globalAlpha = 1; });
 WAVES.wrapS = WAVES.wrapT = THREE.RepeatWrapping; WAVES.repeat.set(2.5, 2.5);
@@ -1367,7 +1381,7 @@ function stUeberall(scene) {
   }
   const core = glowDot(C.teal, 2.2, .5); core.position.y = .9; RING.add(core);
   if (typeof QRS_PREVIEW !== 'undefined') window.__qrsSites = sites;
-  // Weltkarte als Punktraster am Boden (mittabstandstreue Projektion, Mitte = Deutschland unter der Zentrale): QRSAI ist überall im Einsatz.
+  // Weltkarte als Punktraster am Boden (mittabstandstreue Projektion, Mitte = Deutschland unter der Zentrale): Q.R.S AI ist überall im Einsatz.
   // Ein Messimpuls läuft als Welle von der Mitte nach außen; Bögen verbinden Städte, an den Städten pulsieren Ortungsringe.
   const WM = { pts: null, u: { uTime: { value: 0 }, uOp: { value: 0 }, uScale: { value: 400 }, uTex: { value: DOT } } };
   const CITIES = [['New York', -11.33, -5.24], ['São Paulo', -15.24, 12.8], ['Dubai', 9.01, 3.18], ['Singapur', 20.25, -1.35], ['Tokio', 11.58, -14.27], ['Sydney', 31.4, -9.16], ['Lagos', -1.61, 9.83], ['Mumbai', 12.81, 1.96], ['Los Angeles', -12.18, -14.02], ['Kapstadt', 2.3, 18.8], ['Mexiko-Stadt', -17.14, -8.63]];
@@ -1423,9 +1437,11 @@ function stUeberall(scene) {
           const mk = get('Fest_LED'); if (mk) { A.led1 = canvasPlane(2.8, 1.56, 512, 286); A.led1.m.position.z = .002; mk.add(A.led1.m); }
         }
         if (k === 'Ort_TV') {
-          const w = get('TV_Wand'); if (w) { A.tv = canvasPlane(2.96, 1.48, 768, 384); A.tv.m.position.z = .001; w.add(A.tv.m); }
+          // Studiolicht gedämpft (Kundenwunsch 19.11.2026): Seitenwände, Bodenringe und Scheinwerfer leuchten nur noch dezent
+          m.traverse(o => { if (!o.isMesh || !o.material || o.material.emissiveIntensity === undefined || !(o.material.emissiveIntensity > 0)) return; const f = /Seite/.test(o.name) ? .18 : /Warm|Licht|Spot/.test(o.material.name) ? .45 : /LED_A|Violett/.test(o.material.name) ? .45 : 1; if (f < 1) { o.material = o.material.clone(); o.material.emissiveIntensity *= f; } });
+          const w = get('TV_Wand'); if (w) { A.tv = canvasPlane(2.96, 1.48, 768, 384); A.tv.m.position.z = .001; A.tv.m.material.color.setScalar(.72); w.add(A.tv.m); }
           const oa = get('TV_OnAir'); if (oa) { A.air = canvasPlane(.56, .16, 256, 72); A.air.m.position.z = .001; oa.add(A.air.m); const { x, c, t } = A.air; x.fillStyle = '#1a0306'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#ff4d5e'; x.font = '700 50px "Hanken Grotesk", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ON AIR', c.width / 2, c.height / 2 + 2); t.needsUpdate = true; }
-          for (let k2 = 0; k2 < 5; k2++) { const mk = get('TV_Spot_' + k2); if (!mk) continue; const b = lightBeam(k2 < 3 ? C.lamp : k2 === 3 ? C.cyan : C.violet, .55, 2.6, k2 < 3 ? .12 : .16); mk.add(b); }
+          for (let k2 = 0; k2 < 5; k2++) { const mk = get('TV_Spot_' + k2); if (!mk) continue; const b = lightBeam(k2 < 3 ? C.lamp : k2 === 3 ? C.cyan : C.violet, .55, 2.6, k2 < 3 ? .05 : .06); mk.add(b); }
           for (let k2 = 0; k2 < 2; k2++) { const cm = get('TV_Kamera_' + k2); if (cm) A.swing.push({ o: cm, b: cm.rotation.y, a: .12, f: .25 + k2 * .07, ph: k2 * 2 }); blinkAt(get('TV_Tally_' + k2), C.alarm, .3, .5, k2 === 0 ? 1 : .0); }
         }
         if (k === 'Ort_Bau') {
@@ -1489,12 +1505,12 @@ function stUeberall(scene) {
     const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0b1a3a'); g.addColorStop(.6, '#14104a'); g.addColorStop(1, '#2a0b3a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.globalAlpha = .18; x.strokeStyle = '#5fe8ff'; x.lineWidth = 1; for (let i = 0; i < 14; i++) { x.beginPath(); x.moveTo(0, i * 30 + ((time * 12) % 30)); x.lineTo(w, i * 30 + ((time * 12) % 30)); x.stroke(); } x.globalAlpha = 1;
     if (logo.complete && logo.naturalWidth) x.drawImage(logo, 60, 70, 170, 170);
-    x.fillStyle = '#e8f1fb'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '700 52px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('QRSAI', 260, 120);
+    x.fillStyle = '#e8f1fb'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '700 52px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('Q.R.S AI', 260, 120);
     x.font = '500 28px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#b9c8e8'; x.fillText(T('Make your grid smart.'), 262, 168);
     pulseLine(x, 260, w - 50, 230, 34, time, '#3ee0d2', 4);
     const on = Math.sin(time * 3) > 0; x.fillStyle = on ? '#ff4d5e' : '#7a1f2a'; x.beginPath(); x.arc(w - 120, 52, 10, 0, 7); x.fill(); x.fillStyle = '#e8f1fb'; x.font = '700 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('LIVE', w - 100, 53);
     x.fillStyle = '#ff5fd2'; x.fillRect(0, h - 64, 150, 64); x.fillStyle = '#0a0a2a'; x.fillRect(150, h - 64, w - 150, 64);
-    x.fillStyle = '#fff'; x.font = '700 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('QRSAI', 32, h - 31);
+    x.fillStyle = '#fff'; x.font = '700 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillText('Q.R.S AI', 32, h - 31);
     x.save(); x.beginPath(); x.rect(150, h - 64, w - 150, 64); x.clip(); x.font = '500 24px "Hanken Grotesk", system-ui, sans-serif'; x.fillStyle = '#cfe6ff';
     const tick = T('Studio-Netz: alle Werte im grünen Bereich') + '   •   ' + T('Licht, Kameras und Sendetechnik überwacht') + '   •   ';
     const tw = x.measureText(tick).width, off = (time * 60) % tw; x.fillText(tick + tick, 170 - off, h - 31); x.restore();
