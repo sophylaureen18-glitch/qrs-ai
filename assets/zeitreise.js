@@ -62,7 +62,7 @@ function pickEv(k){
 const rl=$('#rList');
 if(rl){
   rl.innerHTML=EV.map((e,k)=>'<li class="al s-'+e.lv+'"><button type="button" class="al-main" data-ev="'+k+'"><strong></strong><span></span></button></li>').join('');
-  $$('[data-ev]',rl).forEach(b=>{ const e=EV[+b.dataset.ev]; $('strong',b).textContent=e.name; $('span',b).textContent=e.where+' · '+e.when; b.addEventListener('click',()=>pickEv(+b.dataset.ev)); });
+  $$('[data-ev]',rl).forEach(b=>{ const e=EV[+b.dataset.ev]; $('strong',b).textContent=e.name; $('span',b).textContent=T(e.where)+' · '+T(e.when); b.addEventListener('click',()=>pickEv(+b.dataset.ev)); });
   pickEv(0);
 }
 
