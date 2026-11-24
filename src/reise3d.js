@@ -1192,7 +1192,8 @@ function lvWarte(G) {
   loadModel('/assets/models/leitwarte.glb').then(sc => { const m = sc.clone(true); G.add(m); dimLamps(m, /Licht/, .07); dimLamps(m, /LED/, .35);
     const seenM = new Set(); m.traverse(o => { if (!o.isMesh || seenM.has(o.material)) return; seenM.add(o.material); const k = MATT[o.material.name]; if (k) Object.keys(k).forEach(n => { if (n in o.material) o.material[n] = k[n]; }); if (o.material.name === 'L_Licht') o.material.emissiveIntensity *= .5; }); const vw = m.getObjectByName('Videowand'); if (vw) { wall.position.set(0, 0, .006); vw.add(wall); } mons.forEach((s, i) => { const o = m.getObjectByName('Monitor_' + i); if (o) { s.position.set(0, 0, -.0035); o.add(s); } }); }).catch(() => {});
   const wl = new THREE.PointLight(0x5fe8ff, 6, 14, 1.6); wl.position.set(0, 2.6, -3.5); G.add(wl);
-  const red = new THREE.PointLight(C.alarm, 0, 16, 1.4); red.position.set(2, 3.2, -3); G.add(red);
+  // Alarmlicht nur an der Videowand: Reichweite 5 m, damit es nicht bis zum Pult reicht (dort ließ es Tablet, Handy und ihre Standfüße rot flackern)
+  const red = new THREE.PointLight(C.alarm, 0, 5, 1.4); red.position.set(2, 3.2, -3); G.add(red);
   const fill = new THREE.PointLight(0xcfe6ff, 2, 14, 1.6); fill.position.set(-2, 3.6, 5); G.add(fill);
   // Anlage als Baum auf der Videowand
   const L0 = [[.16], [.36], [.14, .3, .46, .62], []], X0 = 120, X1 = 1330; L0[0] = [.33, .67]; L0[1] = [.5]; L0[2] = [.125, .375, .625, .875];
@@ -1296,7 +1297,8 @@ function lvWarte(G) {
     const body = new THREE.Mesh(new THREE.BoxGeometry(w + bez * 2, h + bez * 2, .018), new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: .7, metalness: .3 })); grp.add(body);
     const c = document.createElement('canvas'); c.width = cw; c.height = ch; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); scr.position.z = .0095; grp.add(scr);
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(w * .5, .012, .12), new THREE.MeshStandardMaterial({ color: 0x8ea4c4, roughness: .6, metalness: .5 })); grp.add(stand);
+    // Standfuß dunkel und matt wie das Gerät (ein heller Metallfuß spiegelte das pulsierende Alarmlicht und flackerte)
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(w * .5, .012, .12), new THREE.MeshStandardMaterial({ color: 0x1b2433, roughness: .8, metalness: .2 })); grp.add(stand);
     return { grp, c, x: c.getContext('2d'), t, stand };
   }
   const tab = device(.62, .42, 768, 520, .02), pho = device(.17, .34, 300, 600, .012);
@@ -1333,7 +1335,12 @@ function lvWarte(G) {
     setView(k) { view = k; },
     // Klick auf Monitore, Tablet, Handy oder deren Schilder öffnet die Leitstand-Seite
     pickScreen(ray) { return ray.intersectObjects([...mons, tab.grp, pho.grp, tags[1][0], tags[2][0]], true).length > 0; },
-    update(tau, time) { draw(tau, time); fr++; for (let i = 0; i < 6; i++) if ((fr + i) % 2 === 0) drawMon(i, tau, time); if (fr % 2 === 0) drawSmall(tab, false, tau, time); else drawSmall(pho, true, tau, time); red.intensity = view === 1 && tau > LV_T.alarm ? 10 * (.5 + .5 * Math.sin(time * 6)) : 0;
+    // Bildschirminhalte reihum neu zeichnen (je 20 Bilder/s): Bild 1 Videowand, Bild 2 drei Monitore + Tablet, Bild 3 drei Monitore + Handy.
+    // Vorher wurde fast alles in jedem Bild hochgeladen (ca. 8 MB pro Bild), das ließ die Station ruckeln.
+    update(tau, time) { fr++; const ph = fr % 3;
+      if (ph === 0) draw(tau, time);
+      else { for (let i = 0; i < 3; i++) drawMon(ph === 1 ? i : i + 3, tau, time); if (ph === 1) drawSmall(tab, false, tau, time); else drawSmall(pho, true, tau, time); }
+      red.intensity = view === 1 && tau > LV_T.alarm ? 10 * (.5 + .5 * Math.sin(time * 6)) : 0;
       tags.forEach(([l, , at]) => { l.material.opacity = sm(tau, at, at + .8); }); },
     // erst die Videowand (Großbildschirm), dann zum Pult: Monitore (Desktop), Tablet und Smartphone (mobil) im Vordergrund
     cam(tau, time) { const e = sm(tau, 2.2, 6.2), por = innerWidth / innerHeight < .8, s = Math.sin(time * .15) * .18;
@@ -1622,8 +1629,12 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
   const head = new THREE.DirectionalLight(0xdfe9ff, 0); head.position.set(.3, .5, 1); cam.add(head); head.target.position.set(0, 0, -1); cam.add(head.target); // Licht von vorne, damit Maschinen und Gebäude sichtbar sind
   let W = 1, H = 1, baseFov = 50, time = 0, last = 0, raf = 0, running = false;
   let cur = null, curIdx = -9, tau = 0, tr = null, queued = null, cut = 0;
-  function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); CAMA = W / H; const dpr = Math.min(window.devicePixelRatio || 1, 1.5); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
-  function show(idx) { scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.cont = false; cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (cur.enter) cur.enter(); if (onStation) onStation(idx); }
+  // Automatische Qualität: Läuft die Reise auf einem Gerät zu langsam (im Mittel unter ca. 38 Bildern/s), wird die Auflösung
+  // schrittweise verringert und zuletzt das Leuchten (Bloom) abgeschaltet. Nur nach unten, damit nichts hin und her springt.
+  const QK = [1, .85, .7, .6]; let q = 0, qn = 0, qt = 0, qskip = 60;
+  function govern(dt) { if (qskip > 0) { qskip--; return; } qn++; qt += dt; if (qn < 90) return; const avg = qt / qn; qn = 0; qt = 0; if (avg > 1 / 38 && q < 4) { q++; resize(); } }
+  function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); CAMA = W / H; const dpr = Math.max(.6, Math.min(window.devicePixelRatio || 1, 1.5) * QK[Math.min(q, 3)]); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); } cam.aspect = W / H; baseFov = W / H < .8 ? 64 : 50; cam.fov = baseFov; if (W / H < .8) cam.setViewOffset(W, H, 0, H * .17, W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); LINEMATS.forEach(m => m.resolution.set(W * dpr, H * dpr)); }
+  function show(idx) { qskip = 60; scenes.forEach(s => { s.group.visible = false; }); curIdx = idx; cur = SC(idx); cur.cont = false; cur.group.visible = true; tau = cur.startTau || 0; if (idx === -1) home.pull = 0; if (cur.enter) cur.enter(); if (onStation) onStation(idx); }
   const look = new THREE.Vector3(), fwd = new THREE.Vector3(), prj = new THREE.Vector3();
   // Zeiger (Maus/Finger) für die Startseite: Wellen biegen sich hin, Antippen schickt einen Herzschlag
   const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), wall = new THREE.Plane(new THREE.Vector3(0, 0, 1), 26), hitP = new THREE.Vector3();
@@ -1674,7 +1685,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     const fov = baseFov + fovX; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     scene.fog.density = FOG * (1 - .45 * lift) + fogX;
     warpUpdate(w, dt);
-    if (composer) composer.render(); else renderer.render(scene, cam);
+    if (composer && q < 4) composer.render(); else renderer.render(scene, cam);
     if (onFade) onFade(veil);
     if (cur === home) {
       ray.setFromCamera(ndc, cam); if (ray.ray.intersectPlane(wall, hitP)) { ptr.x = hitP.x; ptr.y = hitP.y; }
@@ -1692,8 +1703,8 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     if ((curIdx === 4 && idx === 5) || (curIdx === 5 && idx === 4)) { const p0 = cam.position.clone(), l0 = look.clone(), from = curIdx; show(idx); cur.cont = true; if (idx === 4) tau = 3.6; tr = { kind: 'same', from, to: idx, t: 0, dur: 1.8, sw: 0, dir: 1, switched: true, p0, l0 }; return; }
     tr = { kind: 'glide', from: curIdx, to: idx, t: 0, dur: mode === 'jump' ? .8 : 1.25, sw: .5, dir: idx > curIdx ? 1 : -1, switched: false };
   }
-  function frame(now) { raf = 0; if (!running) return; const dt = (last ? Math.min(.1, (now - last) / 1000) : .016); last = now; time += dt; render(dt); raf = requestAnimationFrame(frame); }
-  if (typeof QRS_PREVIEW !== 'undefined') window.__qrsDbg = { step: dt => { time += dt; render(dt); }, restart: () => { tau = cur ? (cur.startTau || 0) : 0; tr = null; }, stop: () => { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; } };
+  function frame(now) { raf = 0; if (!running) return; const dt = (last ? Math.min(.1, (now - last) / 1000) : .016); last = now; time += dt; render(dt); if (dt < .1) govern(dt); raf = requestAnimationFrame(frame); }
+  if (typeof QRS_PREVIEW !== 'undefined') window.__qrsDbg = { step: dt => { time += dt; render(dt); }, restart: () => { tau = cur ? (cur.startTau || 0) : 0; tr = null; }, stop: () => { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }, quality: () => ({ q, dpr: renderer.getPixelRatio(), bloom: !!composer && q < 4 }), govern: dt => govern(dt) };
   return {
     count: scenes.length - 1, resize,
     // mode: 'init' (Start ohne Schleier), 'dive' (Startseite → Einleitung), 'glide' (ein Wisch), 'jump' (Leiste), 'cut' (direkt)
@@ -1707,7 +1718,7 @@ export function createReise(canvas, { onFade, onStation, onHome } = {}) {
     focus(i) { const s = SC(7); if (s && s.focus) s.focus(i); },
     pickScreen(x, y) { if (curIdx !== 6 || tr || !cur.pickScreen) return false; const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return cur.pickScreen(ray); },
     pick(x, y) { if (curIdx !== 7 || tr || !cur.pick) return -1; const r = canvas.getBoundingClientRect(); ndc.set((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); return cur.pick(ray); },
-    start() { if (running) return; running = true; last = 0; raf = requestAnimationFrame(frame); },
+    start() { if (running) return; running = true; last = 0; qskip = 30; raf = requestAnimationFrame(frame); },
     stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     step(dt) { time += dt; render(dt); }, restartStation() { tau = cur ? (cur.startTau || 0) : 0; tr = null; },
     current() { return curIdx; }
