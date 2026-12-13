@@ -6,11 +6,11 @@
    solange der Formularversand noch nicht freigeschaltet ist (siehe README).
    ========================================================== */
 const CONFIG = {
-  company: "",          // z. B. "Musterfirma GmbH"
+  company: "Ursula Hotz – Hotz Consulting elektrische Sicherheit",  // Anbieterin (Q.R.S AI ist ein Produkt, keine Firma)
   showroom: "",         // z. B. "Musterstraße 1, 80331 München"
-  phone: "",            // z. B. "+49 89 123456-0"
-  email: "",            // z. B. "kontakt@qrs-ai.com"
-  companyAddress: ""    // Footer, z. B. "Musterfirma GmbH, Musterstraße 1, 80331 München"
+  phone: "+49 89 90 90 06 14",
+  email: "academy@vibrations-academy.com",
+  companyAddress: "Ursula Hotz · Hotz Consulting elektrische Sicherheit · Fasanenweg 10, 85652 Landsham"    // Footer
 };
 
 window.QRS=(function(){
